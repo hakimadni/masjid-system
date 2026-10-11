@@ -21,7 +21,15 @@ class WakafRecord extends Model
         'completed_date',
         'status',
         'usage_notes',
+        'proof_path',
     ];
+
+    protected $appends = ['proof_url'];
+
+    public function getProofUrlAttribute()
+    {
+        return $this->proof_path ? asset('storage/' . $this->proof_path) : null;
+    }
 
     protected $casts = [
         'amount' => 'decimal:2',

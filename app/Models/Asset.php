@@ -19,7 +19,15 @@ class Asset extends Model
         'condition',
         'status',
         'notes',
+        'photo_path',
     ];
+
+    protected $appends = ['photo_url'];
+
+    public function getPhotoUrlAttribute()
+    {
+        return $this->photo_path ? asset('storage/' . $this->photo_path) : null;
+    }
 
     public function mosque(): BelongsTo
     {

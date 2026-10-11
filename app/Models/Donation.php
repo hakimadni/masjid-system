@@ -22,6 +22,7 @@ class Donation extends Model
         'method',
         'status',
         'notes',
+        'proof_path',
         'created_by',
         'confirmed_by',
         'confirmed_at',
@@ -35,6 +36,13 @@ class Donation extends Model
             'is_anonymous' => 'boolean',
             'confirmed_at' => 'datetime',
         ];
+    }
+
+    protected $appends = ['proof_url'];
+
+    public function getProofUrlAttribute()
+    {
+        return $this->proof_path ? asset('storage/'.$this->proof_path) : null;
     }
 
     public function mosque(): BelongsTo

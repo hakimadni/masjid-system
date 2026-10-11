@@ -21,6 +21,7 @@ class AdminAssetStoreRequest extends FormRequest
             'condition' => ['required', 'in:baik,perlu_perbaikan,rusak'],
             'status' => ['required', 'in:active,maintenance,archived'],
             'notes' => ['nullable', 'string', 'max:1000'],
+            'photo' => ['nullable', 'image', 'max:5120', 'mimes:jpeg,png,gif,webp'],
         ];
     }
 }

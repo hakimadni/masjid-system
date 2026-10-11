@@ -101,6 +101,12 @@ class Mosque extends Model
         return $this->hasMany(Announcement::class);
     }
 
+    public function followers(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'mosque_followers', 'mosque_id', 'user_id')
+            ->withTimestamps();
+    }
+
     public function assets(): HasMany
     {
         return $this->hasMany(Asset::class);

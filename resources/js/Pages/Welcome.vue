@@ -10,7 +10,9 @@ import {
   DevicePhoneMobileIcon,
   ShieldCheckIcon,
   ClipboardDocumentCheckIcon,
-  ChartPieIcon
+  ChartPieIcon,
+  ShareIcon,
+  SparklesIcon
 } from '@heroicons/vue/24/outline';
 
 defineProps({
@@ -20,6 +22,16 @@ defineProps({
 });
 
 const features = [
+  {
+    name: 'Jejaring Kolaborasi Antar-Masjid',
+    description: 'Sinergi surplus-defisit daging qurban, koordinasi pemerataan mustahik zakat, agenda kajian bersama, dan pinjam-pakai aset inventaris.',
+    icon: ShareIcon,
+  },
+  {
+    name: 'Komunitas Jamaah & Unified Feed',
+    description: 'Jamaah dapat mem-follow banyak masjid, melihat feed kajian terpadu, update pengumuman, dan berdonasi secara transparan dari satu tempat.',
+    icon: SparklesIcon,
+  },
   {
     name: 'Manajemen Keuangan Transparan',
     description: 'Pencatatan kas masuk & keluar, sistem persetujuan berlapis, dan laporan keuangan terpusat yang otomatis direkap per bulan.',
@@ -55,16 +67,6 @@ const features = [
     description: 'Pantau barang inventaris masjid, kondisi fisik aset, serta jadwal perawatannya agar fasilitas selalu prima.',
     icon: ClipboardDocumentCheckIcon,
   },
-  {
-    name: 'Database Jamaah & Relawan',
-    description: 'Himpun data warga sekitar, partisipan acara, dan kelola manajemen shift serta jadwal tugas marbot/relawan.',
-    icon: UsersIcon,
-  },
-  {
-    name: 'Dashboard Pelaporan Pintar',
-    description: 'Pantau analitik, tren donasi bulanan, jumlah jamaah, dan kinerja keuangan hanya lewat satu layar dashboard pintar.',
-    icon: ChartPieIcon,
-  },
 ];
 </script>
 
@@ -74,7 +76,7 @@ const features = [
     <div class="bg-slate-50 min-h-screen font-sans selection:bg-emerald-500 selection:text-white">
         <!-- Hero Section -->
         <div class="relative bg-slate-900 overflow-hidden">
-            <div class="absolute inset-y-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/arabesque.png')] opacity-10 mix-blend-overlay"></div>
+            <div class="absolute inset-y-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/arabesque.png')] opacity-10 mix-blend-overlay pointer-events-none -z-10"></div>
             
             <header class="absolute inset-x-0 top-0 z-50">
                 <nav class="flex items-center justify-between p-6 lg:px-8" aria-label="Global">
@@ -84,34 +86,46 @@ const features = [
                         </div>
                         <span class="font-bold text-white tracking-wide text-xl">MasjidOS</span>
                     </div>
+                    <div class="hidden md:flex items-center gap-6">
+                        <Link href="/social/feed" class="text-sm font-medium text-slate-200 hover:text-emerald-400 transition-colors">
+                            Feed Komunitas
+                        </Link>
+                        <Link href="/social/explore" class="text-sm font-medium text-slate-200 hover:text-emerald-400 transition-colors">
+                            Eksplorasi Masjid
+                        </Link>
+                    </div>
                     <div class="flex flex-1 justify-end">
                         <Link v-if="canLogin" href="/login" class="text-sm font-semibold leading-6 text-white bg-white/10 px-4 py-2 rounded-lg hover:bg-white/20 transition-all backdrop-blur-sm">
-                            Log in <span aria-hidden="true">&rarr;</span>
+                            Masuk Portal <span aria-hidden="true">&rarr;</span>
                         </Link>
                     </div>
                 </nav>
             </header>
 
-            <div class="relative isolate px-6 pt-14 lg:px-8">
+            <div class="relative z-10 isolate px-6 pt-14 lg:px-8">
                 <div class="mx-auto max-w-4xl py-32 sm:py-48 lg:py-56">
                     <div class="text-center">
                         <div class="mb-6 flex justify-center">
-                            <span class="relative rounded-full px-3 py-1 text-sm leading-6 text-emerald-300 ring-1 ring-white/10 hover:ring-white/20">
-                                Sistem Informasi ERP Masjid Terlengkap.
+                            <span class="relative rounded-full px-4 py-1.5 text-sm leading-6 text-emerald-300 ring-1 ring-white/10 hover:ring-white/20 bg-emerald-950/40 backdrop-blur-sm">
+                                🕌 Platform Terpadu: ERP DKM & Jejaring Sosial Komunitas Masjid
                             </span>
                         </div>
                         <h1 class="text-4xl font-bold tracking-tight text-white sm:text-6xl">
-                            Digitalisasi Manajemen <span class="text-emerald-400">Masjid Anda</span>
+                            Menghubungkan <span class="text-emerald-400">Masjid</span> & Memakmurkan <span class="text-emerald-400">Jamaah</span>
                         </h1>
                         <p class="mt-6 text-lg leading-8 text-slate-300 max-w-2xl mx-auto">
-                            Tinggalkan pencatatan manual. MasjidOS membantu Dewan Kemakmuran Masjid (DKM) untuk mengelola keuangan, jamaah, ZISWAF, Qurban, hingga inventaris dalam satu platform cerdas nan transparan.
+                            Bukan sekadar aplikasi ERP internal. MasjidOS adalah ekosistem digital cerdas yang menyatukan operasional DKM, mempererat sinergi kolaborasi antar-masjid, dan membuka ruang interaksi sosial dakwah bagi seluruh jamaah.
                         </p>
-                        <div class="mt-10 flex items-center justify-center gap-x-6">
-                            <Link href="/login" class="rounded-lg bg-emerald-500 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 transition-all">
-                                Masuk ke Dashboard Utama
+                        <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
+                            <Link href="/social/feed" class="rounded-lg bg-emerald-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-500/25 hover:bg-emerald-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 transition-all flex items-center gap-2">
+                                <SparklesIcon class="w-5 h-5" />
+                                Buka Feed Komunitas (Guest)
                             </Link>
-                            <Link href="/portal" class="text-sm font-semibold leading-6 text-white flex items-center gap-2 hover:text-emerald-300 transition-colors">
-                                Lihat Portal Jamaah <span aria-hidden="true">→</span>
+                            <Link href="/social/explore" class="rounded-lg bg-white/10 px-6 py-3 text-sm font-semibold text-white hover:bg-white/20 transition-all backdrop-blur-sm">
+                                Cari & Ikuti Masjid
+                            </Link>
+                            <Link href="/login" class="rounded-lg border border-slate-600 px-6 py-3 text-sm font-semibold text-slate-200 hover:text-white hover:border-slate-400 transition-colors">
+                                Masuk Portal Jamaah & DKM <span aria-hidden="true">→</span>
                             </Link>
                         </div>
                     </div>
@@ -119,6 +133,14 @@ const features = [
             </div>
         </div>
 
+        <!-- Social Community CTA -->
+        <div class="bg-emerald-100 py-8 mt-12">
+            <div class="mx-auto max-w-3xl text-center">
+                <h2 class="text-2xl font-bold text-emerald-800">Komunitas Sosial Masjid</h2>
+                <p class="mt-4 text-emerald-700">Ikuti, lihat kegiatan, dan berdonasi bersama masjid lain dalam satu tempat.</p>
+                <Link href="/social/feed" class="mt-6 inline-block bg-emerald-600 text-white px-6 py-3 rounded-lg hover:bg-emerald-500 transition">Lihat Feed Komunitas (Guest)</Link>
+            </div>
+        </div>
         <!-- Features Section -->
         <div class="py-24 sm:py-32 bg-white">
             <div class="mx-auto max-w-7xl px-6 lg:px-8">

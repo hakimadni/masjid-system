@@ -60,6 +60,8 @@ class AssetController extends Controller
                 'condition' => $asset->condition,
                 'status' => $asset->status,
                 'notes' => $asset->notes,
+                'photo_path' => $asset->photo_path,
+                'photo_url' => $asset->photo_url,
                 'created_at' => optional($asset->created_at)?->format('Y-m-d'),
             ]),
             'summary' => [
@@ -93,23 +95,22 @@ class AssetController extends Controller
     public function store(AdminAssetStoreRequest $request): RedirectResponse
     {
         $validated = $request->validated();
+        if ($request->hasFile('photo')) {
+            $validated['photo_path'] = $request->file('photo')->store('assets', 'public');
+        }
+        unset($validated['photo']);
 
-        Asset::query()->create([
+        Asset::query()->create(array_merge([
             'mosque_id' => $request->user()->mosque_id,
-            'name' => $validated['name'],
-            'category' => $validated['category'] ?? null,
-            'location' => $validated['location'] ?? null,
-            'quantity' => $validated['quantity'],
-            'condition' => $validated['condition'],
-            'status' => $validated['status'],
-            'notes' => $validated['notes'] ?? null,
-        ]);
+        ], $validated));
 
         return back()->with('success', 'Data inventaris berhasil disimpan.');
     }
 
     public function updateStatus(Request $request, Asset $asset): RedirectResponse
     {
+        abort_unless($asset->mosque_id === $request->user()->mosque_id, 404);
+
         $validated = $request->validate([
             'status' => ['required', 'in:active,maintenance,archived'],
         ]);
@@ -121,8 +122,10 @@ class AssetController extends Controller
         return back()->with('success', 'Status inventaris berhasil diperbarui.');
     }
 
-    public function show(Asset $asset): Response
+    public function show(Request $request, Asset $asset): Response
     {
+        abort_unless($asset->mosque_id === $request->user()->mosque_id, 404);
+
         return Inertia::render('Admin/Assets/Show', [
             'asset' => [
                 'id' => $asset->id,
@@ -133,13 +136,17 @@ class AssetController extends Controller
                 'condition' => $asset->condition,
                 'status' => $asset->status,
                 'notes' => $asset->notes,
+                'photo_path' => $asset->photo_path,
+                'photo_url' => $asset->photo_url,
                 'created_at' => optional($asset->created_at)->format('Y-m-d'),
             ]
         ]);
     }
 
-    public function destroy(Asset $asset): RedirectResponse
+    public function destroy(Request $request, Asset $asset): RedirectResponse
     {
+        abort_unless($asset->mosque_id === $request->user()->mosque_id, 404);
+
         $asset->delete();
 
         return back()->with('success', 'Inventaris berhasil dihapus.');

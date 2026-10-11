@@ -1,12 +1,12 @@
 <script setup>
-import { computed, ref, useSlots } from "vue"
-import { Link, usePage } from "@inertiajs/vue3"
-import { ChevronRight, ChevronDown, Menu, Search } from "lucide-vue-next"
-import Button from "@/Components/ui/button/Button.vue"
-import Breadcrumbs from "@/Components/ui/navigation/Breadcrumbs.vue"
-import SheetPanel from "@/Components/ui/sheet/SheetPanel.vue"
-import UserMenu from "@/Components/ui/menu/UserMenu.vue"
-import ApplicationLogo from "@/Components/ApplicationLogo.vue"
+import { computed, ref, useSlots } from "vue";
+import { Link, usePage } from "@inertiajs/vue3";
+import { ChevronRight, ChevronDown, Menu, Search } from "lucide-vue-next";
+import Button from "@/Components/ui/button/Button.vue";
+import Breadcrumbs from "@/Components/ui/navigation/Breadcrumbs.vue";
+import SheetPanel from "@/Components/ui/sheet/SheetPanel.vue";
+import UserMenu from "@/Components/ui/menu/UserMenu.vue";
+import ApplicationLogo from "@/Components/ApplicationLogo.vue";
 import {
   buildBreadcrumbs,
   findCurrentNavItem,
@@ -14,18 +14,19 @@ import {
   getVisibleNavigation,
   isNavItemActive,
   isNavItemOrChildActive,
-} from "@/lib/adminNavigation"
+} from "@/lib/adminNavigation";
 
-import MobileBottomNav from "@/Components/MobileBottomNav.vue"
-import GlobalToast from "@/Components/ui/toast/GlobalToast.vue"
+import MobileBottomNav from "@/Components/MobileBottomNav.vue";
+import GlobalToast from "@/Components/ui/toast/GlobalToast.vue";
 
 const props = defineProps({
   title: { type: String, default: "" },
-})
+});
 
 const slots = useSlots()
 const page = usePage()
 const mobileOpen = ref(false)
+const searchOpen = ref(false)
 
 const auth = computed(() => page.props.auth ?? {})
 const user = computed(() => auth.value.user ?? {})
@@ -49,6 +50,7 @@ const isChildActive = (child) => isNavItemActive(child, currentRouteName.value, 
 const childHref = (child) => route(child.route, child.tab ? { tab: child.tab } : undefined)
 const expandedGroups = ref(new Set())
 </script>
+
 
 <template>
   <div class="admin-shell min-h-screen">
@@ -211,6 +213,14 @@ const expandedGroups = ref(new Set())
               </div>
 
               <div class="flex items-center gap-2 sm:gap-3">
+                <button
+                  type="button"
+                  @click="searchOpen = true"
+                  class="flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-500 hover:border-emerald-100 hover:bg-emerald-50 hover:text-emerald-700 transition"
+                  aria-label="Cari..."
+                >
+                  <Search class="h-5 w-5" />
+                </button>
                 <slot name="topbar-actions" />
                 <slot name="actions" />
                 <UserMenu :user="user" />
@@ -242,7 +252,7 @@ const expandedGroups = ref(new Set())
           </div>
         </header>
 
-        <main class="flex-1 px-1 pb-6 pt-5 sm:pt-6">
+        <main class="flex-1 px-1 pt-5 sm:pt-6 pb-28 md:pb-6">
           <slot />
         </main>
 
@@ -261,6 +271,40 @@ const expandedGroups = ref(new Set())
     </div>
     
     <MobileBottomNav @open-menu="mobileOpen = true" />
+
+    <SheetPanel
+      :open="searchOpen"
+      title="Cari Cepat"
+      description="Pindah ke modul atau fitur dengan cepat."
+      @update:open="searchOpen = $event"
+    >
+      <div class="p-4 space-y-4">
+        <div class="relative">
+          <Search class="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <input
+            type="text"
+            placeholder="Cari menu atau modul..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
+          />
+        </div>
+        <div class="space-y-1">
+          <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider px-2">Menu Cepat</p>
+          <div class="grid grid-cols-1 gap-1">
+            <template v-for="item in navigation" :key="item.route">
+              <Link
+                v-if="!item.children"
+                :href="route(item.route)"
+                @click="searchOpen = false"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition"
+              >
+                <component :is="item.icon" class="h-4 w-4 text-slate-400" />
+                <span>{{ item.label }}</span>
+              </Link>
+            </template>
+          </div>
+        </div>
+      </div>
+    </SheetPanel>
 
     <SheetPanel
       :open="mobileOpen"

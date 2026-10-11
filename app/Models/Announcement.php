@@ -16,7 +16,15 @@ class Announcement extends Model
         'content',
         'published_at',
         'status',
+        'attachment_path',
     ];
+
+    protected $appends = ['attachment_url'];
+
+    public function getAttachmentUrlAttribute()
+    {
+        return $this->attachment_path ? asset('storage/' . $this->attachment_path) : null;
+    }
 
     protected function casts(): array
     {

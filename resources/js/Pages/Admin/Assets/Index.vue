@@ -46,7 +46,19 @@ const createForm = useForm({
   condition: "baik",
   status: "active",
   notes: "",
+  photo: null,
 })
+
+const photoPreview = ref(null)
+const onPhotoChange = (e) => {
+  const file = e.target.files[0]
+  createForm.photo = file
+  if (file) {
+    photoPreview.value = URL.createObjectURL(file)
+  } else {
+    photoPreview.value = null
+  }
+}
 
 const confirmDelete = ref(false)
 const selectedItem = ref(null)
@@ -157,6 +169,7 @@ const handleAction = (item, key) => {
             <DataTable v-if="assets.data.length">
               <thead class="bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
+                  <th class="px-4 py-3 text-left">Foto</th>
                   <th class="px-4 py-3 text-left">Barang</th>
                   <th class="px-4 py-3 text-left">Kategori / Lokasi</th>
                   <th class="px-4 py-3 text-left">Jumlah</th>
@@ -166,6 +179,10 @@ const handleAction = (item, key) => {
               </thead>
               <tbody>
                 <tr v-for="item in assets.data" :key="item.id" class="border-t border-slate-100">
+                  <td class="px-4 py-3">
+                    <img v-if="item.photo_url" :src="item.photo_url" alt="" class="h-10 w-10 rounded object-cover border" />
+                    <div v-else class="h-10 w-10 rounded bg-slate-100 flex items-center justify-center text-xs text-slate-400">No img</div>
+                  </td>
                   <td class="px-4 py-3">
                     <p class="font-medium text-slate-900">{{ item.name }}</p>
                     <p class="text-xs text-slate-500">{{ item.notes || "Tanpa catatan" }}</p>
@@ -251,6 +268,14 @@ const handleAction = (item, key) => {
               <option value="archived">Arsip</option>
             </Select>
             <p v-if="errorFor('status')" class="mt-1 text-xs text-rose-600">{{ errorFor("status") }}</p>
+          </div>
+          <div class="xl:col-span-2">
+            <label class="mb-1.5 block text-sm font-medium text-slate-900">Foto Aset</label>
+            <input type="file" accept="image/*" @change="onPhotoChange" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-slate-50 file:text-slate-700 hover:file:bg-slate-100" />
+            <div v-if="photoPreview" class="mt-2">
+              <img :src="photoPreview" alt="Preview Foto" class="h-20 w-20 object-cover rounded border" />
+            </div>
+            <p v-if="errorFor('photo')" class="mt-1 text-xs text-rose-600">{{ errorFor("photo") }}</p>
           </div>
         </div>
         <div class="mt-3 grid gap-3 md:grid-cols-[1fr_auto]">

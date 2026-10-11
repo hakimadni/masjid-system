@@ -17,9 +17,13 @@ const props = defineProps({
     <div class="space-y-6">
       <Card class="p-5">
         <div class="flex items-start justify-between">
-          <div>
-            <h2 class="text-lg font-semibold text-slate-900">{{ asset.name }}</h2>
-            <p class="mt-1 text-sm text-slate-500">{{ asset.category || 'Tanpa kategori' }}</p>
+          <div class="flex gap-4 items-center">
+            <img v-if="asset.photo_url" :src="asset.photo_url" class="h-16 w-16 rounded object-cover border" alt="Asset Photo" />
+            <div v-else class="h-16 w-16 rounded bg-slate-100 flex items-center justify-center text-xs text-slate-400 border">No img</div>
+            <div>
+              <h2 class="text-lg font-semibold text-slate-900">{{ asset.name }}</h2>
+              <p class="mt-1 text-sm text-slate-500">{{ asset.category || 'Tanpa kategori' }}</p>
+            </div>
           </div>
           <StatusBadge :status="asset.status" />
         </div>

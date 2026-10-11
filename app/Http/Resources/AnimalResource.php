@@ -27,6 +27,8 @@ class AnimalResource extends JsonResource
             'pickup_schedule' => $this->pickup_schedule,
             'external_status' => $this->external_status,
             'status' => $this->status,
+            'photo_path' => $this->photo_path,
+            'photo_url' => $this->photo_url,
             'qr_token' => $this->qr_token,
             'participants_count' => $this->whenCounted('participants'),
             'participants' => $this->whenLoaded('participants', fn () =>

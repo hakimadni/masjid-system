@@ -31,14 +31,22 @@ defineEmits(["openMenu"])
         v-for="item in bottomNavItems"
         :key="item.route"
         :href="route(item.route)"
-        class="flex flex-col items-center justify-center gap-1 min-w-[4rem] px-1 py-1 transition-colors"
+        class="relative flex flex-col items-center justify-center gap-1 min-w-[4rem] px-1 py-1 transition-colors"
         :class="isActive(item) ? 'text-emerald-700' : 'text-slate-500 hover:text-slate-900'"
       >
-        <component
-          :is="item.icon"
-          class="h-6 w-6 transition-transform"
-          :class="isActive(item) ? 'scale-110' : ''"
-        />
+        <div class="relative">
+          <component
+            :is="item.icon"
+            class="h-6 w-6 transition-transform"
+            :class="isActive(item) ? 'scale-110' : ''"
+          />
+          <span
+            v-if="item.badge"
+            class="absolute -top-1 -right-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white shadow-sm"
+          >
+            {{ item.badge }}
+          </span>
+        </div>
         <span
           class="text-[10px] truncate w-full text-center"
           :class="isActive(item) ? 'font-semibold' : 'font-medium'"

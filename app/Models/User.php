@@ -63,6 +63,12 @@ class User extends Authenticatable
         return $this->hasMany(QurbanSaving::class);
     }
 
+    public function followedMosques(): BelongsToMany
+    {
+        return $this->belongsToMany(Mosque::class, 'mosque_followers', 'user_id', 'mosque_id')
+            ->withTimestamps();
+    }
+
     private function normalizedSlug(string $slug): string
     {
         return strtolower(trim($slug));

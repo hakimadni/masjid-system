@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Public\FollowController;
 use App\Http\Controllers\Public\PortalController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,6 +12,11 @@ use Illuminate\Support\Facades\Route;
 | Routes accessible without authentication for jamaah and public visitors.
 |
 */
+
+Route::prefix('social')->group(function () {
+    Route::get('/feed', [FollowController::class, 'feed'])->name('public.social.feed');
+    Route::get('/explore', [FollowController::class, 'explore'])->name('public.social.explore');
+});
 
 Route::get('/portal', [PortalController::class, 'home'])->name('public.home');
 Route::get('/profil', [PortalController::class, 'profile'])->name('public.profile');

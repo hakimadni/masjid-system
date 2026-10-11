@@ -90,7 +90,13 @@ class WakafController extends Controller
             'purpose' => 'nullable|string',
             'pledged_date' => 'nullable|date',
             'status' => 'required|in:pledged,received,allocated,completed,cancelled',
+            'proof' => 'nullable|file|max:10240',
         ]);
+
+        if ($request->hasFile('proof')) {
+            $validated['proof_path'] = $request->file('proof')->store('wakaf_proofs', 'public');
+        }
+        unset($validated['proof']);
 
         $record = WakafRecord::create([
             'mosque_id' => $mosque->id,

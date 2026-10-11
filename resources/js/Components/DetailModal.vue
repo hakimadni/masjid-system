@@ -1,13 +1,17 @@
 <template>
   <Modal :show="show" max-width="lg" @close="$emit('update:show', false)">
-    <template #header>
-      <div class="flex justify-end space-x-2">
-        <PrimaryButton @click="approve">Approve</PrimaryButton>
-        <SecondaryButton @click="reject">Reject</SecondaryButton>
-      </div>
-    </template>
-    <div class="p-4">
+    <div class="p-6">
       <slot />
+
+      <!-- Action buttons for Approve / Reject -->
+      <div v-if="data && data.status === 'pending'" class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+        <SecondaryButton @click="reject" class="text-rose-600 hover:bg-rose-50 border-rose-200">
+          Tolak (Reject)
+        </SecondaryButton>
+        <PrimaryButton @click="approve" class="bg-emerald-600 hover:bg-emerald-700">
+          Setujui (Approve)
+        </PrimaryButton>
+      </div>
     </div>
   </Modal>
 </template>

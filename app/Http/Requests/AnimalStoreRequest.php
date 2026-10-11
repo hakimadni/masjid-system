@@ -33,6 +33,7 @@ class AnimalStoreRequest extends FormRequest
             'vendor_cost' => ['nullable', 'numeric', 'min:0'],
             'pickup_schedule' => ['nullable', 'date'],
             'status' => ['nullable', 'in:available,assigned,slaughtered,distributed'],
+            'photo' => ['nullable', 'image', 'max:5120'],
         ];
     }
 }

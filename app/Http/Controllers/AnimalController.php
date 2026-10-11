@@ -8,6 +8,7 @@ use App\Models\Animal;
 use App\Services\AnimalService;
 use App\Services\AuditLogService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -18,8 +19,10 @@ class AnimalController extends Controller
         private readonly AuditLogService $auditLogService,
     ) {}
 
-    public function show(Animal $animal): InertiaResponse
+    public function show(Request $request, Animal $animal): Response
     {
+        abort_unless($animal->mosque_id === $request->user()->mosque_id, 404);
+
         $animal->load(['participants', 'slaughtering']);
 
         return Inertia::render('Animals/Show', [
@@ -27,9 +30,10 @@ class AnimalController extends Controller
         ]);
     }
 
-    public function index(): InertiaResponse
+    public function index(Request $request): Response
     {
         $animals = Animal::query()
+            ->where('mosque_id', $request->user()->mosque_id)
             ->withCount('participants')
             ->with(['participants', 'slaughtering'])
             ->latest()
@@ -42,7 +46,13 @@ class AnimalController extends Controller
 
     public function store(AnimalStoreRequest $request): RedirectResponse
     {
-        $animal = $this->animalService->create($request->validated());
+        $validated = $request->validated();
+        if ($request->hasFile('photo')) {
+            $validated['photo_path'] = $request->file('photo')->store('animals', 'public');
+        }
+        unset($validated['photo']);
+
+        $animal = $this->animalService->create($validated);
         $this->auditLogService->log('animal.created', $animal, null, $animal->toArray());
 
         return back()->with('success', 'Hewan berhasil dibuat.');
@@ -50,8 +60,16 @@ class AnimalController extends Controller
 
     public function update(AnimalStoreRequest $request, Animal $animal): RedirectResponse
     {
+        abort_unless($animal->mosque_id === $request->user()->mosque_id, 404);
+
         $before = $animal->toArray();
-        $animal = $this->animalService->update($animal, $request->validated());
+        $validated = $request->validated();
+        if ($request->hasFile('photo')) {
+            $validated['photo_path'] = $request->file('photo')->store('animals', 'public');
+        }
+        unset($validated['photo']);
+
+        $animal = $this->animalService->update($animal, $validated);
         $this->auditLogService->log('animal.updated', $animal, $before, $animal->toArray());
 
         return back()->with('success', 'Hewan berhasil diperbarui.');
