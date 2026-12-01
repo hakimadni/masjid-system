@@ -8,6 +8,7 @@ import Input from "@/Components/ui/input/Input.vue"
 import Select from "@/Components/ui/select/Select.vue"
 import Badge from "@/Components/ui/badge/Badge.vue"
 import { Head, Link, useForm } from "@inertiajs/vue3"
+import { statusLabel } from "@/lib/labels"
 
 const props = defineProps({ slaughtering: Object, animals: Array, volunteers: Array })
 
@@ -22,7 +23,7 @@ const destroy = () => { if (confirm("Hapus penyembelihan ini?")) useForm({}).del
 
 const formatCurrency = (v) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(v || 0))
 const distStatusVariant = (s) => s === "completed" ? "success" : s === "in_progress" ? "warning" : "default"
-const animalLabel = (a) => `#${a.id} — ${a.type} (${a.weight}kg) — ${a.supplier || "-"} [${a.status}]`
+const animalLabel = (a) => `${a.animal_number ?? a.display_number ?? `#${a.id}`} — ${a.type} (${a.weight}kg) — ${a.supplier || "-"} [${a.status}]`
 </script>
 
 <template>
@@ -31,14 +32,14 @@ const animalLabel = (a) => `#${a.id} — ${a.type} (${a.weight}kg) — ${a.suppl
 
     <div class="mb-4 flex items-center gap-3">
       <Link :href="route('slaughterings.index')"><Button variant="ghost">&larr; Kembali</Button></Link>
-      <Button v-if="!editing" size="sm" @click="editing = true">Edit</Button>
+      <Button v-if="!editing" size="sm" @click="editing = true">Ubah</Button>
       <Button v-else size="sm" variant="outline" @click="editing = false">Batal</Button>
       <Button size="sm" variant="danger" @click="destroy">Hapus</Button>
     </div>
 
     <Card v-if="!editing" class="p-6">
       <div class="mb-4 flex items-center gap-2">
-        <Badge size="sm" :variant="distStatusVariant(slaughtering.distribution_status)">{{ slaughtering.distribution_status }}</Badge>
+        <Badge size="sm" :variant="distStatusVariant(slaughtering.distribution_status)">{{ statusLabel(slaughtering.distribution_status) }}</Badge>
       </div>
       <div class="grid gap-4 text-sm md:grid-cols-3">
         <div>
@@ -46,7 +47,7 @@ const animalLabel = (a) => `#${a.id} — ${a.type} (${a.weight}kg) — ${a.suppl
           <template v-if="slaughtering.animal">
             <p class="font-medium">
               <Badge>{{ slaughtering.animal.type }}</Badge>
-              #{{ slaughtering.animal_id }} · {{ slaughtering.animal.weight }}kg
+              {{ slaughtering.animal.animal_number ?? slaughtering.animal.display_number ?? ('#' + slaughtering.animal_id) }} · {{ slaughtering.animal.weight }}kg
             </p>
             <p class="text-xs text-slate-500">{{ slaughtering.animal.supplier }} · {{ formatCurrency(slaughtering.animal.price) }}</p>
             <AnimalStatusBadge :status="slaughtering.animal.status" />
@@ -69,7 +70,7 @@ const animalLabel = (a) => `#${a.id} — ${a.type} (${a.weight}kg) — ${a.suppl
     </Card>
 
     <Card v-else class="p-6">
-      <p class="mb-4 text-sm font-semibold text-slate-800">Edit Penyembelihan #{{ slaughtering.id }}</p>
+      <p class="mb-4 text-sm font-semibold text-slate-800">Ubah Penyembelihan #{{ slaughtering.id }}</p>
       <div class="grid gap-4 md:grid-cols-3">
         <div>
           <label class="mb-1 block text-xs font-medium text-slate-600">Hewan</label>

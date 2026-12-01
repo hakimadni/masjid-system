@@ -14,6 +14,9 @@ class Animal extends Model
 
     protected $fillable = [
         'mosque_id',
+        'animal_year',
+        'animal_sequence',
+        'animal_number',
         'type',
         'weight',
         'price',
@@ -43,6 +46,8 @@ class Animal extends Model
             'price' => 'decimal:2',
             'vendor_cost' => 'decimal:2',
             'pickup_schedule' => 'datetime',
+            'animal_year' => 'integer',
+            'animal_sequence' => 'integer',
         ];
     }
 
@@ -69,5 +74,20 @@ class Animal extends Model
     public function isCow(): bool
     {
         return $this->type === 'sapi';
+    }
+
+    public function capacity(): int
+    {
+        return $this->isCow() ? 7 : 1;
+    }
+
+    public function displayNumber(): string
+    {
+        return $this->animal_number ?: ('#'.$this->id);
+    }
+
+    public function getDisplayNumberAttribute(): string
+    {
+        return $this->displayNumber();
     }
 }

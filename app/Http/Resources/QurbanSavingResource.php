@@ -37,6 +37,8 @@ class QurbanSavingResource extends JsonResource
                     'id' => $p->id,
                     'name' => $p->name,
                     'animal_id' => $p->animal_id,
+                    'animal_number' => $p->animal?->animal_number,
+                    'animal_display_number' => $p->animal?->display_number,
                     'amount_paid' => $p->amount_paid,
                     'amount_due' => $p->amount_due,
                     'payment_status' => $p->payment_status,

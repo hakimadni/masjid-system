@@ -22,15 +22,17 @@ class SlaughteringResource extends JsonResource
             'cut_time' => $this->cut_time,
             'meat_total_kg' => $this->meat_total_kg,
             'distribution_status' => $this->distribution_status,
-            'animal' => $this->whenLoaded('animal', fn () => [
+            'animal' => $this->whenLoaded('animal', fn () => $this->animal ? [
                 'id' => $this->animal->id,
+                'animal_number' => $this->animal->animal_number,
+                'display_number' => $this->animal->display_number,
                 'type' => $this->animal->type,
                 'weight' => $this->animal->weight,
                 'price' => $this->animal->price,
                 'supplier' => $this->animal->supplier,
                 'status' => $this->animal->status,
                 'participants_count' => $this->animal->participants_count ?? $this->animal->participants?->count() ?? 0,
-            ]),
+            ] : null),
             'volunteers_count' => $this->whenCounted('volunteers'),
         ];
     }

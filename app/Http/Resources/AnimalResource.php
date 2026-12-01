@@ -16,6 +16,9 @@ class AnimalResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'animal_number' => $this->animal_number,
+            'display_number' => $this->display_number,
+            'animal_year' => $this->animal_year,
             'type' => $this->type,
             'weight' => $this->weight,
             'price' => $this->price,
@@ -35,18 +38,20 @@ class AnimalResource extends JsonResource
                 $this->participants->map(fn ($p) => [
                     'id' => $p->id,
                     'name' => $p->name,
+                    'phone' => $p->phone,
+                    'amount_due' => $p->amount_due,
+                    'amount_paid' => $p->amount_paid,
                     'slot_number' => $p->slot_number,
                     'payment_status' => $p->payment_status,
-                    'amount_paid' => $p->amount_paid,
                 ])
             ),
-            'slaughtering' => $this->whenLoaded('slaughtering', fn () => [
+            'slaughtering' => $this->whenLoaded('slaughtering', fn () => $this->slaughtering ? [
                 'id' => $this->slaughtering->id,
                 'date' => $this->slaughtering->date,
                 'location' => $this->slaughtering->location,
                 'meat_total_kg' => $this->slaughtering->meat_total_kg,
                 'distribution_status' => $this->slaughtering->distribution_status,
-            ]),
+            ] : null),
             'created_at' => $this->created_at,
         ];
     }

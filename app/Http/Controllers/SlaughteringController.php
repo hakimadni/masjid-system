@@ -11,7 +11,7 @@ use App\Services\SlaughteringService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use Inertia\Response;
+use Inertia\Response as InertiaResponse;
 
 class SlaughteringController extends Controller
 {
@@ -27,7 +27,7 @@ class SlaughteringController extends Controller
         return Inertia::render('Slaughterings/Show', [
             'slaughtering' => (new SlaughteringResource($slaughtering))->resolve(),
             'animals' => Animal::query()
-                ->select('id', 'type', 'weight', 'supplier', 'status', 'price')
+                ->select('id', 'animal_number', 'animal_year', 'animal_sequence', 'type', 'weight', 'supplier', 'status', 'price')
                 ->whereIn('status', ['available', 'assigned', 'slaughtered'])
                 ->withCount('participants')
                 ->orderBy('id')
@@ -50,7 +50,7 @@ class SlaughteringController extends Controller
         return Inertia::render('Slaughterings/Index', [
             'slaughterings' => SlaughteringResource::collection($slaughterings),
             'animals' => Animal::query()
-                ->select('id', 'type', 'weight', 'supplier', 'status', 'price')
+                ->select('id', 'animal_number', 'animal_year', 'animal_sequence', 'type', 'weight', 'supplier', 'status', 'price')
                 ->whereIn('status', ['available', 'assigned', 'slaughtered'])
                 ->withCount('participants')
                 ->orderBy('id')

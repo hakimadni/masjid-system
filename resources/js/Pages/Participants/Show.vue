@@ -8,6 +8,7 @@ import Input from "@/Components/ui/input/Input.vue"
 import Select from "@/Components/ui/select/Select.vue"
 import Badge from "@/Components/ui/badge/Badge.vue"
 import { Head, Link, useForm } from "@inertiajs/vue3"
+import { statusLabel } from "@/lib/labels"
 
 const props = defineProps({ participant: Object, animals: Array, savings: Array })
 
@@ -25,8 +26,17 @@ const submitEdit = () => form.put(route("participants.update", props.participant
 const destroy = () => { if (confirm("Hapus peserta ini?")) useForm({}).delete(route("participants.destroy", props.participant.id)) }
 
 const formatCurrency = (v) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(v || 0))
-const animalLabel = (a) => `#${a.id} — ${a.type} (${a.weight}kg) — ${a.supplier || "-"}`
+const animalLabel = (a) => `${a.animal_number ?? a.display_number ?? `#${a.id}`} — ${a.type} (${a.weight}kg) — ${a.supplier || "-"}${a.capacity ? ` [${a.participants_count ?? 0}/${a.capacity}]` : ""}`
 const savingLabel = (s) => `#${s.id} — ${s.user?.name ?? "User #" + s.user_id} — ${formatCurrency(s.current_balance)}`
+
+// Keep the animal that is currently attached selectable even when it is full,
+// so opening the edit form never silently drops the existing relation.
+const animalOptions = () => {
+  const list = [...(props.animals ?? [])]
+  const current = props.participant.animal
+  if (current && !list.some((a) => a.id === current.id)) list.unshift(current)
+  return list
+}
 </script>
 
 <template>
@@ -35,14 +45,14 @@ const savingLabel = (s) => `#${s.id} — ${s.user?.name ?? "User #" + s.user_id}
 
     <div class="mb-4 flex items-center gap-3">
       <Link :href="route('participants.index')"><Button variant="ghost">&larr; Kembali</Button></Link>
-      <Button v-if="!editing" size="sm" @click="editing = true">Edit</Button>
+      <Button v-if="!editing" size="sm" @click="editing = true">Ubah</Button>
       <Button v-else size="sm" variant="outline" @click="editing = false">Batal</Button>
       <Button size="sm" variant="danger" @click="destroy">Hapus</Button>
     </div>
 
     <Card v-if="!editing" class="p-6">
       <div class="mb-4 flex items-center gap-3">
-        <Badge>{{ participant.payment_status }}</Badge>
+        <Badge>{{ statusLabel(participant.payment_status) }}</Badge>
         <PaymentBadge :status="participant.payment_status" />
       </div>
       <div class="grid gap-4 text-sm md:grid-cols-3">
@@ -52,7 +62,7 @@ const savingLabel = (s) => `#${s.id} — ${s.user?.name ?? "User #" + s.user_id}
         <div><p class="text-slate-500">Hewan</p>
           <p class="font-medium">
             <template v-if="participant.animal">
-              <Badge>{{ participant.animal.type }}</Badge> #{{ participant.animal_id }}
+              <Badge>{{ participant.animal.type }}</Badge> {{ participant.animal.animal_number ?? participant.animal.display_number ?? ('#' + participant.animal_id) }}
             </template>
             <span v-else>#{{ participant.animal_id }}</span>
           </p>
@@ -71,7 +81,7 @@ const savingLabel = (s) => `#${s.id} — ${s.user?.name ?? "User #" + s.user_id}
     </Card>
 
     <Card v-else class="p-6">
-      <p class="mb-4 text-sm font-semibold text-slate-800">Edit Peserta #{{ participant.id }}</p>
+      <p class="mb-4 text-sm font-semibold text-slate-800">Ubah Peserta #{{ participant.id }}</p>
       <div class="grid gap-4 md:grid-cols-3">
         <div>
           <label class="mb-1 block text-xs font-medium text-slate-600">Nama</label>
@@ -85,8 +95,9 @@ const savingLabel = (s) => `#${s.id} — ${s.user?.name ?? "User #" + s.user_id}
           <label class="mb-1 block text-xs font-medium text-slate-600">Hewan</label>
           <Select v-model="form.animal_id">
             <option disabled value="">Pilih Hewan</option>
-            <option v-for="a in animals" :key="a.id" :value="a.id">{{ animalLabel(a) }}</option>
+            <option v-for="a in animalOptions()" :key="a.id" :value="a.id">{{ animalLabel(a) }}</option>
           </Select>
+          <p v-if="form.errors.animal_id" class="mt-1 text-xs text-rose-600">{{ form.errors.animal_id }}</p>
         </div>
         <div>
           <label class="mb-1 block text-xs font-medium text-slate-600">Tabungan</label>
@@ -106,7 +117,7 @@ const savingLabel = (s) => `#${s.id} — ${s.user?.name ?? "User #" + s.user_id}
         <div>
           <label class="mb-1 block text-xs font-medium text-slate-600">Status Bayar</label>
           <Select v-model="form.payment_status">
-            <option value="unpaid">Belum Bayar</option>
+            <option value="unpaid">Belum lunas</option>
             <option value="partial">Sebagian</option>
             <option value="paid">Lunas</option>
           </Select>

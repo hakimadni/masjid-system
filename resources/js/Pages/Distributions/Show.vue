@@ -7,6 +7,7 @@ import Input from "@/Components/ui/input/Input.vue"
 import Select from "@/Components/ui/select/Select.vue"
 import Badge from "@/Components/ui/badge/Badge.vue"
 import { Head, Link, useForm } from "@inertiajs/vue3"
+import { statusLabel } from "@/lib/labels"
 
 const props = defineProps({ distribution: Object, slaughterings: Array })
 
@@ -26,7 +27,7 @@ const statusVariant = (s) => s === "delivered" ? "success" : "warning"
 const distStatusVariant = (s) => s === "completed" ? "success" : s === "in_progress" ? "warning" : "default"
 const slaughteringLabel = (s) => {
   const a = s.animal
-  return `#${s.id} — ${s.date} — ${a ? `${a.type} #${a.id} (${a.weight}kg)` : "?"}`
+  return `#${s.id} — ${s.date} — ${a ? `${a.type} ${a.animal_number ?? a.display_number ?? ('#' + a.id)} (${a.weight}kg)` : "?"}`
 }
 </script>
 
@@ -36,7 +37,7 @@ const slaughteringLabel = (s) => {
 
     <div class="mb-4 flex items-center gap-3">
       <Link :href="route('distributions.index')"><Button variant="ghost">&larr; Kembali</Button></Link>
-      <Button v-if="!editing" size="sm" @click="editing = true">Edit</Button>
+      <Button v-if="!editing" size="sm" @click="editing = true">Ubah</Button>
       <Button v-else size="sm" variant="outline" @click="editing = false">Batal</Button>
       <Button size="sm" variant="danger" @click="destroy">Hapus</Button>
       <Button v-if="distribution.status === 'pending'" size="sm" variant="success" @click="markDelivered">Tandai Terkirim</Button>
@@ -44,7 +45,7 @@ const slaughteringLabel = (s) => {
 
     <Card v-if="!editing" class="p-6">
       <div class="mb-4 flex items-center gap-2">
-        <Badge :variant="statusVariant(distribution.status)">{{ distribution.status }}</Badge>
+        <Badge :variant="statusVariant(distribution.status)">{{ statusLabel(distribution.status) }}</Badge>
         <Badge size="sm">{{ distribution.recipient_type }}</Badge>
       </div>
       <div class="grid gap-4 text-sm md:grid-cols-3">
@@ -55,8 +56,8 @@ const slaughteringLabel = (s) => {
           <p class="text-slate-500">Penyembelihan</p>
           <template v-if="distribution.slaughtering">
             <p class="font-medium">#{{ distribution.slaughtering.id }} — {{ distribution.slaughtering.date }}</p>
-            <p class="text-xs text-slate-500">{{ distribution.slaughtering.animal?.type }} · {{ distribution.slaughtering.animal?.weight }}kg</p>
-            <Badge size="sm" :variant="distStatusVariant(distribution.slaughtering.distribution_status)">{{ distribution.slaughtering.distribution_status }}</Badge>
+            <p class="text-xs text-slate-500">{{ distribution.slaughtering.animal?.type }} {{ distribution.slaughtering.animal?.animal_number ?? distribution.slaughtering.animal?.display_number ?? '' }} · {{ distribution.slaughtering.animal?.weight }}kg</p>
+            <Badge size="sm" :variant="distStatusVariant(distribution.slaughtering.distribution_status)">{{ statusLabel(distribution.slaughtering.distribution_status) }}</Badge>
           </template>
           <span v-else class="text-slate-400">—</span>
         </div>
@@ -64,7 +65,7 @@ const slaughteringLabel = (s) => {
     </Card>
 
     <Card v-else class="p-6">
-      <p class="mb-4 text-sm font-semibold text-slate-800">Edit Distribusi #{{ distribution.id }}</p>
+      <p class="mb-4 text-sm font-semibold text-slate-800">Ubah Distribusi #{{ distribution.id }}</p>
       <div class="grid gap-4 md:grid-cols-3">
         <div>
           <label class="mb-1 block text-xs font-medium text-slate-600">Penyembelihan</label>
@@ -80,8 +81,8 @@ const slaughteringLabel = (s) => {
         <div>
           <label class="mb-1 block text-xs font-medium text-slate-600">Tipe</label>
           <Select v-model="form.recipient_type">
-            <option value="mustahik">mustahik</option>
-            <option value="penerima">penerima</option>
+            <option value="mustahik">Mustahik</option>
+            <option value="penerima">Penerima</option>
           </Select>
         </div>
         <div>
@@ -91,7 +92,7 @@ const slaughteringLabel = (s) => {
         <div>
           <label class="mb-1 block text-xs font-medium text-slate-600">Status</label>
           <Select v-model="form.status">
-            <option value="pending">Pending</option>
+            <option value="pending">Menunggu</option>
             <option value="delivered">Delivered</option>
           </Select>
         </div>

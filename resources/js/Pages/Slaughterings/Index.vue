@@ -8,6 +8,7 @@ import Input from "@/Components/ui/input/Input.vue"
 import Select from "@/Components/ui/select/Select.vue"
 import Badge from "@/Components/ui/badge/Badge.vue"
 import { Head, Link, useForm } from "@inertiajs/vue3"
+import { statusLabel } from "@/lib/labels"
 
 defineProps({ slaughterings: Object, animals: Array })
 
@@ -15,7 +16,7 @@ const form = useForm({ animal_id: "", date: "", location: "" })
 const submit = () => form.post(route("slaughterings.store"))
 
 const distStatusVariant = (s) => s === "completed" ? "success" : s === "in_progress" ? "warning" : "default"
-const animalLabel = (a) => `#${a.id} — ${a.type} (${a.weight}kg) — ${a.supplier || "-"} [${a.status}]`
+const animalLabel = (a) => `${a.animal_number ?? a.display_number ?? `#${a.id}`} — ${a.type} (${a.weight}kg) — ${a.supplier || "-"} [${a.status}]`
 </script>
 
 <template>
@@ -53,7 +54,7 @@ const animalLabel = (a) => `#${a.id} — ${a.type} (${a.weight}kg) — ${a.suppl
               <template v-if="item.animal">
                 <Badge>{{ item.animal.type }}</Badge>
                 <p class="text-xs text-slate-600">{{ item.animal.supplier }}</p>
-                <p class="text-xs text-slate-500">#{{ item.animal_id }} · {{ item.animal.weight }}kg</p>
+                <p class="text-xs text-slate-500">{{ item.animal.animal_number ?? item.animal.display_number ?? ('#' + item.animal_id) }} · {{ item.animal.weight }}kg</p>
                 <p class="mt-1"><AnimalStatusBadge :status="item.animal.status" /></p>
               </template>
               <span v-else class="text-xs text-slate-400">#{{ item.animal_id }}</span>
@@ -64,11 +65,11 @@ const animalLabel = (a) => `#${a.id} — ${a.type} (${a.weight}kg) — ${a.suppl
               <span class="font-medium">{{ item.volunteers_count ?? 0 }}</span>
             </td>
             <td class="px-4 py-3">
-              <Badge size="sm" :variant="distStatusVariant(item.distribution_status)">{{ item.distribution_status }}</Badge>
+              <Badge size="sm" :variant="distStatusVariant(item.distribution_status)">{{ statusLabel(item.distribution_status) }}</Badge>
             </td>
             <td class="px-4 py-3">
               <Link :href="route('slaughterings.show', item.id)">
-                <Button size="sm" variant="outline">Detail</Button>
+                <Button size="sm" variant="outline">Rincian</Button>
               </Link>
             </td>
           </tr>

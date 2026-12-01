@@ -9,6 +9,7 @@ use App\Services\AnimalService;
 use App\Services\AuditLogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -47,6 +48,9 @@ class AnimalController extends Controller
     public function store(AnimalStoreRequest $request): RedirectResponse
     {
         $validated = $request->validated();
+        if ($request->user()?->mosque_id) {
+            $validated['mosque_id'] = $request->user()->mosque_id;
+        }
         if ($request->hasFile('photo')) {
             $validated['photo_path'] = $request->file('photo')->store('animals', 'public');
         }
@@ -65,6 +69,9 @@ class AnimalController extends Controller
         $before = $animal->toArray();
         $validated = $request->validated();
         if ($request->hasFile('photo')) {
+            if ($animal->photo_path) {
+                Storage::disk('public')->delete($animal->photo_path);
+            }
             $validated['photo_path'] = $request->file('photo')->store('animals', 'public');
         }
         unset($validated['photo']);
@@ -75,8 +82,10 @@ class AnimalController extends Controller
         return back()->with('success', 'Hewan berhasil diperbarui.');
     }
 
-    public function destroy(Animal $animal): RedirectResponse
+    public function destroy(Request $request, Animal $animal): RedirectResponse
     {
+        abort_unless($animal->mosque_id === $request->user()->mosque_id, 404);
+
         $before = $animal->toArray();
         $animal->delete();
         $this->auditLogService->log('animal.deleted', $animal, $before, null);

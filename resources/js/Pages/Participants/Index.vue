@@ -11,6 +11,7 @@ import Input from "@/Components/ui/input/Input.vue"
 import Select from "@/Components/ui/select/Select.vue"
 import Badge from "@/Components/ui/badge/Badge.vue"
 import { Head, Link, useForm } from "@inertiajs/vue3"
+import { statusLabel } from "@/lib/labels"
 
 const props = defineProps({ participants: Object, animals: Array, savings: Array })
 
@@ -26,7 +27,7 @@ const form = useForm({
 const submit = () => form.post(route("participants.store"))
 const runAutoGroup = () => useForm({}).post(route("participants.auto-group"))
 
-const animalLabel = (a) => `#${a.id} — ${a.type} (${a.weight}kg) — ${a.supplier || "-"}`
+const animalLabel = (a) => `${a.animal_number ?? a.display_number ?? `#${a.id}`} — ${a.type} (${a.weight}kg) — ${a.supplier || "-"}${a.capacity ? ` [${a.participants_count ?? 0}/${a.capacity}]` : ""}`
 const savingLabel = (s) => `#${s.id} — ${s.user?.name ?? "User #" + s.user_id} — Rp ${Number(s.current_balance || 0).toLocaleString("id-ID")} (${s.status})`
 const paymentStatusVariant = (s) => {
   if (s === "paid") return "success"
@@ -63,16 +64,16 @@ const formatCurrency = (v) => new Intl.NumberFormat("id-ID", { style: "currency"
             <td class="px-4 py-3">
               <template v-if="item.animal">
                 <Badge>{{ item.animal.type }}</Badge>
-                <p class="mt-1 text-xs text-slate-600">#{{ item.animal_id }}</p>
+                <p class="mt-1 text-xs text-slate-600">{{ item.animal.animal_number ?? item.animal.display_number ?? ('#' + item.animal_id) }}</p>
               </template>
-              <span v-else class="text-xs text-slate-400">#{{ item.animal_id }}</span>
-              <p v-if="item.slot_number" class="text-xs text-slate-500">Slot {{ item.slot_number }}/7</p>
+              <span v-else class="text-xs text-slate-400">{{ item.animal_display_number ?? ('#' + item.animal_id) }}</span>
+              <p v-if="item.slot_number" class="text-xs text-slate-500">Slot {{ item.slot_number }}/{{ item.animal?.capacity ?? 7 }}</p>
             </td>
             <td class="px-4 py-3">
               <template v-if="item.qurban_saving">
                 <p class="text-xs font-medium text-slate-700">{{ item.qurban_saving.user?.name ?? "—" }}</p>
                 <p class="text-xs text-slate-500">{{ formatCurrency(item.qurban_saving.current_balance) }}</p>
-                <Badge size="sm" :variant="item.qurban_saving.status === 'active' ? 'info' : item.qurban_saving.status === 'completed' ? 'success' : 'danger'">{{ item.qurban_saving.status }}</Badge>
+                <Badge size="sm" :variant="item.qurban_saving.status === 'active' ? 'info' : item.qurban_saving.status === 'completed' ? 'success' : 'danger'">{{ statusLabel(item.qurban_saving.status) }}</Badge>
               </template>
               <span v-else class="text-xs text-slate-400">—</span>
             </td>
@@ -85,7 +86,7 @@ const formatCurrency = (v) => new Intl.NumberFormat("id-ID", { style: "currency"
             </td>
             <td class="px-4 py-3">
               <Link :href="route('participants.show', item.id)">
-                <Button size="sm" variant="outline">Detail</Button>
+                <Button size="sm" variant="outline">Rincian</Button>
               </Link>
             </td>
           </tr>

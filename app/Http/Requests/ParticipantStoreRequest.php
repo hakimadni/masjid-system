@@ -23,7 +23,8 @@ class ParticipantStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'animal_id' => ['required', 'exists:animals,id'],
+            'animal_id' => ['required', 'integer', 'exists:animals,id'],
+            'slot_number' => ['prohibited'],
             'qurban_saving_id' => ['nullable', 'exists:qurban_savings,id'],
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:30'],

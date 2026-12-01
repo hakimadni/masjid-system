@@ -1,4 +1,5 @@
 <script setup>
+import { ref } from "vue"
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue"
 import DataTable from "@/Components/ui/table/DataTable.vue"
 import Card from "@/Components/ui/card/Card.vue"
@@ -7,12 +8,14 @@ import MobileFab from "@/Components/MobileFab.vue"
 import Input from "@/Components/ui/input/Input.vue"
 import Select from "@/Components/ui/select/Select.vue"
 import Badge from "@/Components/ui/badge/Badge.vue"
+import StatusBadge from "@/Components/ui/status/StatusBadge.vue"
+import ActionMenu from "@/Components/ui/dropdown/ActionMenu.vue"
+import Dialog from "@/Components/ui/dialog/Dialog.vue"
 import { Head, Link, useForm } from "@inertiajs/vue3"
+import { statusLabel } from "@/lib/labels"
 
 const props = defineProps({ distributions: Object, slaughterings: Array })
 
-
-import Dialog from "@/Components/ui/dialog/Dialog.vue"
 const mobileFormOpen = ref(false)
 const submitMobile = () => {
     submit()
@@ -27,12 +30,22 @@ const form = useForm({
 })
 const submit = () => form.post(route("distributions.store"))
 
+const deleteItem = (id) => {
+  if (confirm("Hapus distribusi ini?")) {
+    useForm({}).delete(route("distributions.destroy", id), { preserveScroll: true })
+  }
+}
+
+const markDelivered = (id) => {
+  useForm({}).post(route("distributions.mark-delivered", id), { preserveScroll: true })
+}
+
 const statusVariant = (status) => (status === "delivered" ? "success" : "warning")
 const distStatusVariant = (s) => s === "completed" ? "success" : s === "in_progress" ? "warning" : "default"
 
 const slaughteringLabel = (s) => {
   const animal = s.animal
-  return `#${s.id} — ${s.date} — ${animal ? `${animal.type} #${animal.id} (${animal.weight}kg)` : "?"}`
+  return `#${s.id} — ${s.date} — ${animal ? `${animal.type} ${animal.animal_number ?? animal.display_number ?? ('#' + animal.id)} (${animal.weight}kg)` : "?"}`
 }
 </script>
 
@@ -50,8 +63,8 @@ const slaughteringLabel = (s) => {
           </Select>
           <Input v-model="form.recipient_name" placeholder="Nama Penerima" />
           <Select v-model="form.recipient_type">
-            <option value="mustahik">mustahik</option>
-            <option value="penerima">penerima</option>
+            <option value="mustahik">Mustahik</option>
+            <option value="penerima">Penerima</option>
           </Select>
           <Input v-model="form.package_count" type="number" min="1" />
           <Button @click="submit">Simpan</Button>
@@ -60,11 +73,11 @@ const slaughteringLabel = (s) => {
 
       <DataTable v-if="distributions.data.length" :data="distributions.data">
         <template #mobile-card="{ item }">
-          <div class="group relative flex flex-col justify-between rounded-3xl border border-emerald-900/5 bg-white shadow-lg shadow-emerald-900/5 ring-1 ring-slate-100/50 mb-3 p-4 transition-all active:scale-95">
+          <div class="group relative flex flex-col justify-between rounded-3xl border border-emerald-900/5 bg-white shadow-lg shadow-emerald-900/5 ring-1 ring-slate-100/50 mb-3 p-4 transition-all active:scale-95 dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-slate-950/40 dark:ring-slate-800">
             <div class="flex items-center justify-between">
               <div>
-                <p class="font-bold text-slate-800 text-base leading-tight truncate">{{ item.recipient_name }}</p>
-                <p class="text-xs text-slate-500 font-medium mt-1 truncate">{{ item.recipient_type }} • {{ item.package_count }} Paket</p>
+                <p class="font-bold text-slate-800 dark:text-slate-100 text-base leading-tight truncate">{{ item.recipient_name }}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 truncate">{{ item.recipient_type }} • {{ item.package_count }} Paket</p>
               </div>
               <div class="text-right">
                 <StatusBadge size="sm" :status="item.status" />
@@ -78,7 +91,7 @@ const slaughteringLabel = (s) => {
             </div>
           </div>
         </template>
-        <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+        <thead class="bg-slate-50 dark:bg-slate-800/80 text-xs uppercase text-slate-500 dark:text-slate-400">
           <tr>
             <th class="px-4 py-3 text-left">Penerima</th>
             <th class="px-4 py-3 text-left">Penyembelihan</th>
@@ -97,8 +110,8 @@ const slaughteringLabel = (s) => {
               <template v-if="item.slaughtering">
                 <Badge size="sm">#{{ item.slaughtering.id }}</Badge>
                 <p class="mt-1 text-xs text-slate-600">{{ item.slaughtering.date }}</p>
-                <p class="text-xs text-slate-500">{{ item.slaughtering.animal?.type }} · {{ item.slaughtering.animal?.weight }}kg</p>
-                <Badge size="sm" :variant="distStatusVariant(item.slaughtering.distribution_status)">{{ item.slaughtering.distribution_status }}</Badge>
+                <p class="text-xs text-slate-500">{{ item.slaughtering.animal?.type }} {{ item.slaughtering.animal?.animal_number ?? item.slaughtering.animal?.display_number ?? '' }} · {{ item.slaughtering.animal?.weight }}kg</p>
+                <Badge size="sm" :variant="distStatusVariant(item.slaughtering.distribution_status)">{{ statusLabel(item.slaughtering.distribution_status) }}</Badge>
               </template>
               <span v-else class="text-xs text-slate-400">—</span>
             </td>
@@ -107,11 +120,11 @@ const slaughteringLabel = (s) => {
             </td>
             <td class="px-4 py-3">{{ item.package_count }} paket</td>
             <td class="px-4 py-3">
-              <Badge :variant="statusVariant(item.status)">{{ item.status }}</Badge>
+              <Badge :variant="statusVariant(item.status)">{{ statusLabel(item.status) }}</Badge>
             </td>
             <td class="px-4 py-3">
               <Link :href="route('distributions.show', item.id)">
-                <Button size="sm" variant="outline">Detail</Button>
+                <Button size="sm" variant="outline">Rincian</Button>
               </Link>
             </td>
           </tr>

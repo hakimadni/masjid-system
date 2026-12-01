@@ -6,6 +6,7 @@ import Button from "@/Components/ui/button/Button.vue"
 import Badge from "@/Components/ui/badge/Badge.vue"
 import AnimalStatusBadge from "@/Components/qurban/AnimalStatusBadge.vue"
 import { Head, Link } from "@inertiajs/vue3"
+import { statusLabel } from "@/lib/labels"
 
 defineProps({
   analytics: { type: Object, required: true },
@@ -19,11 +20,11 @@ const distStatusVariant = (s) => s === "completed" ? "success" : s === "in_progr
 </script>
 
 <template>
-  <Head title="Dashboard Qurban" />
+  <Head title="Dasbor Qurban" />
 
   <AuthenticatedLayout>
     <template #header>
-      Dashboard Qurban
+      Dasbor Qurban
     </template>
 
     <div class="space-y-6">
@@ -36,8 +37,8 @@ const distStatusVariant = (s) => s === "completed" ? "success" : s === "in_progr
       </div>
 
       <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-        <StatCard title="Progress Sembelih" :value="`${analytics.slaughter_progress}%`" />
-        <StatCard title="Progress Distribusi" :value="`${analytics.distribution_progress}%`" />
+        <StatCard title="Progres Sembelih" :value="`${analytics.slaughter_progress}%`" />
+        <StatCard title="Progres Distribusi" :value="`${analytics.distribution_progress}%`" />
         <StatCard title="Total Sembelih" :value="analytics.slaughtering_total" />
         <StatCard title="Total Daging" :value="`${analytics.total_meat_kg ?? 0} kg`" />
       </div>
@@ -69,7 +70,7 @@ const distStatusVariant = (s) => s === "completed" ? "success" : s === "in_progr
             </div>
             <div class="text-right">
               <p class="text-sm font-semibold text-slate-800">{{ formatCurrency(s.current_balance) }}</p>
-              <Badge size="sm" :variant="s.status === 'active' ? 'info' : s.status === 'completed' ? 'success' : 'danger'">{{ s.status }}</Badge>
+              <Badge size="sm" :variant="s.status === 'active' ? 'info' : s.status === 'completed' ? 'success' : 'danger'">{{ statusLabel(s.status) }}</Badge>
             </div>
           </div>
         </div>
@@ -86,7 +87,7 @@ const distStatusVariant = (s) => s === "completed" ? "success" : s === "in_progr
           <div v-if="recent_animals.length" class="mt-3 divide-y divide-slate-100">
             <div v-for="a in recent_animals" :key="a.id" class="flex items-center justify-between py-2">
               <div>
-                <p class="text-sm font-medium text-slate-700">#{{ a.id }} — {{ a.type }}</p>
+                <p class="text-sm font-medium text-slate-700">{{ a.animal_number ?? a.display_number ?? ('#' + a.id) }} — {{ a.type }}</p>
                 <p class="text-xs text-slate-500">{{ a.weight }}kg · {{ a.supplier }}</p>
               </div>
               <div class="flex items-center gap-2">
@@ -111,7 +112,7 @@ const distStatusVariant = (s) => s === "completed" ? "success" : s === "in_progr
               </div>
               <div class="flex items-center gap-2">
                 <span class="text-xs text-slate-500">{{ s.volunteers_count ?? 0 }} relawan</span>
-                <Badge size="sm" :variant="distStatusVariant(s.distribution_status)">{{ s.distribution_status }}</Badge>
+                <Badge size="sm" :variant="distStatusVariant(s.distribution_status)">{{ statusLabel(s.distribution_status) }}</Badge>
               </div>
             </div>
           </div>
@@ -125,7 +126,7 @@ const distStatusVariant = (s) => s === "completed" ? "success" : s === "in_progr
         <div class="mt-3 grid gap-3 text-sm md:grid-cols-3">
           <p>Total Distribusi: <span class="font-semibold">{{ analytics.distribution_delivered + analytics.distribution_pending }}</span></p>
           <p>Terkirim: <span class="font-semibold text-green-600">{{ analytics.distribution_delivered }}</span></p>
-          <p>Pending: <span class="font-semibold text-amber-600">{{ analytics.distribution_pending }}</span></p>
+          <p>Menunggu: <span class="font-semibold text-amber-600">{{ analytics.distribution_pending }}</span></p>
         </div>
       </Card>
     </div>

@@ -37,7 +37,7 @@ class DashboardController extends Controller
         );
 
         $recentSlaughterings = SlaughteringResource::collection(
-            Slaughtering::with('animal:id,type,weight')
+            Slaughtering::with('animal:id,animal_number,animal_year,animal_sequence,type,weight')
                 ->withCount('volunteers')
                 ->latest()
                 ->limit(5)
