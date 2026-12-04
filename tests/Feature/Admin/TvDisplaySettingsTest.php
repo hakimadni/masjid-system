@@ -51,6 +51,9 @@ class TvDisplaySettingsTest extends TestCase
         $mosque->update([
             'settings' => [
                 'other_setting_key' => 'keep_this_value',
+                'tv' => [
+                    'custom_tv_unrelated' => 'tv_val',
+                ],
             ],
         ]);
 
@@ -72,6 +75,11 @@ class TvDisplaySettingsTest extends TestCase
                 'finance' => false,
                 'officers' => true,
             ],
+            'jumat_mode' => true,
+            'jumat_minutes' => 60,
+            'sound_enabled' => false,
+            'prebeep_seconds' => 300,
+            'beep_volume' => 0.5,
         ]);
 
         $response->assertRedirect();
@@ -79,10 +87,77 @@ class TvDisplaySettingsTest extends TestCase
 
         $mosque->refresh();
         $this->assertEquals('keep_this_value', $mosque->settings['other_setting_key']);
+        $this->assertEquals('tv_val', $mosque->settings['tv']['custom_tv_unrelated']);
         $this->assertEquals(120, $mosque->settings['tv']['adzan_seconds']);
         $this->assertEquals(15, $mosque->settings['tv']['iqomah_minutes']['subuh']);
         $this->assertEquals('Custom announcements running text here', $mosque->settings['tv']['running_text']);
         $this->assertFalse($mosque->settings['tv']['info_slides']['finance']);
+    }
+
+    public function test_admin_can_update_five_new_tv_settings_and_persist_them(): void
+    {
+        $user = $this->adminUser();
+        $mosque = Mosque::findOrFail($user->mosque_id);
+
+        $response = $this->actingAs($user)->patch(route('admin.tv-display.update'), [
+            'adzan_seconds' => 180,
+            'iqomah_minutes' => [
+                'subuh' => 10,
+                'dzuhur' => 10,
+                'ashar' => 10,
+                'maghrib' => 7,
+                'isya' => 10,
+            ],
+            'sholat_minutes' => 10,
+            'slide_interval_seconds' => 10,
+            'jumat_mode' => false,
+            'jumat_minutes' => 75,
+            'sound_enabled' => true,
+            'prebeep_seconds' => 120,
+            'beep_volume' => 0.8,
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHasNoErrors();
+
+        $mosque->refresh();
+        $this->assertFalse($mosque->settings['tv']['jumat_mode']);
+        $this->assertEquals(75, $mosque->settings['tv']['jumat_minutes']);
+        $this->assertTrue($mosque->settings['tv']['sound_enabled']);
+        $this->assertEquals(120, $mosque->settings['tv']['prebeep_seconds']);
+        $this->assertEquals(0.8, $mosque->settings['tv']['beep_volume']);
+    }
+
+    public function test_tv_settings_out_of_range_validation(): void
+    {
+        $user = $this->adminUser();
+
+        $invalidPayloads = [
+            ['jumat_minutes' => 5],
+            ['jumat_minutes' => 200],
+            ['prebeep_seconds' => -1],
+            ['prebeep_seconds' => 2001],
+            ['beep_volume' => 1.5],
+            ['beep_volume' => -0.1],
+        ];
+
+        foreach ($invalidPayloads as $invalid) {
+            $base = [
+                'adzan_seconds' => 180,
+                'iqomah_minutes' => ['subuh' => 10, 'dzuhur' => 10, 'ashar' => 10, 'maghrib' => 7, 'isya' => 10],
+                'sholat_minutes' => 10,
+                'slide_interval_seconds' => 10,
+                'jumat_mode' => true,
+                'jumat_minutes' => 60,
+                'sound_enabled' => false,
+                'prebeep_seconds' => 300,
+                'beep_volume' => 0.5,
+            ];
+            $payload = array_merge($base, $invalid);
+
+            $response = $this->actingAs($user)->patch(route('admin.tv-display.update'), $payload);
+            $response->assertSessionHasErrors(array_keys($invalid));
+        }
     }
 
     public function test_running_text_auto_toggle_stores_null(): void
@@ -108,6 +183,11 @@ class TvDisplaySettingsTest extends TestCase
                 'finance' => true,
                 'officers' => true,
             ],
+            'jumat_mode' => true,
+            'jumat_minutes' => 60,
+            'sound_enabled' => false,
+            'prebeep_seconds' => 300,
+            'beep_volume' => 0.5,
         ]);
 
         $response->assertSessionHasNoErrors();

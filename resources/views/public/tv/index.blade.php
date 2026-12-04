@@ -27,7 +27,7 @@
         <!-- Fullscreen Adzan / Iqomah / Sholat / Khutbah Overlay -->
         <div id="fullscreenOverlay" class="flex flex-col items-center justify-center hidden">
             <div id="overlayContent" class="text-center p-8 max-w-4xl">
-                <h1 id="overlayTitle" class="text-6xl font-bold mb-6 text-yellow-300" style="font-family: 'Poppins', sans-serif;">WAKTU ADZAN SUBUH</h1>
+                <h1 id="overlayTitle" class="text-6xl font-bold mb-6" style="font-family: 'Poppins', sans-serif; color: #f8ffe9;">WAKTU ADZAN SUBUH</h1>
                 <div id="overlayTimer" class="text-8xl font-mono font-extrabold tracking-wider my-8">03:00</div>
                 <p id="overlayMessage" class="text-2xl mt-4 text-gray-300" style="font-family: 'Poppins', sans-serif;">Silakan bersiap untuk menunaikan shalat berjamaah.</p>
             </div>
@@ -37,9 +37,9 @@
             <!-- Floating card -->
             <div class="floating-card">
                 <div class="card-body p-0 ps-6 d-flex flex-column justify-content-center h-100">
-                    <div class="text-uppercase text-yellow-300 font-semibold" style="font-size: 16px; letter-spacing: 1px; margin-bottom: 2px;">MENUJU</div>
+                    <div class="text-uppercase font-semibold" style="font-size: 16px; letter-spacing: 1px; margin-bottom: 2px; color: #f8ffe9; opacity: 0.75;">MENUJU</div>
                     <p id="prayerName" class="m-0" style="font-size: 56px; font-weight: 600; line-height: 1.1; color: #f8ffe9;">-</p>
-                    <p id="countdown" class="m-0 font-mono" style="font-size: 104px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; color: #f0ce37;">00:00:00</p>
+                    <p id="countdown" class="m-0 font-mono" style="font-size: 104px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; color: #f8ffe9;">00:00:00</p>
                 </div>
             </div>
 
@@ -115,7 +115,7 @@
                                     @foreach($events as $ev)
                                         <div class="info-item">
                                             <strong>{{ \Carbon\Carbon::parse($ev->start_at)->translatedFormat('l, d M Y H:i') }}</strong> — {{ $ev->title }}
-                                            @if($ev->location) <span class="text-yellow-300">({{ $ev->location }})</span> @endif
+                                            @if($ev->location) <span style="opacity: 0.8;">({{ $ev->location }})</span> @endif
                                         </div>
                                     @endforeach
                                 </div>
@@ -128,7 +128,7 @@
                                     <h2>Ringkasan Kas 30 Hari</h2>
                                     <div class="info-item">Pemasukan: <strong>Rp {{ number_format($financeSummary['income'] ?? 0, 0, ',', '.') }}</strong></div>
                                     <div class="info-item">Pengeluaran: <strong>Rp {{ number_format($financeSummary['expense'] ?? 0, 0, ',', '.') }}</strong></div>
-                                    <div class="info-item">Saldo Net: <strong class="text-yellow-300">Rp {{ number_format($financeSummary['net'] ?? 0, 0, ',', '.') }}</strong></div>
+                                    <div class="info-item">Saldo Net: <strong>Rp {{ number_format($financeSummary['net'] ?? 0, 0, ',', '.') }}</strong></div>
                                 </div>
                             </div>
                         @endif

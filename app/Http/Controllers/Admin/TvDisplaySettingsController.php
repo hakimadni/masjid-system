@@ -36,6 +36,11 @@ class TvDisplaySettingsController extends Controller
                 'finance' => true,
                 'officers' => true,
             ],
+            'jumat_mode' => true,
+            'jumat_minutes' => 60,
+            'sound_enabled' => false,
+            'prebeep_seconds' => 300,
+            'beep_volume' => 0.5,
         ];
 
         $tvSettings['adzan_seconds'] = $tvSettings['adzan_seconds'] ?? 180;
@@ -53,6 +58,11 @@ class TvDisplaySettingsController extends Controller
             'finance' => true,
             'officers' => true,
         ], $tvSettings['info_slides'] ?? []);
+        $tvSettings['jumat_mode'] = array_key_exists('jumat_mode', $tvSettings) ? (bool) $tvSettings['jumat_mode'] : true;
+        $tvSettings['jumat_minutes'] = $tvSettings['jumat_minutes'] ?? 60;
+        $tvSettings['sound_enabled'] = array_key_exists('sound_enabled', $tvSettings) ? (bool) $tvSettings['sound_enabled'] : false;
+        $tvSettings['prebeep_seconds'] = $tvSettings['prebeep_seconds'] ?? 300;
+        $tvSettings['beep_volume'] = $tvSettings['beep_volume'] ?? 0.5;
 
         $slides = Media::query()
             ->where('mosque_id', $mosqueId)
@@ -93,13 +103,19 @@ class TvDisplaySettingsController extends Controller
             'info_slides.events' => ['boolean'],
             'info_slides.finance' => ['boolean'],
             'info_slides.officers' => ['boolean'],
+            'jumat_mode' => ['boolean'],
+            'jumat_minutes' => ['required', 'integer', 'min:10', 'max:180'],
+            'sound_enabled' => ['boolean'],
+            'prebeep_seconds' => ['required', 'integer', 'min:0', 'max:1800'],
+            'beep_volume' => ['required', 'numeric', 'min:0', 'max:1'],
         ]);
 
         $settings = $mosque->settings ?? [];
+        $tvSettings = $settings['tv'] ?? [];
         
         $runningText = $request->boolean('running_text_auto') ? null : ($validated['running_text'] ?? null);
 
-        $settings['tv'] = [
+        $tvSettings = array_merge($tvSettings, [
             'adzan_seconds' => (int) $validated['adzan_seconds'],
             'iqomah_minutes' => [
                 'subuh' => (int) $validated['iqomah_minutes']['subuh'],
@@ -116,8 +132,14 @@ class TvDisplaySettingsController extends Controller
                 'finance' => (bool) ($validated['info_slides']['finance'] ?? true),
                 'officers' => (bool) ($validated['info_slides']['officers'] ?? true),
             ],
-        ];
+            'jumat_mode' => array_key_exists('jumat_mode', $validated) ? (bool) $validated['jumat_mode'] : true,
+            'jumat_minutes' => (int) $validated['jumat_minutes'],
+            'sound_enabled' => array_key_exists('sound_enabled', $validated) ? (bool) $validated['sound_enabled'] : false,
+            'prebeep_seconds' => (int) $validated['prebeep_seconds'],
+            'beep_volume' => (float) $validated['beep_volume'],
+        ]);
 
+        $settings['tv'] = $tvSettings;
         $mosque->update(['settings' => $settings]);
 
         return back()->with('success', 'Pengaturan Layar TV berhasil diperbarui.');

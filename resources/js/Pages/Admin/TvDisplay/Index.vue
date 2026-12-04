@@ -40,6 +40,11 @@ const form = useForm({
     finance: props.settings?.info_slides?.finance ?? true,
     officers: props.settings?.info_slides?.officers ?? true,
   },
+  jumat_mode: props.settings?.jumat_mode ?? true,
+  jumat_minutes: props.settings?.jumat_minutes ?? 60,
+  sound_enabled: props.settings?.sound_enabled ?? false,
+  prebeep_seconds: props.settings?.prebeep_seconds ?? 300,
+  beep_volume: props.settings?.beep_volume ?? 0.5,
 })
 
 const submitSettings = () => {
@@ -92,8 +97,6 @@ const deleteConfirmOpen = ref(false)
 const slideToDelete = ref(null)
 
 const confirmDeleteSlide = (slide) => {
-  slideToDeletetoDelete.value = slide // wait, slideToDelete
-  slideToDeletetoDelete.value = slide
   slideToDelete.value = slide
   deleteConfirmOpen.value = true
 }
@@ -157,16 +160,19 @@ const executeDeleteSlide = () => {
                   <label class="block text-sm font-medium mb-1">Durasi Adzan (detik)</label>
                   <Input type="number" v-model.number="form.adzan_seconds" min="30" max="900" required />
                   <p class="text-xs text-slate-500 mt-1">Rentang: 30 - 900 detik (default 180).</p>
+                  <p v-if="form.errors.adzan_seconds" class="text-xs text-rose-600 mt-1">{{ form.errors.adzan_seconds }}</p>
                 </div>
                 <div>
                   <label class="block text-sm font-medium mb-1">Durasi Shalat Berjamaah (menit)</label>
                   <Input type="number" v-model.number="form.sholat_minutes" min="0" max="60" required />
                   <p class="text-xs text-slate-500 mt-1">Rentang: 0 - 60 menit (default 10).</p>
+                  <p v-if="form.errors.sholat_minutes" class="text-xs text-rose-600 mt-1">{{ form.errors.sholat_minutes }}</p>
                 </div>
                 <div>
                   <label class="block text-sm font-medium mb-1">Interval Slide Foto (detik)</label>
                   <Input type="number" v-model.number="form.slide_interval_seconds" min="5" max="120" required />
                   <p class="text-xs text-slate-500 mt-1">Rentang: 5 - 120 detik (default 10).</p>
+                  <p v-if="form.errors.slide_interval_seconds" class="text-xs text-rose-600 mt-1">{{ form.errors.slide_interval_seconds }}</p>
                 </div>
               </div>
 
@@ -214,6 +220,7 @@ const executeDeleteSlide = () => {
                   <label class="block text-sm font-medium mb-1">Kustom Running Text</label>
                   <Textarea v-model="form.running_text" rows="3" placeholder="Masukkan teks berjalan khusus..." maxlength="1000" />
                   <p class="text-xs text-slate-500 mt-1">Maksimal 1000 karakter.</p>
+                  <p v-if="form.errors.running_text" class="text-xs text-rose-600 mt-1">{{ form.errors.running_text }}</p>
                 </div>
               </CardContent>
             </Card>
@@ -236,6 +243,60 @@ const executeDeleteSlide = () => {
                   <input type="checkbox" v-model="form.info_slides.officers" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
                   <span class="text-sm font-medium">Petugas Shalat & Jumat</span>
                 </label>
+              </CardContent>
+            </Card>
+          </div>
+
+          <!-- Jumat Mode & Audio Settings -->
+          <div class="grid md:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Mode Khutbah Jumat</CardTitle>
+              </CardHeader>
+              <CardContent class="space-y-4">
+                <p class="text-xs text-slate-500">
+                  Pada hari Jumat, waktu Dzuhur berganti label menjadi Jumat, menampilkan informasi khatib/imam, dan layar shalat berubah menjadi layar khutbah.
+                </p>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" v-model="form.jumat_mode" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                  <span class="text-sm font-medium">Mode Jumat</span>
+                </label>
+
+                <div>
+                  <label class="block text-sm font-medium mb-1">Durasi Khutbah Jumat (menit)</label>
+                  <Input type="number" v-model.number="form.jumat_minutes" min="10" max="180" required />
+                  <p class="text-xs text-slate-500 mt-1">Rentang: 10 - 180 menit (default 60).</p>
+                  <p v-if="form.errors.jumat_minutes" class="text-xs text-rose-600 mt-1">{{ form.errors.jumat_minutes }}</p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Suara & Peringatan Audio</CardTitle>
+              </CardHeader>
+              <CardContent class="space-y-4">
+                <p class="text-xs text-slate-500">
+                  Peringatan audio sebelum adzan. Catatan: Peramban (browser) memerlukan interaksi ketuk sekali pada layar TV agar suara dapat diputar karena pemutaran otomatis diblokir.
+                </p>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" v-model="form.sound_enabled" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                  <span class="text-sm font-medium">Bunyi Peringatan</span>
+                </label>
+
+                <div>
+                  <label class="block text-sm font-medium mb-1">Beep Sebelum Adzan (detik)</label>
+                  <Input type="number" v-model.number="form.prebeep_seconds" min="0" max="1800" required />
+                  <p class="text-xs text-slate-500 mt-1">Rentang: 0 - 1800 detik (default 300). Nilai 0 menonaktifkan beep.</p>
+                  <p v-if="form.errors.prebeep_seconds" class="text-xs text-rose-600 mt-1">{{ form.errors.prebeep_seconds }}</p>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium mb-1">Volume Beep (0.0 - 1.0)</label>
+                  <Input type="number" step="0.1" v-model.number="form.beep_volume" min="0" max="1" required />
+                  <p class="text-xs text-slate-500 mt-1">Rentang: 0.0 - 1.0 (default 0.5).</p>
+                  <p v-if="form.errors.beep_volume" class="text-xs text-rose-600 mt-1">{{ form.errors.beep_volume }}</p>
+                </div>
               </CardContent>
             </Card>
           </div>
