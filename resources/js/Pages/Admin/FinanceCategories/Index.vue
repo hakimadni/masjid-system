@@ -67,7 +67,7 @@ const editCategory = (item) => {
   categoryForm.is_active = item.is_active
 }
 
-const actionItems = [{ key: "edit", label: "Edit" }]
+const actionItems = [{ key: "edit", label: "Ubah" }]
 const handleAction = (item, key) => { if (key === "edit") editCategory(item) }
 const errorFor = (key) => errors.value[key] ?? ""
 </script>
@@ -95,7 +95,7 @@ const errorFor = (key) => errors.value[key] ?? ""
             <p class="mt-1 text-sm text-slate-500">Cari kategori berdasarkan nama, jenis, dan status aktif.</p>
           </div>
           <div class="flex gap-2">
-            <Button variant="outline" @click="resetFilters">Reset</Button>
+            <Button variant="outline" @click="resetFilters">Atur Ulang</Button>
             <Button @click="applyFilters">Terapkan</Button>
           </div>
         </div>
@@ -148,7 +148,7 @@ const errorFor = (key) => errors.value[key] ?? ""
     <Dialog :open="createDialogOpen" @close="createDialogOpen = false">
       <div class="p-5 max-h-[85vh] overflow-y-auto">
         <div>
-          <p class="text-sm font-semibold text-slate-900">{{ editingId ? 'Edit Kategori' : 'Tambah Kategori' }}</p>
+          <p class="text-sm font-semibold text-slate-900">{{ editingId ? 'Ubah Kategori' : 'Tambah Kategori' }}</p>
           <p class="mt-1 text-sm text-slate-500">Gunakan kategori aktif agar muncul di form transaksi.</p>
         </div>
         <div class="mt-4 grid gap-3 md:grid-cols-2">
@@ -175,7 +175,7 @@ const errorFor = (key) => errors.value[key] ?? ""
           </label>
         </div>
         <div class="mt-4 flex justify-end gap-2">
-          <Button v-if="editingId" variant="outline" @click="resetEditor">Batal Edit</Button>
+          <Button v-if="editingId" variant="outline" @click="resetEditor">Batal Ubah</Button>
           <Button :disabled="categoryForm.processing" @click="submitForm">{{ categoryForm.processing ? 'Menyimpan...' : (editingId ? 'Simpan Perubahan' : 'Tambah Kategori') }}</Button>
         </div>
       </div>

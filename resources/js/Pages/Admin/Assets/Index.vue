@@ -17,6 +17,8 @@ import StatusBadge from "@/Components/ui/status/StatusBadge.vue"
 import ActionMenu from "@/Components/ui/dropdown/ActionMenu.vue"
 import ConfirmDialog from "@/Components/ui/dialog/ConfirmDialog.vue"
 import PageHeader from "@/Components/ui/page/PageHeader.vue"
+import RecordDetailModal from "@/Components/RecordDetailModal.vue"
+import { statusLabel } from "@/lib/labels"
 
 const props = defineProps({
   filters: { type: Object, required: true },
@@ -93,7 +95,7 @@ const destroyAsset = () => {
 }
 
 const actionItems = (item) => [
-  { key: "detail", label: "Detail" },
+  { key: "detail", label: "Rincian" },
   { key: "active", label: "Aktifkan", disabled: item.status === "active" },
   { key: "maintenance", label: "Perawatan", disabled: item.status === "maintenance" },
   { key: "archived", label: "Arsipkan", tone: "danger", disabled: item.status === "archived" },
@@ -107,6 +109,63 @@ const handleAction = (item, key) => {
   if (key === "archived") updateStatus(item.id, "archived")
   if (key === "delete") openDeleteDialog(item)
 }
+
+// ---- Detail modal (view / edit / delete) ----
+const detailOpen = ref(false)
+const detailItem = ref(null)
+const detailModal = ref(null)
+const editPhotoPreview = ref(null)
+const editForm = useForm({
+  _method: "put",
+  name: "", category: "", location: "", quantity: 1,
+  condition: "baik", status: "active", notes: "", photo: null,
+})
+
+const openDetail = (item) => {
+  detailItem.value = item
+  detailOpen.value = true
+}
+
+const fillEditForm = () => {
+  const i = detailItem.value
+  if (!i) return
+  editForm.clearErrors()
+  editForm.name = i.name ?? ""
+  editForm.category = i.category ?? ""
+  editForm.location = i.location ?? ""
+  editForm.quantity = i.quantity ?? 1
+  editForm.condition = i.condition ?? "baik"
+  editForm.status = i.status ?? "active"
+  editForm.notes = i.notes ?? ""
+  editForm.photo = null
+  editPhotoPreview.value = null
+}
+
+const onEditPhoto = (e) => {
+  const file = e.target.files[0] ?? null
+  editForm.photo = file
+  editPhotoPreview.value = file ? URL.createObjectURL(file) : null
+}
+
+const saveDetail = () => {
+  if (!detailItem.value) return
+  // multipart + method spoofing so the optional photo upload works with PUT
+  editForm.post(route("assets.update", detailItem.value.id), {
+    preserveScroll: true,
+    forceFormData: true,
+    onSuccess: () => { detailModal.value?.stopEditing(); detailOpen.value = false },
+  })
+}
+
+const deleteDetail = () => {
+  if (!detailItem.value) return
+  deleteForm.delete(route("assets.destroy", detailItem.value.id), {
+    preserveScroll: true,
+    onSuccess: () => { detailOpen.value = false },
+  })
+}
+
+const conditionLabel = (c) => ({ baik: "Baik", perlu_perbaikan: "Perlu Perbaikan", rusak: "Rusak" }[c] ?? c)
 </script>
 
 <template>
@@ -132,7 +191,7 @@ const handleAction = (item, key) => {
             <p class="mt-1 text-sm text-slate-500">Telusuri barang berdasarkan kategori, kondisi, dan status perawatan.</p>
           </div>
           <div class="flex gap-2">
-            <Button variant="outline" @click="resetFilters">Reset</Button>
+            <Button variant="outline" @click="resetFilters">Atur Ulang</Button>
             <Button :disabled="filterForm.processing" @click="applyFilters">{{ filterForm.processing ? "Memuat..." : "Terapkan" }}</Button>
           </div>
         </div>
@@ -178,10 +237,10 @@ const handleAction = (item, key) => {
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="item in assets.data" :key="item.id" class="border-t border-slate-100">
+                <tr v-for="item in assets.data" :key="item.id" class="cursor-pointer border-t border-slate-100 hover:bg-slate-50" @click="openDetail(item)">
                   <td class="px-4 py-3">
                     <img v-if="item.photo_url" :src="item.photo_url" alt="" class="h-10 w-10 rounded object-cover border" />
-                    <div v-else class="h-10 w-10 rounded bg-slate-100 flex items-center justify-center text-xs text-slate-400">No img</div>
+                    <div v-else class="h-10 w-10 rounded bg-slate-100 flex items-center justify-center text-xs text-slate-400">Tanpa gambar</div>
                   </td>
                   <td class="px-4 py-3">
                     <p class="font-medium text-slate-900">{{ item.name }}</p>
@@ -193,10 +252,10 @@ const handleAction = (item, key) => {
                   </td>
                   <td class="px-4 py-3 text-sm text-slate-600">
                     <p>{{ item.quantity }} unit</p>
-                    <p class="text-xs text-slate-500">{{ item.condition }}</p>
+                    <p class="text-xs text-slate-500">{{ statusLabel(item.condition) }}</p>
                   </td>
                   <td class="px-4 py-3"><StatusBadge :status="item.status" /></td>
-                  <td class="px-4 py-3 text-right">
+                  <td class="px-4 py-3 text-right" @click.stop>
                     <div class="flex justify-end">
                       <ActionMenu :items="actionItems(item)" @select="handleAction(item, $event)" />
                     </div>
@@ -223,6 +282,85 @@ const handleAction = (item, key) => {
       />
     </div>
   
+    <RecordDetailModal
+      ref="detailModal"
+      v-model:open="detailOpen"
+      :title="detailItem?.name ?? 'Rincian Inventaris'"
+      :subtitle="detailItem?.category || ''"
+      :processing="editForm.processing || deleteForm.processing"
+      :delete-description="detailItem ? `Hapus ${detailItem.name} dari inventaris? Tindakan ini tidak dapat dibatalkan.` : ''"
+      @edit-start="fillEditForm"
+      @save="saveDetail"
+      @delete="deleteDetail"
+    >
+      <template #view>
+        <div v-if="detailItem" class="space-y-4 text-sm">
+          <img v-if="detailItem.photo_url" :src="detailItem.photo_url" alt="" class="h-48 w-full rounded-xl border object-cover" />
+          <dl class="grid grid-cols-2 gap-3">
+            <div><dt class="text-xs text-slate-500">Kategori</dt><dd class="font-medium text-slate-900">{{ detailItem.category || "-" }}</dd></div>
+            <div><dt class="text-xs text-slate-500">Lokasi</dt><dd class="font-medium text-slate-900">{{ detailItem.location || "-" }}</dd></div>
+            <div><dt class="text-xs text-slate-500">Jumlah</dt><dd class="font-medium text-slate-900">{{ detailItem.quantity }} unit</dd></div>
+            <div><dt class="text-xs text-slate-500">Kondisi</dt><dd class="font-medium text-slate-900">{{ conditionLabel(detailItem.condition) }}</dd></div>
+            <div><dt class="text-xs text-slate-500">Status</dt><dd><StatusBadge :status="detailItem.status" /></dd></div>
+            <div><dt class="text-xs text-slate-500">Dicatat</dt><dd class="font-medium text-slate-900">{{ detailItem.created_at || "-" }}</dd></div>
+          </dl>
+          <div><dt class="text-xs text-slate-500">Catatan</dt><dd class="whitespace-pre-line text-slate-700">{{ detailItem.notes || "Tanpa catatan" }}</dd></div>
+        </div>
+      </template>
+
+      <template #edit>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-slate-900">Nama barang</label>
+          <Input v-model="editForm.name" />
+          <p v-if="editForm.errors.name" class="mt-1 text-xs text-rose-600">{{ editForm.errors.name }}</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-slate-900">Kategori</label>
+            <Input v-model="editForm.category" />
+            <p v-if="editForm.errors.category" class="mt-1 text-xs text-rose-600">{{ editForm.errors.category }}</p>
+          </div>
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-slate-900">Lokasi</label>
+            <Input v-model="editForm.location" />
+            <p v-if="editForm.errors.location" class="mt-1 text-xs text-rose-600">{{ editForm.errors.location }}</p>
+          </div>
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-slate-900">Jumlah</label>
+            <Input v-model="editForm.quantity" type="number" min="1" />
+            <p v-if="editForm.errors.quantity" class="mt-1 text-xs text-rose-600">{{ editForm.errors.quantity }}</p>
+          </div>
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-slate-900">Kondisi</label>
+            <Select v-model="editForm.condition">
+              <option value="baik">Baik</option>
+              <option value="perlu_perbaikan">Perlu Perbaikan</option>
+              <option value="rusak">Rusak</option>
+            </Select>
+          </div>
+          <div class="col-span-2">
+            <label class="mb-1.5 block text-sm font-medium text-slate-900">Status</label>
+            <Select v-model="editForm.status">
+              <option value="active">Aktif</option>
+              <option value="maintenance">Perawatan</option>
+              <option value="archived">Arsip</option>
+            </Select>
+          </div>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-slate-900">Ganti foto (opsional)</label>
+          <input type="file" accept="image/*" @change="onEditPhoto" class="block w-full text-sm text-slate-500 file:mr-4 file:rounded-md file:border-0 file:bg-slate-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-slate-700 hover:file:bg-slate-100" />
+          <img v-if="editPhotoPreview" :src="editPhotoPreview" alt="" class="mt-2 h-20 w-20 rounded border object-cover" />
+          <p v-if="editForm.errors.photo" class="mt-1 text-xs text-rose-600">{{ editForm.errors.photo }}</p>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-slate-900">Catatan</label>
+          <Textarea v-model="editForm.notes" :rows="3" />
+          <p v-if="editForm.errors.notes" class="mt-1 text-xs text-rose-600">{{ editForm.errors.notes }}</p>
+        </div>
+      </template>
+    </RecordDetailModal>
+
     <MobileFab @click="createDialogOpen = true" />
     <Dialog :open="createDialogOpen" @close="createDialogOpen = false">
       <div class="p-5 max-h-[85vh] overflow-y-auto">

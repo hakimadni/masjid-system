@@ -109,6 +109,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::middleware('permission:asset.manage')->group(function (): void {
         Route::post('/aset', [AssetController::class, 'store'])->name('assets.store');
         Route::patch('/aset/{asset}/status', [AssetController::class, 'updateStatus'])->name('assets.update-status');
+        Route::put('/aset/{asset}', [AssetController::class, 'update'])->name('assets.update');
     });
     Route::middleware('permission:asset.manage')->group(function (): void {
         Route::delete('/aset/{asset}', [AssetController::class, 'destroy'])->name('assets.destroy');
@@ -166,10 +167,22 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         Route::get('/wakaf', [WakafController::class, 'index'])->name('wakaf.index');
     });
     Route::middleware('permission:wakaf.manage')->group(function (): void {
-        Route::post('/wakaf', [WakafController::class, 'store'])->name('wakaf.store');
+        Route::post('/wakaf', [WakafController::class, 'storeRecord'])->name('wakaf.store');
+        Route::post('/wakaf/wakif', [WakafController::class, 'storeWakif'])->name('wakaf.wakif.store');
+        Route::post('/wakaf/penggunaan', [WakafController::class, 'storeUsage'])->name('wakaf.usage.store');
+        Route::put('/wakaf/{record}', [WakafController::class, 'updateRecord'])->name('wakaf.update');
+        Route::delete('/wakaf/{record}', [WakafController::class, 'destroyRecord'])->name('wakaf.destroy');
     });
 
     Route::middleware('permission:qurban.view')->group(function (): void {
-        Route::get('/qurban', [PlaceholderModuleController::class, 'qurban'])->name('qurban.index');
+        Route::get('/qurban', \App\Http\Controllers\DashboardController::class)->name('qurban.index');
+    });
+
+    Route::prefix('admin')->name('admin.')->middleware('permission:setting.manage')->group(function (): void {
+        Route::get('/layar-tv', [\App\Http\Controllers\Admin\TvDisplaySettingsController::class, 'index'])->name('tv-display.index');
+        Route::patch('/layar-tv', [\App\Http\Controllers\Admin\TvDisplaySettingsController::class, 'update'])->name('tv-display.update');
+        Route::post('/layar-tv/slides', [\App\Http\Controllers\Admin\TvDisplaySettingsController::class, 'storeSlide'])->name('tv-display.slides.store');
+        Route::patch('/layar-tv/slides/{media}', [\App\Http\Controllers\Admin\TvDisplaySettingsController::class, 'updateSlide'])->name('tv-display.slides.update');
+        Route::delete('/layar-tv/slides/{media}', [\App\Http\Controllers\Admin\TvDisplaySettingsController::class, 'destroySlide'])->name('tv-display.slides.destroy');
     });
 });

@@ -91,7 +91,7 @@ const formatCurrency = (value) =>
 const summaryCards = computed(() => [
   { title: "Total Uang Masuk", value: formatCurrency(props.summary.income_total) },
   { title: "Total Uang Keluar", value: formatCurrency(props.summary.expense_total) },
-  { title: "Transaksi Pending", value: props.summary.pending_total },
+  { title: "Transaksi Menunggu", value: props.summary.pending_total },
   { title: "Total Catatan", value: props.summary.records_total },
 ])
 
@@ -180,9 +180,9 @@ const updateStatus = (id, status) =>
   useForm({ status }).patch(route("finance.update-status", id), { preserveScroll: true })
 
 const actionItems = (item) => [
-  { key: "detail", label: "Detail" },
-  { key: "approve", label: "Approve", disabled: item.status === "approved" },
-  { key: "reject", label: "Reject", disabled: item.status === "rejected", tone: "danger" },
+  { key: "detail", label: "Rincian" },
+  { key: "approve", label: "Setujui", disabled: item.status === "approved" },
+  { key: "reject", label: "Tolak", disabled: item.status === "rejected", tone: "danger" },
 ]
 
 const handleAction = (item, key) => {
@@ -232,13 +232,13 @@ const submitReject = () => {
 
       
 
-      <div class="flex gap-4 overflow-x-auto pb-4 md:grid md:grid-cols-2 xl:grid-cols-4 snap-x snap-mandatory hide-scrollbar">
-        <div class="min-w-[85vw] sm:min-w-[280px] snap-center shrink-0 md:min-w-0 md:w-auto"><StatCard
-          v-for="card in summaryCards"
-          :key="card.title"
-          :title="card.title"
-          :value="card.value"
-        /></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 w-full min-w-0">
+        <div v-for="card in summaryCards" :key="card.title" class="w-full min-w-0">
+          <StatCard
+            :title="card.title"
+            :value="card.value"
+          />
+        </div>
       </div>
 
       <Card class="p-5">
@@ -248,7 +248,7 @@ const submitReject = () => {
             <p class="mt-1 text-sm text-slate-500">Cari transaksi, rentang tanggal, kategori, dan status approval.</p>
           </div>
           <div class="flex gap-2">
-            <Button variant="outline" @click="resetFilters">Reset</Button>
+            <Button variant="outline" @click="resetFilters">Atur Ulang</Button>
             <Button :disabled="filterForm.processing" @click="applyFilters">{{ filterForm.processing ? "Memuat..." : "Terapkan" }}</Button>
           </div>
         </div>
@@ -262,10 +262,10 @@ const submitReject = () => {
           </Select>
           <Select v-model="filterForm.status">
             <option value="">Semua status</option>
-            <option value="draft">Draft</option>
-            <option value="pending">Pending</option>
-            <option value="approved">Approved</option>
-            <option value="rejected">Rejected</option>
+            <option value="draft">Draf</option>
+            <option value="pending">Menunggu</option>
+            <option value="approved">Disetujui</option>
+            <option value="rejected">Ditolak</option>
           </Select>
           <Select v-model="filterForm.category_id">
             <option value="">Semua kategori</option>
@@ -481,9 +481,9 @@ const submitReject = () => {
           <div>
             <label class="mb-1.5 block text-sm font-medium text-slate-900">Status</label>
             <Select v-model="createForm.status">
-              <option value="draft">Draft</option>
-              <option value="pending">Pending</option>
-              <option value="approved">Approved</option>
+              <option value="draft">Draf</option>
+              <option value="pending">Menunggu</option>
+              <option value="approved">Disetujui</option>
             </Select>
             <p v-if="errorFor('status')" class="mt-1 text-xs text-rose-600">{{ errorFor("status") }}</p>
           </div>

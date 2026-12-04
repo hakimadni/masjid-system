@@ -144,7 +144,7 @@ const formatCurrency = (value) =>
             </div>
             <div class="mt-auto">
                 <Button as="a" :href="exportUrl()" variant="outline" class="w-full">
-                    <Download class="mr-2 h-4 w-4" /> Download Excel Keuangan
+                    <Download class="mr-2 h-4 w-4" /> Unduh Excel Keuangan
                 </Button>
             </div>
           </div>
@@ -152,8 +152,8 @@ const formatCurrency = (value) =>
 
         <Card class="flex flex-col p-0">
           <div class="border-b border-slate-200 px-5 py-4">
-            <p class="text-sm font-semibold text-slate-900">Breakdown Campaign Donasi</p>
-            <p class="text-xs text-slate-500 mt-1">Distribusi dana donasi menurut program (Top 5)</p>
+            <p class="text-sm font-semibold text-slate-900">Rincian Donasi per Program</p>
+            <p class="text-xs text-slate-500 mt-1">Sebaran dana donasi per program (5 teratas)</p>
           </div>
           <div class="flex-1 flex flex-col p-5">
             <div class="h-[250px] w-full mb-6">
@@ -161,7 +161,7 @@ const formatCurrency = (value) =>
             </div>
             <div class="mt-auto">
                 <Button as="a" :href="exportUrl() + '&type=donasi'" variant="outline" class="w-full">
-                    <Download class="mr-2 h-4 w-4" /> Download Excel Donasi
+                    <Download class="mr-2 h-4 w-4" /> Unduh Excel Donasi
                 </Button>
             </div>
           </div>
@@ -180,7 +180,7 @@ const formatCurrency = (value) =>
             </div>
             <div class="mt-auto">
                 <Button as="a" :href="exportUrl() + '&type=aset'" variant="outline" class="w-full">
-                    <Download class="mr-2 h-4 w-4" /> Download Laporan Aset
+                    <Download class="mr-2 h-4 w-4" /> Unduh Laporan Aset
                 </Button>
             </div>
           </div>

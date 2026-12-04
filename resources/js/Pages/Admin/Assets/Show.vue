@@ -4,6 +4,7 @@ import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue"
 import Card from "@/Components/ui/card/Card.vue"
 import StatusBadge from "@/Components/ui/status/StatusBadge.vue"
 import Button from "@/Components/ui/button/Button.vue"
+import { statusLabel } from "@/lib/labels"
 
 const props = defineProps({
   asset: { type: Object, required: true },
@@ -11,15 +12,15 @@ const props = defineProps({
 </script>
 
 <template>
-  <Head title="Detail Inventaris" />
+  <Head title="Rincian Inventaris" />
 
-  <AuthenticatedLayout title="Detail Inventaris">
+  <AuthenticatedLayout title="Rincian Inventaris">
     <div class="space-y-6">
       <Card class="p-5">
         <div class="flex items-start justify-between">
           <div class="flex gap-4 items-center">
             <img v-if="asset.photo_url" :src="asset.photo_url" class="h-16 w-16 rounded object-cover border" alt="Asset Photo" />
-            <div v-else class="h-16 w-16 rounded bg-slate-100 flex items-center justify-center text-xs text-slate-400 border">No img</div>
+            <div v-else class="h-16 w-16 rounded bg-slate-100 flex items-center justify-center text-xs text-slate-400 border">Tanpa gambar</div>
             <div>
               <h2 class="text-lg font-semibold text-slate-900">{{ asset.name }}</h2>
               <p class="mt-1 text-sm text-slate-500">{{ asset.category || 'Tanpa kategori' }}</p>
@@ -39,11 +40,11 @@ const props = defineProps({
           </div>
           <div>
             <p class="text-xs font-medium text-slate-500 uppercase">Kondisi</p>
-            <p class="text-sm text-slate-700">{{ asset.condition }}</p>
+            <p class="text-sm text-slate-700">{{ statusLabel(asset.condition) }}</p>
           </div>
           <div>
             <p class="text-xs font-medium text-slate-500 uppercase">Status</p>
-            <p class="text-sm text-slate-700">{{ asset.status }}</p>
+            <p class="text-sm text-slate-700">{{ statusLabel(asset.status) }}</p>
           </div>
         </div>
 

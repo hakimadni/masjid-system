@@ -22,7 +22,7 @@ const handleSearch = () => {
                 <Link href="/" class="text-xl font-bold text-emerald-400">MasjidOS</Link>
                 <div class="flex gap-4">
                     <Link href="/social/feed" class="text-emerald-100 hover:text-white">Feed Komunitas</Link>
-                    <Link href="/login" class="text-emerald-100 hover:text-white">Login</Link>
+                    <Link href="/login" class="text-emerald-100 hover:text-white">Masuk</Link>
                 </div>
             </div>
         </header>

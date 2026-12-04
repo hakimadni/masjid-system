@@ -112,9 +112,9 @@ const updateStatus = (id, status) =>
   useForm({ status }).patch(route("announcements.update-status", id), { preserveScroll: true })
 
 const actionItems = (item) => [
-  { key: "edit", label: "Edit" },
+  { key: "edit", label: "Ubah" },
   { key: "publish", label: "Publish", disabled: item.status === "published" },
-  { key: "draft", label: "Jadikan Draft", disabled: item.status === "draft" },
+  { key: "draft", label: "Jadikan Draf", disabled: item.status === "draft" },
   { key: "archive", label: "Arsipkan", tone: "danger", disabled: item.status === "archived" },
 ]
 
@@ -135,7 +135,7 @@ const handleAction = (item, key) => {
 
       <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <StatCard title="Terpublikasi" :value="summary.published_total" />
-        <StatCard title="Draft" :value="summary.draft_total" />
+        <StatCard title="Draf" :value="summary.draft_total" />
         <StatCard title="Arsip" :value="summary.archived_total" />
         <StatCard title="Total Pengumuman" :value="summary.records_total" />
       </div>
@@ -147,7 +147,7 @@ const handleAction = (item, key) => {
             <p class="mt-1 text-sm text-slate-500">Cari judul dan isi pengumuman aktif maupun arsip.</p>
           </div>
           <div class="flex gap-2">
-            <Button variant="outline" @click="resetFilters">Reset</Button>
+            <Button variant="outline" @click="resetFilters">Atur Ulang</Button>
             <Button :disabled="filterForm.processing" @click="applyFilters">{{ filterForm.processing ? "Memuat..." : "Terapkan" }}</Button>
           </div>
         </div>
@@ -156,9 +156,9 @@ const handleAction = (item, key) => {
           <Input v-model="filterForm.search" placeholder="Cari judul / isi pengumuman" />
           <Select v-model="filterForm.status">
             <option value="">Semua status</option>
-            <option value="draft">Draft</option>
-            <option value="published">Published</option>
-            <option value="archived">Archived</option>
+            <option value="draft">Draf</option>
+            <option value="published">Dipublikasikan</option>
+            <option value="archived">Diarsipkan</option>
           </Select>
         </div>
       </Card>
@@ -233,9 +233,9 @@ const handleAction = (item, key) => {
           <div>
             <label class="mb-1.5 block text-sm font-medium text-slate-900">Status</label>
             <Select v-model="createForm.status">
-              <option value="draft">Draft</option>
-              <option value="published">Published</option>
-              <option value="archived">Archived</option>
+              <option value="draft">Draf</option>
+              <option value="published">Dipublikasikan</option>
+              <option value="archived">Diarsipkan</option>
             </Select>
             <p v-if="errorFor('status')" class="mt-1 text-xs text-rose-600">{{ errorFor("status") }}</p>
           </div>
@@ -265,7 +265,7 @@ const handleAction = (item, key) => {
     <Dialog :open="editDialogOpen" @close="editDialogOpen = false">
       <div class="p-5 max-h-[85vh] overflow-y-auto">
         <div>
-          <p class="text-sm font-semibold text-slate-900">Edit Pengumuman</p>
+          <p class="text-sm font-semibold text-slate-900">Ubah Pengumuman</p>
         </div>
 
         <div class="mt-4 grid gap-3 md:grid-cols-2">
@@ -277,9 +277,9 @@ const handleAction = (item, key) => {
           <div>
             <label class="mb-1.5 block text-sm font-medium text-slate-900">Status</label>
             <Select v-model="editForm.status">
-              <option value="draft">Draft</option>
-              <option value="published">Published</option>
-              <option value="archived">Archived</option>
+              <option value="draft">Draf</option>
+              <option value="published">Dipublikasikan</option>
+              <option value="archived">Diarsipkan</option>
             </Select>
             <p v-if="errorFor('status')" class="mt-1 text-xs text-rose-600">{{ errorFor("status") }}</p>
           </div>

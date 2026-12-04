@@ -7,5 +7,5 @@ defineProps({
 </script>
 
 <template>
-  <div :class="cn('animate-pulse rounded-xl bg-slate-200/80', $props.class)" />
+  <div :class="cn('animate-pulse rounded-xl bg-slate-200/80 dark:bg-slate-800', $props.class)" />
 </template>

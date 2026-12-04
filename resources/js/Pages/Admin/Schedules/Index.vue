@@ -182,10 +182,10 @@ const handleServiceAction = (item, key) => {
       <div class="flex gap-2 mb-4">
         <Button
           :class="[
-            'px-4 py-2 rounded text-sm font-medium transition-colors',
+            'px-4 py-2 rounded-xl text-sm font-medium transition-colors',
             activeTab === 'prayer'
-              ? 'bg-slate-900 text-white'
-              : 'bg-white border border-slate-300 text-slate-900 hover:bg-slate-50'
+              ? 'bg-slate-900 text-white dark:bg-emerald-600 dark:text-white shadow-sm'
+              : 'bg-white border border-slate-300 text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
           ]"
           @click="scrollToTab('prayer')"
         >
@@ -193,10 +193,10 @@ const handleServiceAction = (item, key) => {
         </Button>
         <Button
           :class="[
-            'px-4 py-2 rounded text-sm font-medium transition-colors',
+            'px-4 py-2 rounded-xl text-sm font-medium transition-colors',
             activeTab === 'service'
-              ? 'bg-slate-900 text-white'
-              : 'bg-white border border-slate-300 text-slate-900 hover:bg-slate-50'
+              ? 'bg-slate-900 text-white dark:bg-emerald-600 dark:text-white shadow-sm'
+              : 'bg-white border border-slate-300 text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
           ]"
           @click="scrollToTab('service')"
         >
@@ -218,7 +218,7 @@ const handleServiceAction = (item, key) => {
             <p class="mt-1 text-sm text-slate-500">Gabungkan pencarian jadwal shalat dan petugas operasional.</p>
           </div>
           <div class="flex gap-2">
-            <Button variant="outline" @click="resetFilters">Reset</Button>
+            <Button variant="outline" @click="resetFilters">Atur Ulang</Button>
             <Button :disabled="filterForm.processing" @click="applyFilters">{{ filterForm.processing ? "Memuat..." : "Terapkan" }}</Button>
           </div>
         </div>
@@ -226,10 +226,10 @@ const handleServiceAction = (item, key) => {
           <Input v-model="filterForm.search" placeholder="Cari nama / judul / catatan" />
           <Select v-model="filterForm.status">
             <option value="">Semua status</option>
-            <option value="draft">Draft</option>
-            <option value="published">Published</option>
-            <option value="completed">Completed</option>
-            <option value="archived">Archived</option>
+            <option value="draft">Draf</option>
+            <option value="published">Dipublikasikan</option>
+            <option value="completed">Selesai</option>
+            <option value="archived">Diarsipkan</option>
           </Select>
           <Input v-model="filterForm.start_date" type="date" />
           <Input v-model="filterForm.end_date" type="date" />
@@ -391,10 +391,10 @@ const handleServiceAction = (item, key) => {
             <div>
               <label class="mb-1.5 block text-sm font-medium text-slate-900">Status</label>
               <Select v-model="prayerForm.status">
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-                <option value="completed">Completed</option>
-                <option value="archived">Archived</option>
+                <option value="draft">Draf</option>
+                <option value="published">Dipublikasikan</option>
+                <option value="completed">Selesai</option>
+                <option value="archived">Diarsipkan</option>
               </Select>
               <p v-if="errorFor('status')" class="mt-1 text-xs text-rose-600">{{ errorFor("status") }}</p>
             </div>
@@ -457,10 +457,10 @@ const handleServiceAction = (item, key) => {
             <div>
               <label class="mb-1.5 block text-sm font-medium text-slate-900">Status</label>
               <Select v-model="serviceForm.status">
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-                <option value="completed">Completed</option>
-                <option value="archived">Archived</option>
+                <option value="draft">Draf</option>
+                <option value="published">Dipublikasikan</option>
+                <option value="completed">Selesai</option>
+                <option value="archived">Diarsipkan</option>
               </Select>
               <p v-if="errorFor('status')" class="mt-1 text-xs text-rose-600">{{ errorFor("status") }}</p>
             </div>

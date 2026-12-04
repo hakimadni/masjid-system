@@ -31,7 +31,7 @@ defineProps({
                                 <th class="px-4 py-2 text-left">Aksi</th>
                                 <th class="px-4 py-2 text-left">Entitas</th>
                                 <th class="px-4 py-2 text-left">Pengguna</th>
-                                <th class="px-4 py-2 text-left">IP Address</th>
+                                <th class="px-4 py-2 text-left">Alamat IP</th>
                             </tr>
                         </thead>
                         <tbody>

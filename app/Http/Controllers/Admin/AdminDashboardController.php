@@ -63,7 +63,7 @@ class AdminDashboardController extends Controller
                 'type' => 'currency',
             ],
             [
-                'label' => 'Transaksi Pending',
+                'label' => 'Transaksi Menunggu',
                 'value' => FinanceTransaction::query()
                     ->where('mosque_id', $mosqueId)
                     ->whereIn('status', ['draft', 'pending'])

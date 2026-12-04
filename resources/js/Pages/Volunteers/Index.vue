@@ -29,9 +29,9 @@ const submit = () => form.post(route("volunteers.store"))
         <thead class="bg-slate-50 text-xs uppercase text-slate-500">
           <tr>
             <th class="px-4 py-3 text-left">Nama</th>
-            <th class="px-4 py-3 text-left">Role</th>
+            <th class="px-4 py-3 text-left">Peran</th>
             <th class="px-4 py-3 text-left">QR</th>
-            <th class="px-4 py-3 text-left">ID Card</th>
+            <th class="px-4 py-3 text-left">Kartu ID</th>
             <th class="px-4 py-3 text-left"></th>
           </tr>
         </thead>
@@ -41,11 +41,11 @@ const submit = () => form.post(route("volunteers.store"))
             <td class="px-4 py-3">{{ item.role_type }}</td>
             <td class="px-4 py-3"><QrCard label="QR Token" :token="item.qr_token" /></td>
             <td class="px-4 py-3">
-              <a :href="route('volunteers.id-card-pdf', item.id)"><Button variant="outline" size="sm">Print</Button></a>
+              <a :href="route('volunteers.id-card-pdf', item.id)"><Button variant="outline" size="sm">Cetak</Button></a>
             </td>
             <td class="px-4 py-3">
               <Link :href="route('volunteers.show', item.id)">
-                <Button size="sm" variant="outline">Detail</Button>
+                <Button size="sm" variant="outline">Rincian</Button>
               </Link>
             </td>
           </tr>
@@ -58,17 +58,17 @@ const submit = () => form.post(route("volunteers.store"))
       <div class="p-5 max-h-[85vh] overflow-y-auto">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <p class="text-sm font-medium text-slate-700">Tambah Relawan</p>
-          <a :href="route('volunteers.id-card-batch-pdf')"><Button variant="outline">Batch Print ID Card</Button></a>
+          <a :href="route('volunteers.id-card-batch-pdf')"><Button variant="outline">Cetak Kartu ID Massal</Button></a>
         </div>
 
         <div class="mt-4 grid gap-3 md:grid-cols-4">
           <Input v-model="form.name" placeholder="Nama" />
           <Input v-model="form.phone" placeholder="Telepon" />
           <Select v-model="form.role_type">
-            <option value="administrasi">administrasi</option>
-            <option value="penyembelih">penyembelih</option>
-            <option value="distribusi">distribusi</option>
-            <option value="dokumentasi">dokumentasi</option>
+            <option value="administrasi">Administrasi</option>
+            <option value="penyembelih">Penyembelih</option>
+            <option value="distribusi">Distribusi</option>
+            <option value="dokumentasi">Dokumentasi</option>
           </Select>
           <Button @click="submit">Simpan</Button>
         </div>

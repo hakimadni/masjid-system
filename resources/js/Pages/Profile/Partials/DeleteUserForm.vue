@@ -41,37 +41,37 @@ const closeModal = () => {
 <template>
     <section class="space-y-6">
         <header>
-            <h2 class="text-lg font-medium text-gray-900">
-                Delete Account
+            <h2 class="text-lg font-medium text-gray-900 dark:text-slate-100">
+                Hapus Akun
             </h2>
 
-            <p class="mt-1 text-sm text-gray-600">
-                Once your account is deleted, all of its resources and data will
-                be permanently deleted. Before deleting your account, please
-                download any data or information that you wish to retain.
+            <p class="mt-1 text-sm text-gray-600 dark:text-slate-400">
+                Setelah akun dihapus, seluruh sumber daya dan data Anda akan
+                dihapus secara permanen. Sebelum menghapus akun, unduh data
+                atau informasi yang masih ingin Anda simpan.
             </p>
         </header>
 
-        <DangerButton @click="confirmUserDeletion">Delete Account</DangerButton>
+        <DangerButton @click="confirmUserDeletion">Hapus Akun</DangerButton>
 
         <Modal :show="confirmingUserDeletion" @close="closeModal">
-            <div class="p-6">
+            <div class="p-6 text-slate-900 dark:text-slate-100">
                 <h2
-                    class="text-lg font-medium text-gray-900"
+                    class="text-lg font-medium text-gray-900 dark:text-white"
                 >
-                    Are you sure you want to delete your account?
+                    Yakin ingin menghapus akun Anda?
                 </h2>
 
-                <p class="mt-1 text-sm text-gray-600">
-                    Once your account is deleted, all of its resources and data
-                    will be permanently deleted. Please enter your password to
-                    confirm you would like to permanently delete your account.
+                <p class="mt-1 text-sm text-gray-600 dark:text-slate-300">
+                    Setelah akun dihapus, seluruh sumber daya dan data akan dihapus
+                    secara permanen. Masukkan kata sandi Anda untuk mengonfirmasi
+                    bahwa Anda ingin menghapus akun secara permanen.
                 </p>
 
                 <div class="mt-6">
                     <InputLabel
                         for="password"
-                        value="Password"
+                        value="Kata Sandi"
                         class="sr-only"
                     />
 
@@ -81,7 +81,7 @@ const closeModal = () => {
                         v-model="form.password"
                         type="password"
                         class="mt-1 block w-3/4"
-                        placeholder="Password"
+                        placeholder="Kata Sandi"
                         @keyup.enter="deleteUser"
                     />
 
@@ -90,7 +90,7 @@ const closeModal = () => {
 
                 <div class="mt-6 flex justify-end">
                     <SecondaryButton @click="closeModal">
-                        Cancel
+                        Batal
                     </SecondaryButton>
 
                     <DangerButton
@@ -99,7 +99,7 @@ const closeModal = () => {
                         :disabled="form.processing"
                         @click="deleteUser"
                     >
-                        Delete Account
+                        Hapus Akun
                     </DangerButton>
                 </div>
             </div>

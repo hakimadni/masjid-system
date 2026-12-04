@@ -18,7 +18,30 @@ const variant = computed(() => {
   return "info"
 })
 
-const text = computed(() => props.label || props.status || "Unknown")
+const statusLabels = {
+  approved: "Disetujui",
+  confirmed: "Dikonfirmasi",
+  published: "Dipublikasikan",
+  active: "Aktif",
+  paid: "Lunas",
+  delivered: "Terkirim",
+  success: "Berhasil",
+  pending: "Menunggu",
+  draft: "Draf",
+  process: "Diproses",
+  processing: "Diproses",
+  queued: "Dalam antrean",
+  new: "Baru",
+  cancelled: "Dibatalkan",
+  canceled: "Dibatalkan",
+  failed: "Gagal",
+  rejected: "Ditolak",
+  inactive: "Tidak aktif",
+  completed: "Selesai",
+  archived: "Diarsipkan",
+}
+
+const text = computed(() => props.label || statusLabels[normalizedStatus.value] || props.status || "Tidak diketahui")
 </script>
 
 <template>

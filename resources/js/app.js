@@ -5,8 +5,14 @@ import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createApp, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
+import { initTheme } from './lib/theme';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+
+if (typeof window !== 'undefined' && typeof window.Ziggy !== 'undefined') {
+    window.Ziggy.url = window.location.origin;
+    window.Ziggy.port = window.location.port ? parseInt(window.location.port) : null;
+}
 
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,
@@ -16,6 +22,8 @@ createInertiaApp({
             import.meta.glob('./Pages/**/*.vue'),
         ),
     setup({ el, App, props, plugin }) {
+        initTheme(props.initialPage?.props?.prayer_times?.today);
+
         return createApp({ render: () => h(App, props) })
             .use(plugin)
             .use(ZiggyVue)

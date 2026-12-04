@@ -82,6 +82,9 @@ Route::middleware('auth')->group(function () {
 
 // Public routes
 
+Route::get('/api/prayer-times/today', [PrayerTimesController::class, 'today'])
+    ->name('prayer-times.today');
+
 Route::get('/jadwal-shalat', [PrayerTimesController::class, 'index'])
     ->name('public.prayer-times');
 

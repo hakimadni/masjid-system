@@ -10,7 +10,7 @@ use App\Services\AuditLogService;
 use App\Services\DistributionService;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
-use Inertia\Response;
+use Inertia\Response as InertiaResponse;
 
 class DistributionController extends Controller
 {
@@ -80,6 +80,6 @@ class DistributionController extends Controller
     {
         $this->distributionService->markDelivered($distribution);
 
-        return back()->with('success', 'Distribusi ditandai delivered.');
+        return back()->with('success', 'Distribusi ditandai sebagai terkirim.');
     }
 }

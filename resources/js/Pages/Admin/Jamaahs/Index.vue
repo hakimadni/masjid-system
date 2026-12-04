@@ -159,7 +159,7 @@ const submitForm = () => {
           <Button :disabled="filterForm.processing" @click="applyFilters">
             {{ filterForm.processing ? "Memuat..." : "Terapkan" }}
           </Button>
-          <Button variant="outline" @click="resetFilters">Reset</Button>
+          <Button variant="outline" @click="resetFilters">Atur Ulang</Button>
         </div>
       </Card>
 
@@ -199,8 +199,8 @@ const submitForm = () => {
                   <td class="px-4 py-3"><StatusBadge :status="jamaah.status" /></td>
                   <td class="px-4 py-3 text-right">
                     <div class="flex justify-end gap-2">
-                      <Link :href="route('jamaahs.show', jamaah.id)"><Button variant="outline" size="sm">Detail</Button></Link>
-                      <Button variant="outline" size="sm" @click="openEdit(jamaah)">Edit</Button>
+                      <Link :href="route('jamaahs.show', jamaah.id)"><Button variant="outline" size="sm">Rincian</Button></Link>
+                      <Button variant="outline" size="sm" @click="openEdit(jamaah)">Ubah</Button>
                       <Button variant="outline" size="sm" @click="openDelete(jamaah)">Hapus</Button>
                     </div>
                   </td>
@@ -236,26 +236,26 @@ const submitForm = () => {
     </div>
 
     <!-- Modals -->
-    <Dialog v-model:open="showForm" :title="isEditing ? 'Edit Jamaah' : 'Tambah Jamaah'">
-      <form @submit.prevent="submitForm" class="space-y-4">
+    <Dialog v-model:open="showForm" :title="isEditing ? 'Ubah Jamaah' : 'Tambah Jamaah'">
+      <form @submit.prevent="submitForm" class="space-y-4 p-6">
         <div>
-          <label class="block text-sm font-medium text-slate-700">Nama Lengkap *</label>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300">Nama Lengkap *</label>
           <Input v-model="jamaahForm.name" class="mt-1" required />
-          <p v-if="jamaahForm.errors.name" class="mt-1 text-sm text-red-600">{{ jamaahForm.errors.name }}</p>
+          <p v-if="jamaahForm.errors.name" class="mt-1 text-sm text-red-600 dark:text-rose-400">{{ jamaahForm.errors.name }}</p>
         </div>
 
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <label class="block text-sm font-medium text-slate-700">Jenis Kelamin</label>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300">Jenis Kelamin</label>
             <Select v-model="jamaahForm.gender" class="mt-1">
               <option value="">Pilih</option>
               <option value="male">Laki-laki</option>
               <option value="female">Perempuan</option>
             </Select>
-            <p v-if="jamaahForm.errors.gender" class="mt-1 text-sm text-red-600">{{ jamaahForm.errors.gender }}</p>
+            <p v-if="jamaahForm.errors.gender" class="mt-1 text-sm text-red-600 dark:text-rose-400">{{ jamaahForm.errors.gender }}</p>
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-700">Kategori *</label>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300">Kategori *</label>
             <Select v-model="jamaahForm.category" class="mt-1" required>
               <option value="umum">Umum</option>
               <option value="pengurus">Pengurus</option>
@@ -263,59 +263,59 @@ const submitForm = () => {
               <option value="mustahik">Mustahik</option>
               <option value="donatur">Donatur</option>
             </Select>
-            <p v-if="jamaahForm.errors.category" class="mt-1 text-sm text-red-600">{{ jamaahForm.errors.category }}</p>
+            <p v-if="jamaahForm.errors.category" class="mt-1 text-sm text-red-600 dark:text-rose-400">{{ jamaahForm.errors.category }}</p>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <label class="block text-sm font-medium text-slate-700">Nomor Telepon</label>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300">Nomor Telepon</label>
             <Input v-model="jamaahForm.phone" class="mt-1" />
-            <p v-if="jamaahForm.errors.phone" class="mt-1 text-sm text-red-600">{{ jamaahForm.errors.phone }}</p>
+            <p v-if="jamaahForm.errors.phone" class="mt-1 text-sm text-red-600 dark:text-rose-400">{{ jamaahForm.errors.phone }}</p>
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-700">Email</label>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300">Email</label>
             <Input v-model="jamaahForm.email" type="email" class="mt-1" />
-            <p v-if="jamaahForm.errors.email" class="mt-1 text-sm text-red-600">{{ jamaahForm.errors.email }}</p>
+            <p v-if="jamaahForm.errors.email" class="mt-1 text-sm text-red-600 dark:text-rose-400">{{ jamaahForm.errors.email }}</p>
           </div>
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-slate-700">Alamat</label>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300">Alamat</label>
           <Input v-model="jamaahForm.address" class="mt-1" />
-          <p v-if="jamaahForm.errors.address" class="mt-1 text-sm text-red-600">{{ jamaahForm.errors.address }}</p>
+          <p v-if="jamaahForm.errors.address" class="mt-1 text-sm text-red-600 dark:text-rose-400">{{ jamaahForm.errors.address }}</p>
         </div>
 
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <label class="block text-sm font-medium text-slate-700">Tanggal Lahir</label>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300">Tanggal Lahir</label>
             <Input v-model="jamaahForm.birth_date" type="date" class="mt-1" />
-            <p v-if="jamaahForm.errors.birth_date" class="mt-1 text-sm text-red-600">{{ jamaahForm.errors.birth_date }}</p>
+            <p v-if="jamaahForm.errors.birth_date" class="mt-1 text-sm text-red-600 dark:text-rose-400">{{ jamaahForm.errors.birth_date }}</p>
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-700">Peran Keluarga</label>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300">Peran Keluarga</label>
             <Input v-model="jamaahForm.family_role" placeholder="Kepala Keluarga / Anak / Istri" class="mt-1" />
-            <p v-if="jamaahForm.errors.family_role" class="mt-1 text-sm text-red-600">{{ jamaahForm.errors.family_role }}</p>
+            <p v-if="jamaahForm.errors.family_role" class="mt-1 text-sm text-red-600 dark:text-rose-400">{{ jamaahForm.errors.family_role }}</p>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <label class="block text-sm font-medium text-slate-700">Status *</label>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300">Status *</label>
             <Select v-model="jamaahForm.status" class="mt-1" required>
               <option value="active">Aktif</option>
               <option value="inactive">Tidak Aktif</option>
               <option value="deceased">Wafat</option>
               <option value="moved">Pindah</option>
             </Select>
-            <p v-if="jamaahForm.errors.status" class="mt-1 text-sm text-red-600">{{ jamaahForm.errors.status }}</p>
+            <p v-if="jamaahForm.errors.status" class="mt-1 text-sm text-red-600 dark:text-rose-400">{{ jamaahForm.errors.status }}</p>
           </div>
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-slate-700">Catatan</label>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300">Catatan</label>
           <Input v-model="jamaahForm.notes" class="mt-1" />
-          <p v-if="jamaahForm.errors.notes" class="mt-1 text-sm text-red-600">{{ jamaahForm.errors.notes }}</p>
+          <p v-if="jamaahForm.errors.notes" class="mt-1 text-sm text-red-600 dark:text-rose-400">{{ jamaahForm.errors.notes }}</p>
         </div>
 
         <div class="flex justify-end gap-2 pt-4">

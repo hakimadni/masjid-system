@@ -7,12 +7,32 @@ use App\Models\Event;
 use App\Models\FinanceTransaction;
 use App\Models\Media;
 use App\Models\Mosque;
+use App\Services\PrayerTimeService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 class PrayerTimesController extends Controller
 {
+    /**
+     * Get today's prayer times with night mode status for theme detection
+     */
+    public function today(Request $request, PrayerTimeService $prayerTimeService): JsonResponse
+    {
+        $cityId = (string) ($request->query('city_id', PrayerTimeService::DEFAULT_CITY_ID));
+        $times = $prayerTimeService->getTodayPrayerTimes($cityId);
+        $info = $prayerTimeService->getPrayerWindowInfo($times);
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $times,
+            'info' => $info,
+            'server_time' => now(PrayerTimeService::TIMEZONE)->format('Y-m-d H:i:s'),
+            'timezone' => PrayerTimeService::TIMEZONE,
+        ]);
+    }
+
     /**
      * Display prayer times with media, finance report, and events
      */

@@ -8,6 +8,7 @@ use App\Models\Mosque;
 use App\Models\ZakatMuzakki;
 use App\Models\ZakatMustahik;
 use App\Models\ZakatDistribution;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -60,7 +61,7 @@ class ZakatController extends Controller
         ]);
     }
 
-    public function storeMuzakki(Request $request): Response
+    public function storeMuzakki(Request $request): RedirectResponse
     {
         $mosque = Mosque::where('is_active', true)->firstOrFail();
 
@@ -83,7 +84,7 @@ class ZakatController extends Controller
         return back()->with('success', 'Data muzakki berhasil ditambahkan.');
     }
 
-    public function updateMuzakkiStatus(ZakatMuzakki $muzakki, Request $request): Response
+    public function updateMuzakkiStatus(ZakatMuzakki $muzakki, Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'status' => 'required|in:confirmed,rejected',
@@ -116,7 +117,7 @@ class ZakatController extends Controller
         return back()->with('success', 'Status muzakki diperbarui.');
     }
 
-    public function storeMustahik(Request $request): Response
+    public function storeMustahik(Request $request): RedirectResponse
     {
         $mosque = Mosque::where('is_active', true)->firstOrFail();
 
@@ -136,7 +137,7 @@ class ZakatController extends Controller
         return back()->with('success', 'Data mustahik berhasil ditambahkan.');
     }
 
-    public function storeDistribution(Request $request): Response
+    public function storeDistribution(Request $request): RedirectResponse
     {
         $mosque = Mosque::where('is_active', true)->firstOrFail();
 

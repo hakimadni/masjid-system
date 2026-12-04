@@ -87,11 +87,11 @@ const confirmDelete = () => {
       <Card class="p-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p class="text-sm font-semibold text-slate-900">Filter Media</p>
-            <p class="mt-1 text-sm text-slate-500">Filter berdasarkan judul, tipe, dan status.</p>
+            <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">Filter Media</p>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Filter berdasarkan judul, tipe, dan status.</p>
           </div>
           <div class="flex gap-2">
-            <Button variant="outline" @click="resetFilters">Reset</Button>
+            <Button variant="outline" @click="resetFilters">Atur Ulang</Button>
             <Button @click="applyFilters">Terapkan</Button>
           </div>
         </div>
@@ -112,27 +112,27 @@ const confirmDelete = () => {
       </Card>
 
       <Card class="p-0">
-        <div class="border-b border-slate-200 px-5 py-4">
-          <p class="text-sm font-semibold text-slate-900">Daftar Media</p>
+        <div class="border-b border-slate-200 dark:border-slate-800 px-5 py-4">
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">Daftar Media</p>
         </div>
         <div class="p-5">
           <DataTable v-if="media.data.length">
-            <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+            <thead class="bg-slate-50 dark:bg-slate-800/80 text-xs uppercase text-slate-500 dark:text-slate-400">
               <tr>
                 <th class="px-4 py-3 text-left">Judul</th>
                 <th class="px-4 py-3 text-left">Tipe</th>
-                <th class="px-4 py-3 text-left">URL</th>
+                <th class="px-4 py-3 text-left">Tautan</th>
                 <th class="px-4 py-3 text-left">Status</th>
                 <th class="px-4 py-3 text-left">Aksi</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="item in media.data" :key="item.id" class="border-t border-slate-100">
+              <tr v-for="item in media.data" :key="item.id" class="border-t border-slate-100 dark:border-slate-800">
                 <td class="px-4 py-3">
-                  <p class="font-medium text-slate-900">{{ item.title }}</p>
-                  <p v-if="item.description" class="text-xs text-slate-500">{{ item.description }}</p>
+                  <p class="font-medium text-slate-900 dark:text-slate-100">{{ item.title }}</p>
+                  <p v-if="item.description" class="text-xs text-slate-500 dark:text-slate-400">{{ item.description }}</p>
                 </td>
-                <td class="px-4 py-3 text-sm text-slate-600">
+                <td class="px-4 py-3 text-sm text-slate-600 dark:text-slate-300">
                   <span v-if="item.type === 'youtube'" class="bg-indigo-100 text-indigo-800 text-xs px-2 py-1 rounded">YouTube</span>
                   <span v-else-if="item.type === 'video'" class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">Video</span>
                   <span v-else-if="item.type === 'audio'" class="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded">Audio</span>
@@ -146,7 +146,7 @@ const confirmDelete = () => {
                 </td>
                 <td class="px-4 py-3"><StatusBadge :status="item.is_active ? 'published' : 'draft'" /></td>
                 <td class="space-y-2 px-4 py-3">
-                  <Link :href="route('media.edit', item.id)"><Button size="sm" class="w-full">Edit</Button></Link>
+                  <Link :href="route('media.edit', item.id)"><Button size="sm" class="w-full">Ubah</Button></Link>
                   <Button size="sm" variant="outline" class="w-full" @click="openDeleteDialog(item.id)">Hapus</Button>
                 </td>
               </tr>

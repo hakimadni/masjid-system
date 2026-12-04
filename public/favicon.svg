@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Background Gradient: Emerald to Deep Teal / Pine -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="40%" stop-color="#0d9488" />
+      <stop offset="100%" stop-color="#022c22" />
+    </linearGradient>
+
+    <!-- Brilliant Gold Gradient -->
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a" />
+      <stop offset="30%" stop-color="#fbbf24" />
+      <stop offset="70%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#b45309" />
+    </linearGradient>
+
+    <!-- Architectural White / Pure Marble Gradient -->
+    <linearGradient id="marbleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="70%" stop-color="#f8fafc" />
+      <stop offset="100%" stop-color="#e2e8f0" />
+    </linearGradient>
+
+    <!-- Deep Sanctuary Interior Gradient -->
+    <linearGradient id="sanctuaryGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#022c22" />
+      <stop offset="60%" stop-color="#064e3b" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+
+    <!-- Ambient Upper Glow -->
+    <radialGradient id="topGlow" cx="50%" cy="25%" r="55%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#059669" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Drop Shadow for crisp elevation -->
+    <filter id="crispShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#011b15" flood-opacity="0.45" />
+    </filter>
+  </defs>
+
+  <!-- Squircle Base -->
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bgGrad)" />
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#topGlow)" />
+  <!-- Crisp Inset Border -->
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2.5" />
+
+  <!-- Subtle Modern Islamic Arabesque Star Pattern in Background -->
+  <g opacity="0.08" stroke="#ffffff" stroke-width="2" fill="none">
+    <circle cx="256" cy="256" r="140" stroke-dasharray="6 6" />
+    <polygon points="256,126 292,220 386,256 292,292 256,386 220,292 126,256 220,220" />
+    <polygon points="256,126 292,220 386,256 292,292 256,386 220,292 126,256 220,220" transform="rotate(45 256 256)" />
+  </g>
+
+  <!-- Architectural Structure Group -->
+  <g filter="url(#crispShadow)">
+    <!-- Stepped Podium / Foundation -->
+    <rect x="80" y="408" width="352" height="14" rx="7" fill="url(#marbleGrad)" />
+    <rect x="96" y="396" width="320" height="12" rx="6" fill="#cbd5e1" opacity="0.9" />
+
+    <!-- LEFT MINARET -->
+    <!-- Tower Shaft -->
+    <path d="M106 396 V230 H126 V396 Z" fill="url(#marbleGrad)" />
+    <!-- Tower Accent Lines -->
+    <line x1="116" y1="230" x2="116" y2="396" stroke="#0d9488" stroke-width="2" opacity="0.3" />
+    <!-- Balcony / Sherefe -->
+    <rect x="100" y="222" width="32" height="8" rx="3" fill="url(#goldGrad)" />
+    <!-- Upper Chamber -->
+    <path d="M108 222 V186 H124 V222 Z" fill="url(#marbleGrad)" />
+    <!-- Minaret Dome Spire -->
+    <path d="M108 186 C108 170 116 150 116 150 C116 150 124 170 124 186 Z" fill="url(#goldGrad)" />
+    <!-- Minaret Finial Crescent -->
+    <circle cx="116" cy="144" r="3.5" fill="url(#goldGrad)" />
+
+    <!-- RIGHT MINARET -->
+    <!-- Tower Shaft -->
+    <path d="M386 396 V230 H406 V396 Z" fill="url(#marbleGrad)" />
+    <!-- Tower Accent Lines -->
+    <line x1="396" y1="230" x2="396" y2="396" stroke="#0d9488" stroke-width="2" opacity="0.3" />
+    <!-- Balcony / Sherefe -->
+    <rect x="380" y="222" width="32" height="8" rx="3" fill="url(#goldGrad)" />
+    <!-- Upper Chamber -->
+    <path d="M388 222 V186 H404 V222 Z" fill="url(#marbleGrad)" />
+    <!-- Minaret Dome Spire -->
+    <path d="M388 186 C388 170 396 150 396 150 C396 150 404 170 404 186 Z" fill="url(#goldGrad)" />
+    <!-- Minaret Finial Crescent -->
+    <circle cx="396" cy="144" r="3.5" fill="url(#goldGrad)" />
+
+    <!-- FLANKING ARCADES / CONNECTING WALLS -->
+    <path d="M126 396 V288 C126 276 136 268 150 268 H166 V396 Z" fill="url(#marbleGrad)" />
+    <path d="M346 396 V268 H362 C376 268 386 276 386 288 V396 Z" fill="url(#marbleGrad)" />
+    <!-- Arcade Arch Cutouts -->
+    <path d="M136 396 V320 C136 304 144 294 156 294 C166 294 166 304 166 320 V396" fill="#047857" opacity="0.75" />
+    <path d="M346 396 V320 C346 304 346 294 356 294 C368 294 376 304 376 320 V396" fill="#047857" opacity="0.75" />
+
+    <!-- MAIN CENTRAL DOME (Soaring, graceful ogee / Persian arch curvature) -->
+    <!-- Outer Dome Body -->
+    <path d="M166 396 V264 
+             C166 230 182 176 256 128 
+             C330 176 346 230 346 264 
+             V396 Z" 
+          fill="url(#marbleGrad)" />
+
+    <!-- Dome Frieze / Geometric Band at Drum Base -->
+    <rect x="166" y="258" width="180" height="6" fill="url(#goldGrad)" />
+
+    <!-- MIHRAB OUTER ARCH (Framing the Gateway) -->
+    <path d="M192 396 V292 
+             C192 250 216 226 256 198 
+             C296 226 320 250 320 292 
+             V396 Z" 
+          fill="url(#sanctuaryGrad)" />
+
+    <!-- Mihrab Golden Ornamental Trim / Beaded Border -->
+    <path d="M192 396 V292 
+             C192 250 216 226 256 198 
+             C296 226 320 250 320 292 
+             V396" 
+          fill="none" 
+          stroke="url(#goldGrad)" 
+          stroke-width="5" 
+          stroke-linecap="round" />
+
+    <!-- INNER SANCTUARY PORTAL (The Doorway to Light) -->
+    <path d="M216 396 V324 
+             C216 292 232 274 256 254 
+             C280 274 296 292 296 324 
+             V396 Z" 
+          fill="#022c22" />
+
+    <!-- Inner Mihrab Golden Accent Arch -->
+    <path d="M216 396 V324 
+             C216 292 232 274 256 254 
+             C280 274 296 292 296 324 
+             V396" 
+          fill="none" 
+          stroke="url(#goldGrad)" 
+          stroke-width="2.5" 
+          stroke-linecap="round" 
+          opacity="0.8" />
+
+    <!-- EIGHT-POINT ISLAMIC STAR (Rub el Hizb) Floating in Mihrab Niche -->
+    <g transform="translate(256, 316) scale(1.15)">
+      <!-- Outer diamond 1 -->
+      <polygon points="0,-16 11,-11 16,0 11,11 0,16 -11,11 -16,0 -11,-11" fill="url(#goldGrad)" />
+      <!-- Outer diamond 2 rotated 45 deg -->
+      <polygon points="0,-16 11,-11 16,0 11,11 0,16 -11,11 -16,0 -11,-11" fill="url(#goldGrad)" transform="rotate(45)" />
+      <!-- Center Jewel -->
+      <circle cx="0" cy="0" r="4.5" fill="#ffffff" />
+    </g>
+  </g>
+
+  <!-- GRAND DOME FINIAL & GOLDEN CRESCENT (Mathematically derived, razor-sharp) -->
+  <g>
+    <!-- Spire Shaft -->
+    <rect x="254" y="98" width="4" height="32" rx="2" fill="url(#goldGrad)" />
+
+    <!-- Three Graduated Finial Spheres (Classical Islamic Jamur Architecture) -->
+    <circle cx="256" cy="122" r="7" fill="url(#goldGrad)" />
+    <circle cx="256" cy="110" r="5.5" fill="url(#goldGrad)" />
+    <circle cx="256" cy="100" r="4" fill="url(#goldGrad)" />
+
+    <!-- Majestic Skyward Golden Crescent Moon (Hilal) -->
+    <!-- Derived from two pure intersecting circles: Outer r=28 at (256,66), Inner r=22 at (256,60) -->
+    <path d="M 230 60
+             A 28 28 0 1 0 282 60
+             A 22 22 0 1 1 230 60 Z" 
+          fill="url(#goldGrad)" 
+          filter="url(#crispShadow)" />
+
+    <!-- Radiant Celestial Five-Point Star nestled within Crescent Horns -->
+    <polygon points="256,42 258.5,49.5 266,49.5 260,54 262,61.5 256,57 250,61.5 252,54 246,49.5 253.5,49.5" 
+             fill="url(#goldGrad)" />
+  </g>
+</svg>

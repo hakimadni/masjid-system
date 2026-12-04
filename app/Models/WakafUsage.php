@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class WakafUsage extends Model
 {
+    protected $table = 'wakaf_usage';
+
     protected $fillable = [
         'mosque_id',
         'wakaf_record_id',

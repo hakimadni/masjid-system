@@ -14,3 +14,4 @@ Route::middleware('auth:sanctum')->group(function (): void {
 Route::post('/payments/mock-gateway-callback', [PaymentController::class, 'mockGatewayCallback']);
 Route::get('/qr/animals/{token}', [QrController::class, 'showAnimalByQr']);
 Route::get('/qr/volunteers/{token}', [QrController::class, 'showVolunteerByQr']);
+Route::get('/prayer-times/today', [\App\Http\Controllers\Public\PrayerTimesController::class, 'today'])->name('api.prayer-times.today');

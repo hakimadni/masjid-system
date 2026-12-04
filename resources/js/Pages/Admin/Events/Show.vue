@@ -11,9 +11,9 @@ const props = defineProps({
 </script>
 
 <template>
-  <Head title="Detail Kegiatan" />
+  <Head title="Rincian Kegiatan" />
 
-  <AuthenticatedLayout title="Detail Kegiatan">
+  <AuthenticatedLayout title="Rincian Kegiatan">
     <div class="space-y-6">
       <Card class="p-5">
         <div class="flex items-start justify-between">

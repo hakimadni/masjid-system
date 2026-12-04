@@ -18,6 +18,7 @@ import ToastMessage from "@/Components/ui/toast/ToastMessage.vue"
 import ActionMenu from "@/Components/ui/dropdown/ActionMenu.vue"
 import ConfirmDialog from "@/Components/ui/dialog/ConfirmDialog.vue"
 import PageHeader from "@/Components/ui/page/PageHeader.vue"
+import { statusLabel } from "@/lib/labels"
 
 const props = defineProps({
   documents: Object,
@@ -77,8 +78,8 @@ const destroyDocument = () => {
 }
 
 const actionItems = (doc) => [
-  { key: "detail", label: "Detail" },
-  { key: "download", label: "Download", disabled: !doc.file_path },
+  { key: "detail", label: "Rincian" },
+  { key: "download", label: "Unduh", disabled: !doc.file_path },
   { key: "delete", label: "Hapus", tone: "danger" },
 ]
 
@@ -119,7 +120,7 @@ const handleAction = (doc, key) => {
             <td class="px-4 py-3">{{ doc.document_number || '-' }}</td>
             <td class="px-4 py-3">{{ doc.document_date || '-' }}</td>
             <td class="px-4 py-3">
-              <Badge :variant="statusVariant(doc.status)">{{ doc.status }}</Badge>
+              <Badge :variant="statusVariant(doc.status)">{{ statusLabel(doc.status) }}</Badge>
             </td>
             <td class="px-4 py-3">{{ formatFileSize(doc.file_size) }}</td>
             <td class="px-4 py-3 text-right">

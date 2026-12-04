@@ -24,7 +24,10 @@ const selectOption = (key) => {
 </script>
 
 <template>
-  <div class="fixed bottom-24 right-5 z-50 md:hidden flex flex-col items-end gap-3">
+  <div
+    class="fixed right-5 z-50 md:hidden flex flex-col items-end gap-3"
+    :style="{ bottom: 'calc(5.75rem + max(1rem, env(safe-area-inset-bottom, 1rem)))' }"
+  >
     <!-- Overlay to close when clicking outside -->
     <div v-if="isOpen" @click="isOpen = false" class="fixed inset-0 z-40 bg-slate-900/20 backdrop-blur-sm transition-opacity"></div>
 
@@ -42,7 +45,7 @@ const selectOption = (key) => {
           v-for="opt in options"
           :key="opt.key"
           @click="selectOption(opt.key)"
-          class="flex items-center gap-3 rounded-full bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-xl shadow-slate-900/10 hover:bg-slate-50 border border-slate-100"
+          class="flex items-center gap-3 rounded-full bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-xl shadow-slate-900/10 hover:bg-slate-50 border border-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
         >
           {{ opt.label }}
         </button>
@@ -54,7 +57,7 @@ const selectOption = (key) => {
       @click="toggle"
       :class="[
         'z-50 flex h-14 w-14 items-center justify-center rounded-full text-white shadow-lg transition-all duration-300',
-        isOpen ? 'bg-rose-500 text-white rotate-45 border-rose-500 shadow-rose-900/20' : 'bg-white/80 backdrop-blur-md border-white text-emerald-600 shadow-slate-900/10 ring-1 ring-slate-200/50 active:scale-95'
+        isOpen ? 'bg-rose-500 text-white rotate-45 border-rose-500 shadow-rose-900/20' : 'bg-white/80 backdrop-blur-md border-white text-emerald-600 shadow-slate-900/10 ring-1 ring-slate-200/50 active:scale-95 dark:bg-slate-800/90 dark:border-slate-700 dark:text-emerald-400 dark:ring-slate-700'
       ]"
     >
       <Plus class="h-6 w-6" />

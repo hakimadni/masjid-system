@@ -20,7 +20,7 @@ class VolunteerController extends Controller
         private readonly AuditLogService $auditLogService,
     ) {}
 
-    public function show(Volunteer $volunteer): Response
+    public function show(Volunteer $volunteer): InertiaResponse
     {
         return Inertia::render('Volunteers/Show', [
             'volunteer' => (new VolunteerResource($volunteer))->resolve(),
@@ -40,7 +40,11 @@ class VolunteerController extends Controller
 
     public function store(VolunteerStoreRequest $request): RedirectResponse
     {
-        $volunteer = $this->volunteerService->create($request->validated());
+        $data = $request->validated();
+        if ($request->user()?->mosque_id) {
+            $data['mosque_id'] = $request->user()->mosque_id;
+        }
+        $volunteer = $this->volunteerService->create($data);
         $this->auditLogService->log('volunteer.created', $volunteer, null, $volunteer->toArray());
 
         return back()->with('success', 'Relawan berhasil dibuat.');
@@ -66,15 +70,17 @@ class VolunteerController extends Controller
 
     public function idCardPdf(Volunteer $volunteer): Response
     {
-        $pdf = Pdf::loadView('pdf.volunteer-id-card', ['volunteers' => [$volunteer]]);
+        $pdf = Pdf::loadView('pdf.volunteer-id-card', ['volunteers' => [$volunteer]])
+            ->setPaper([0, 0, 269.291, 382.677], 'portrait');
 
         return $pdf->download("id-card-relawan-{$volunteer->id}.pdf");
     }
 
     public function batchIdCardPdf(): Response
     {
-        $volunteers = Volunteer::query()->where('is_active', true)->get();
-        $pdf = Pdf::loadView('pdf.volunteer-id-card', compact('volunteers'));
+        $volunteers = Volunteer::query()->with('mosque')->where('is_active', true)->get();
+        $pdf = Pdf::loadView('pdf.volunteer-id-card', compact('volunteers'))
+            ->setPaper([0, 0, 269.291, 382.677], 'portrait');
 
         return $pdf->download('id-card-relawan-batch.pdf');
     }

@@ -7,6 +7,7 @@ use App\Http\Requests\AdminAssetStoreRequest;
 use App\Models\Asset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -105,6 +106,24 @@ class AssetController extends Controller
         ], $validated));
 
         return back()->with('success', 'Data inventaris berhasil disimpan.');
+    }
+
+    public function update(AdminAssetStoreRequest $request, Asset $asset): RedirectResponse
+    {
+        abort_unless($asset->mosque_id === $request->user()->mosque_id, 404);
+
+        $validated = $request->validated();
+        if ($request->hasFile('photo')) {
+            if ($asset->photo_path) {
+                Storage::disk('public')->delete($asset->photo_path);
+            }
+            $validated['photo_path'] = $request->file('photo')->store('assets', 'public');
+        }
+        unset($validated['photo']);
+
+        $asset->update($validated);
+
+        return back()->with('success', 'Inventaris berhasil diperbarui.');
     }
 
     public function updateStatus(Request $request, Asset $asset): RedirectResponse

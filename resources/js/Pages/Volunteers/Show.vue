@@ -27,10 +27,10 @@ const destroy = () => { if (confirm("Hapus relawan ini?")) useForm({}).delete(ro
 
     <div class="mb-4 flex items-center gap-3">
       <Link :href="route('volunteers.index')"><Button variant="ghost">&larr; Kembali</Button></Link>
-      <Button v-if="!editing" size="sm" @click="editing = true">Edit</Button>
+      <Button v-if="!editing" size="sm" @click="editing = true">Ubah</Button>
       <Button v-else size="sm" variant="outline" @click="editing = false">Batal</Button>
       <Button size="sm" variant="danger" @click="destroy">Hapus</Button>
-      <a :href="route('volunteers.id-card-pdf', volunteer.id)"><Button size="sm" variant="outline">Print ID Card</Button></a>
+      <a :href="route('volunteers.id-card-pdf', volunteer.id)"><Button size="sm" variant="outline">Cetak Kartu ID</Button></a>
     </div>
 
     <Card v-if="!editing" class="p-6">
@@ -40,7 +40,7 @@ const destroy = () => { if (confirm("Hapus relawan ini?")) useForm({}).delete(ro
       <div class="grid gap-4 text-sm md:grid-cols-2">
         <div><p class="text-slate-500">Nama</p><p class="font-medium">{{ volunteer.name }}</p></div>
         <div><p class="text-slate-500">Telepon</p><p class="font-medium">{{ volunteer.phone }}</p></div>
-        <div><p class="text-slate-500">Role</p><p class="font-medium">{{ volunteer.role_type }}</p></div>
+        <div><p class="text-slate-500">Peran</p><p class="font-medium">{{ volunteer.role_type }}</p></div>
         <div>
           <p class="text-slate-500 mb-1">QR Token</p>
           <QrCard label="QR Token" :token="volunteer.qr_token" />
@@ -49,7 +49,7 @@ const destroy = () => { if (confirm("Hapus relawan ini?")) useForm({}).delete(ro
     </Card>
 
     <Card v-else class="p-6">
-      <p class="mb-4 text-sm font-semibold text-slate-800">Edit Relawan #{{ volunteer.id }}</p>
+      <p class="mb-4 text-sm font-semibold text-slate-800">Ubah Relawan #{{ volunteer.id }}</p>
       <div class="grid gap-4 md:grid-cols-2">
         <div>
           <label class="mb-1 block text-xs font-medium text-slate-600">Nama</label>
@@ -60,12 +60,12 @@ const destroy = () => { if (confirm("Hapus relawan ini?")) useForm({}).delete(ro
           <Input v-model="form.phone" />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-medium text-slate-600">Role</label>
+          <label class="mb-1 block text-xs font-medium text-slate-600">Peran</label>
           <Select v-model="form.role_type">
-            <option value="administrasi">administrasi</option>
-            <option value="penyembelih">penyembelih</option>
-            <option value="distribusi">distribusi</option>
-            <option value="dokumentasi">dokumentasi</option>
+            <option value="administrasi">Administrasi</option>
+            <option value="penyembelih">Penyembelih</option>
+            <option value="distribusi">Distribusi</option>
+            <option value="dokumentasi">Dokumentasi</option>
           </Select>
         </div>
       </div>

@@ -1,12 +1,16 @@
 <script setup>
-import { computed, ref, useSlots } from "vue";
+import { computed, ref, useSlots, watch } from "vue";
 import { Link, usePage } from "@inertiajs/vue3";
-import { ChevronRight, ChevronDown, Menu, Search } from "lucide-vue-next";
+import { ChevronRight, ChevronDown, Menu, Search, BookOpen, HelpCircle, Sparkles } from "lucide-vue-next";
 import Button from "@/Components/ui/button/Button.vue";
 import Breadcrumbs from "@/Components/ui/navigation/Breadcrumbs.vue";
 import SheetPanel from "@/Components/ui/sheet/SheetPanel.vue";
 import UserMenu from "@/Components/ui/menu/UserMenu.vue";
+import ThemeToggle from "@/Components/ui/ThemeToggle.vue";
 import ApplicationLogo from "@/Components/ApplicationLogo.vue";
+import OnboardingTour from "@/Components/guide/OnboardingTour.vue";
+import GuideBookModal from "@/Components/guide/GuideBookModal.vue";
+import { useGuide } from "@/lib/guide";
 import {
   buildBreadcrumbs,
   findCurrentNavItem,
@@ -27,16 +31,17 @@ const slots = useSlots()
 const page = usePage()
 const mobileOpen = ref(false)
 const searchOpen = ref(false)
+const { openGuideBook, startTour } = useGuide()
 
 const auth = computed(() => page.props.auth ?? {})
 const user = computed(() => auth.value.user ?? {})
 const activeMosque = computed(() => auth.value.active_mosque ?? null)
-const currentPath = computed(() => page.url?.split("?")[0] ?? "")
+const currentPath = computed(() => page.url ?? "")
 const currentRouteName = computed(() => route().current())
 const navigation = computed(() => getVisibleNavigation(auth.value))
 const currentItem = computed(() => findCurrentNavItem(auth.value, currentRouteName.value, currentPath.value))
 const parentItem = computed(() => findParentNavItem(auth.value, currentRouteName.value, currentPath.value))
-const pageTitle = computed(() => props.title || currentItem.value?.label || "Admin Panel")
+const pageTitle = computed(() => props.title || currentItem.value?.label || "Panel Admin")
 const breadcrumbs = computed(() =>
   buildBreadcrumbs({
     currentItem: currentItem.value,
@@ -49,30 +54,47 @@ const isActive = (item) => isNavItemOrChildActive(item, currentRouteName.value, 
 const isChildActive = (child) => isNavItemActive(child, currentRouteName.value, currentPath.value)
 const childHref = (child) => route(child.route, child.tab ? { tab: child.tab } : undefined)
 const expandedGroups = ref(new Set())
+
+const syncExpandedGroups = () => {
+  const activeParents = navigation.value
+    .filter((item) => item.children?.length && isActive(item))
+    .map((item) => item.route)
+
+  expandedGroups.value = new Set(activeParents)
+}
+
+const toggleGroup = (item) => {
+  const next = new Set(expandedGroups.value)
+  if (next.has(item.route)) next.delete(item.route)
+  else next.add(item.route)
+  expandedGroups.value = next
+}
+
+watch([navigation, currentRouteName, currentPath], syncExpandedGroups, { immediate: true })
 </script>
 
 
 <template>
-  <div class="admin-shell min-h-screen">
+  <div class="admin-shell min-h-screen w-full max-w-full min-w-0 overflow-x-hidden">
     <div class="pointer-events-none fixed inset-x-0 top-0 z-0 h-72 bg-[radial-gradient(circle_at_top,_rgba(74,222,128,0.16),_transparent_48%)]" />
 
-    <div class="relative z-10 flex min-h-screen">
+    <div class="relative z-10 flex min-h-screen w-full max-w-full min-w-0 overflow-x-hidden">
       <aside class="hidden w-80 shrink-0 px-5 py-5 xl:block">
-        <div class="sticky top-5 flex h-[calc(100vh-2.5rem)] flex-col overflow-hidden rounded-[2rem] border border-white/70 bg-white/85 shadow-xl shadow-emerald-950/10 backdrop-blur">
-          <div class="border-b border-slate-200/80 px-6 py-6">
+        <div class="sticky top-5 flex h-[calc(100vh-2.5rem)] flex-col overflow-hidden rounded-[2rem] border border-white/70 bg-white/85 shadow-xl shadow-emerald-950/10 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-slate-950/50">
+          <div class="border-b border-slate-200/80 px-6 py-6 dark:border-slate-800">
             <div class="flex items-center gap-4">
-              <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
-                <ApplicationLogo class="h-8 w-8" />
+              <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-lg shadow-emerald-950/20">
+                <ApplicationLogo class="h-8 w-8 text-white" />
               </div>
               <div>
-                <p class="text-xs font-semibold uppercase tracking-[0.24em] text-emerald-700">MasjidOS</p>
-                <p class="mt-1 text-lg font-semibold text-slate-900">Admin Masjid</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.24em] text-emerald-700 dark:text-emerald-400">MasjidOS</p>
+                <p class="mt-1 text-lg font-semibold text-slate-900 dark:text-slate-100">Admin Masjid</p>
               </div>
             </div>
 
-            <div class="mt-5 rounded-2xl border border-emerald-200/50 bg-gradient-to-br from-emerald-50 to-teal-50/50 px-4 py-3 shadow-inner">
-              <p class="text-xs font-medium uppercase tracking-[0.2em] text-emerald-700">Ruang Kerja</p>
-              <p class="mt-1 text-sm leading-6 text-slate-600">Operasional masjid yang rapi, tenang, dan siap dipakai cepat setiap hari.</p>
+            <div class="mt-5 rounded-2xl border border-emerald-200/50 bg-gradient-to-br from-emerald-50 to-teal-50/50 px-4 py-3 shadow-inner dark:border-emerald-800/40 dark:from-emerald-950/40 dark:to-slate-900/60">
+              <p class="text-xs font-medium uppercase tracking-[0.2em] text-emerald-700 dark:text-emerald-400">Ruang Kerja</p>
+              <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">Operasional masjid yang rapi, tenang, dan siap dipakai cepat setiap hari.</p>
             </div>
           </div>
 
@@ -85,8 +107,8 @@ const expandedGroups = ref(new Set())
                   :class="[
                     'group flex items-center gap-3 rounded-2xl px-4 py-3 text-sm transition-all duration-200',
                     isActive(item)
-                      ? 'bg-slate-900 text-white shadow-lg shadow-slate-900/10'
-                      : 'text-slate-600 hover:bg-emerald-50 hover:text-slate-900',
+                      ? 'bg-slate-900 text-white shadow-lg shadow-slate-900/10 dark:bg-emerald-600 dark:text-white dark:shadow-emerald-950/20'
+                      : 'text-slate-600 hover:bg-emerald-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white',
                   ]"
                 >
                   <span
@@ -94,7 +116,7 @@ const expandedGroups = ref(new Set())
                       'flex h-10 w-10 items-center justify-center rounded-xl border transition',
                       isActive(item)
                         ? 'border-white/15 bg-white/10 text-white'
-                        : 'border-slate-200 bg-white text-slate-500 group-hover:border-emerald-100 group-hover:bg-emerald-100/70 group-hover:text-emerald-700',
+                        : 'border-slate-200 bg-white text-slate-500 group-hover:border-emerald-100 group-hover:bg-emerald-100/70 group-hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:group-hover:bg-slate-700 dark:group-hover:text-emerald-400',
                     ]"
                   >
                     <component :is="item.icon" class="h-4 w-4" />
@@ -104,29 +126,30 @@ const expandedGroups = ref(new Set())
                     <p
                       :class="[
                         'truncate text-xs',
-                        isActive(item) ? 'text-white/70' : 'text-slate-400 group-hover:text-emerald-700/80',
+                        isActive(item) ? 'text-white/70' : 'text-slate-400 group-hover:text-emerald-700/80 dark:text-slate-500 dark:group-hover:text-emerald-400',
                       ]"
                     >
                       {{ item.group }}
                     </p>
                   </div>
-                  <ChevronRight :class="[isActive(item) ? 'text-white/70' : 'text-slate-300']" class="h-4 w-4" />
+                  <ChevronRight :class="[isActive(item) ? 'text-white/70' : 'text-slate-300 dark:text-slate-600']" class="h-4 w-4" />
                 </Link>
 
                 <div v-else class="group">
                   <button
                     type="button"
-                    @click="expandedGroups.has(item.route) ? expandedGroups.delete(item.route) : expandedGroups.add(item.route)"
-                    class="flex items-center gap-3 w-full rounded-2xl px-4 py-3 text-sm transition-all duration-200 text-slate-600 hover:bg-emerald-50 hover:text-slate-900"
-                    :class="isActive(item) ? 'bg-slate-900 text-white' : ''"
+                    @click="toggleGroup(item)"
+                    class="flex items-center gap-3 w-full rounded-2xl px-4 py-3 text-sm transition-all duration-200 text-slate-600 hover:bg-emerald-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                    :class="isActive(item) ? 'bg-slate-900 text-white dark:bg-emerald-600 dark:text-white' : ''"
                     :aria-expanded="expandedGroups.has(item.route)"
+                    :aria-label="`${item.label} — submenu`"
                   >
                     <span
                       :class="[
                         'flex h-10 w-10 items-center justify-center rounded-xl border transition',
                         isActive(item)
                           ? 'border-white/15 bg-white/10 text-white'
-                          : 'border-slate-200 bg-white text-slate-500 group-hover:border-emerald-100 group-hover:bg-emerald-100/70 group-hover:text-emerald-700',
+                          : 'border-slate-200 bg-white text-slate-500 group-hover:border-emerald-100 group-hover:bg-emerald-100/70 group-hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:group-hover:bg-slate-700 dark:group-hover:text-emerald-400',
                       ]"
                     >
                       <component :is="item.icon" class="h-4 w-4" />
@@ -134,19 +157,29 @@ const expandedGroups = ref(new Set())
                     <div class="min-w-0 flex-1">
                       <p class="truncate font-medium">{{ item.label }}</p>
                       <p
+                        v-if="item.group"
                         :class="[
                           'truncate text-xs',
-                          isActive(item) ? 'text-white/70' : 'text-slate-400 group-hover:text-emerald-700/80',
+                          isActive(item) ? 'text-white/70' : 'text-slate-400 group-hover:text-emerald-700/80 dark:text-slate-500 dark:group-hover:text-emerald-400',
                         ]"
                       >
                         {{ item.group }}
+                      </p>
+                      <p
+                        v-else
+                        :class="[
+                          'truncate text-xs',
+                          isActive(item) ? 'text-white/70' : 'text-slate-400 group-hover:text-emerald-700/80 dark:text-slate-500 dark:group-hover:text-emerald-400',
+                        ]"
+                      >
+                        {{ item.children.length }} submenu
                       </p>
                     </div>
                     <ChevronDown
                       :class="[
                         'h-4 w-4 transition-transform duration-200',
                         expandedGroups.has(item.route) ? 'rotate-180' : '',
-                        isActive(item) ? 'text-white/70' : 'text-slate-300',
+                        isActive(item) ? 'text-white/70' : 'text-slate-300 dark:text-slate-600',
                       ]"
                     />
                   </button>
@@ -159,7 +192,7 @@ const expandedGroups = ref(new Set())
                     leave-from-class="opacity-100 translate-y-0 max-h-60"
                     leave-to-class="opacity-0 -translate-y-1 max-h-0"
                   >
-                    <div v-show="expandedGroups.has(item.route)" class="overflow-hidden mt-1 ml-10 border-l border-slate-200/50 pl-3 space-y-1">
+                    <div v-show="expandedGroups.has(item.route)" class="overflow-hidden mt-1 ml-10 border-l border-slate-200/50 dark:border-slate-800 pl-3 space-y-1">
                       <Link
                         v-for="child in item.children"
                         :key="child.route"
@@ -167,8 +200,8 @@ const expandedGroups = ref(new Set())
                         :class="[
                           'flex items-center gap-2 rounded-xl px-3 py-2 text-xs transition',
                           isChildActive(child)
-                            ? 'bg-slate-900 text-white'
-                            : 'text-slate-600 hover:bg-emerald-50 hover:text-slate-900',
+                            ? 'bg-slate-900 text-white dark:bg-emerald-600 dark:text-white'
+                            : 'text-slate-600 hover:bg-emerald-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white',
                         ]"
                       >
                         <component :is="child.icon" class="h-3.5 w-3.5" />
@@ -181,64 +214,78 @@ const expandedGroups = ref(new Set())
             </nav>
           </div>
 
-          <div class="border-t border-slate-200/80 p-4">
-            <div class="rounded-2xl bg-slate-50 px-4 py-4">
-              <p class="text-xs font-medium uppercase tracking-[0.2em] text-slate-500">Login Sebagai</p>
-              <p class="mt-2 text-sm font-semibold text-slate-900">{{ user.name ?? "Administrator" }}</p>
-              <p class="mt-1 text-xs text-slate-500">{{ user.email ?? "Tidak ada email" }}</p>
-              <p v-if="activeMosque?.name" class="mt-1 text-xs text-emerald-700">{{ activeMosque.name }}</p>
+          <div class="border-t border-slate-200/80 p-4 dark:border-slate-800">
+            <div class="rounded-2xl bg-slate-50 px-4 py-4 dark:bg-slate-800/80">
+              <p class="text-xs font-medium uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Masuk Sebagai</p>
+              <p class="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100">{{ user.name ?? "Administrator" }}</p>
+              <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ user.email ?? "Tidak ada email" }}</p>
+              <p v-if="activeMosque?.name" class="mt-1 text-xs text-emerald-700 dark:text-emerald-400">{{ activeMosque.name }}</p>
             </div>
           </div>
         </div>
       </aside>
 
-      <div class="flex min-h-screen min-w-0 flex-1 flex-col px-3 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-4 pt-3 sm:px-4 lg:px-6">
-        <header class="sticky top-3 z-30">
-          <div class="rounded-[2rem] border border-emerald-900/5 bg-white/80 shadow-xl shadow-emerald-900/5 backdrop-blur-xl ring-1 ring-white">
-            <div class="flex items-center gap-3 px-4 py-3 sm:px-5 lg:px-6">
-              <div class="flex flex-1 items-center gap-3">
-                <Button variant="outline" size="icon" class="xl:hidden" @click="mobileOpen = true">
+      <div class="flex min-h-screen min-w-0 flex-1 flex-col w-full max-w-full overflow-x-hidden px-2 sm:px-4 lg:px-6 pb-[calc(6rem+max(1.25rem,env(safe-area-inset-bottom,1.25rem)))] md:pb-4 pt-3">
+        <header class="sticky top-3 z-30 w-full max-w-full min-w-0">
+          <div class="rounded-[2rem] border border-emerald-900/5 bg-white/80 shadow-xl shadow-emerald-900/5 backdrop-blur-xl ring-1 ring-white dark:border-slate-800 dark:bg-slate-900/85 dark:shadow-slate-950/40 dark:ring-slate-800 w-full max-w-full min-w-0">
+            <div class="flex items-center justify-between gap-1.5 sm:gap-3 px-3 py-2.5 sm:px-5 sm:py-3 lg:px-6">
+              <div class="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3">
+                <Button variant="outline" size="icon" class="xl:hidden shrink-0 h-9 w-9 sm:h-10 sm:w-10" @click="mobileOpen = true">
                   <Menu class="h-4 w-4" />
                 </Button>
 
-                <div class="hidden min-w-0 flex-1 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 lg:flex">
+                <div class="hidden min-w-0 flex-1 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 lg:flex dark:border-slate-700 dark:bg-slate-800/70">
                   <Search class="h-4 w-4 text-slate-400" />
                   <span class="truncate text-sm text-slate-400">Pencarian modul, data peserta, atau transaksi</span>
                 </div>
 
                 <div class="min-w-0 flex-1 lg:hidden">
-                  <p class="truncate text-sm font-semibold text-slate-900">MasjidOS</p>
-                  <p class="truncate text-xs text-slate-500">{{ pageTitle }}</p>
+                  <p class="truncate text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">MasjidOS</p>
+                  <p class="truncate text-[10px] sm:text-xs text-slate-500 dark:text-slate-400">{{ pageTitle }}</p>
                 </div>
               </div>
 
-              <div class="flex items-center gap-2 sm:gap-3">
+              <div class="flex shrink-0 items-center gap-1.5 sm:gap-3">
                 <button
                   type="button"
                   @click="searchOpen = true"
-                  class="flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-500 hover:border-emerald-100 hover:bg-emerald-50 hover:text-emerald-700 transition"
+                  class="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl sm:rounded-2xl border border-slate-200 bg-white text-slate-500 hover:border-emerald-100 hover:bg-emerald-50 hover:text-emerald-700 transition dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
                   aria-label="Cari..."
                 >
-                  <Search class="h-5 w-5" />
+                  <Search class="h-4 w-4 sm:h-5 sm:w-5" />
                 </button>
                 <slot name="topbar-actions" />
                 <slot name="actions" />
+                <button
+                  type="button"
+                  @click="openGuideBook()"
+                  class="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl sm:rounded-2xl border border-slate-200 bg-white text-slate-500 hover:border-emerald-100 hover:bg-emerald-50 hover:text-emerald-700 transition dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
+                  title="Buku Panduan & Tur Interaktif"
+                  aria-label="Buku Panduan & Tur Interaktif"
+                >
+                  <BookOpen class="h-4 w-4 sm:h-5 sm:w-5 text-emerald-600 dark:text-emerald-400" />
+                </button>
+                <div data-tour="theme-toggle" class="inline-flex">
+                  <ThemeToggle />
+                </div>
                 <UserMenu :user="user" />
               </div>
             </div>
 
-            <div class="border-t border-slate-200/80 px-4 py-4 sm:px-5 lg:px-6">
-              <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                <div class="min-w-0">
-                  <slot name="breadcrumb">
-                    <Breadcrumbs :items="breadcrumbs" />
-                  </slot>
+            <div class="border-t border-slate-200/80 px-3 py-3 sm:px-5 sm:py-4 lg:px-6 dark:border-slate-800 w-full max-w-full min-w-0">
+              <div class="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-end lg:justify-between w-full min-w-0">
+                <div class="min-w-0 flex-1">
+                  <div class="hidden sm:block">
+                    <slot name="breadcrumb">
+                      <Breadcrumbs :items="breadcrumbs" />
+                    </slot>
+                  </div>
 
-                  <div class="mt-2">
-                    <div v-if="slots.header" class="text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">
+                  <div class="sm:mt-2">
+                    <div v-if="slots.header" class="text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl dark:text-slate-100 truncate">
                       <slot name="header" />
                     </div>
-                    <h1 v-else class="text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">
+                    <h1 v-else class="text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl dark:text-slate-100 truncate">
                       {{ pageTitle }}
                     </h1>
                   </div>
@@ -252,18 +299,18 @@ const expandedGroups = ref(new Set())
           </div>
         </header>
 
-        <main class="flex-1 px-1 pt-5 sm:pt-6 pb-28 md:pb-6">
+        <main class="flex-1 w-full max-w-full min-w-0 overflow-x-hidden px-1 pt-5 sm:pt-6 pb-32 md:pb-6">
           <slot />
         </main>
 
-        <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/60 px-4 py-3 text-xs text-slate-400">
+        <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/60 dark:border-slate-800 px-4 py-3 text-xs text-slate-400 dark:text-slate-500 w-full max-w-full min-w-0">
           <p>
-            <span class="font-semibold text-slate-500">MasjidOS</span>
+            <span class="font-semibold text-slate-500 dark:text-slate-400">MasjidOS</span>
             &copy; {{ new Date().getFullYear() }}
           </p>
           <div class="flex items-center gap-3">
             <span>v1.0.0</span>
-            <span class="inline-block h-1 w-1 rounded-full bg-slate-300" />
+            <span class="inline-block h-1 w-1 rounded-full bg-slate-300 dark:bg-slate-700" />
             <span>{{ activeMosque?.name ?? 'Bendahara DKM' }}</span>
           </div>
         </footer>
@@ -284,20 +331,20 @@ const expandedGroups = ref(new Set())
           <input
             type="text"
             placeholder="Cari menu atau modul..."
-            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-500 dark:focus:bg-slate-800"
           />
         </div>
         <div class="space-y-1">
-          <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider px-2">Menu Cepat</p>
+          <p class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider px-2">Menu Cepat</p>
           <div class="grid grid-cols-1 gap-1">
             <template v-for="item in navigation" :key="item.route">
               <Link
                 v-if="!item.children"
                 :href="route(item.route)"
                 @click="searchOpen = false"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-emerald-400"
               >
-                <component :is="item.icon" class="h-4 w-4 text-slate-400" />
+                <component :is="item.icon" class="h-4 w-4 text-slate-400 dark:text-slate-500" />
                 <span>{{ item.label }}</span>
               </Link>
             </template>
@@ -312,50 +359,97 @@ const expandedGroups = ref(new Set())
       description="Pindah modul operasional dengan cepat."
       @update:open="mobileOpen = $event"
     >
-      <div class="space-y-2 p-4">
+      <div class="space-y-3 p-4">
+        <!-- Theme switcher inside mobile drawer -->
+        <div class="flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white/90 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-800/80">
+          <div>
+            <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">Tema Tampilan</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Otomatis Maghrib - Syuruq</p>
+          </div>
+          <ThemeToggle />
+        </div>
+
+        <!-- Buku Panduan & Tur banner in mobile drawer -->
+        <div class="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 to-teal-50/60 p-3 shadow-sm dark:border-emerald-900/40 dark:from-emerald-950/40 dark:to-slate-900/60">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-emerald-900 dark:text-emerald-300">Buku Panduan & Tur</p>
+              <p class="text-[11px] text-slate-600 dark:text-slate-400">Petunjuk langkah & fitur</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                @click="openGuideBook(); mobileOpen = false"
+                class="flex items-center gap-1 rounded-xl bg-white px-2.5 py-1.5 text-xs font-semibold text-emerald-800 shadow-sm border border-emerald-200 hover:bg-emerald-50 dark:bg-slate-800 dark:text-emerald-300 dark:border-emerald-800 dark:hover:bg-slate-700"
+              >
+                <BookOpen class="h-3.5 w-3.5" />
+                <span>Buku</span>
+              </button>
+              <button
+                type="button"
+                @click="startTour(); mobileOpen = false"
+                class="flex items-center gap-1 rounded-xl bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
+              >
+                <Sparkles class="h-3.5 w-3.5" />
+                <span>Tur</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <template v-for="item in navigation" :key="item.route">
           <Link
             v-if="!item.children"
             :href="route(item.route)"
             :class="[
               'flex items-center gap-3 rounded-2xl px-4 py-3 text-sm transition',
-              isActive(item) ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 hover:bg-emerald-50 hover:text-slate-900',
+              isActive(item)
+                ? 'bg-slate-900 text-white dark:bg-emerald-600 dark:text-white shadow-sm'
+                : 'bg-white text-slate-600 hover:bg-emerald-50 hover:text-slate-900 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white border border-slate-200/50 dark:border-slate-700/60',
             ]"
             @click="mobileOpen = false"
           >
             <span
               :class="[
                 'flex h-10 w-10 items-center justify-center rounded-xl border',
-                isActive(item) ? 'border-white/20 bg-white/10' : 'border-slate-200 bg-slate-50 text-slate-500',
+                isActive(item)
+                  ? 'border-white/20 bg-white/10 text-white'
+                  : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400',
               ]"
             >
               <component :is="item.icon" class="h-4 w-4" />
             </span>
             <div class="min-w-0 flex-1">
               <p class="truncate font-medium">{{ item.label }}</p>
-              <p :class="[isActive(item) ? 'text-white/70' : 'text-slate-400']" class="truncate text-xs">{{ item.group }}</p>
+              <p :class="[isActive(item) ? 'text-white/70' : 'text-slate-400 dark:text-slate-500']" class="truncate text-xs">{{ item.group }}</p>
             </div>
           </Link>
 
           <div v-else class="space-y-1">
             <div
               class="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm transition"
-              :class="isActive(item) ? 'bg-slate-900 text-white' : 'bg-white text-slate-600'"
+              :class="isActive(item)
+                ? 'bg-slate-900 text-white dark:bg-emerald-600 dark:text-white'
+                : 'bg-white text-slate-600 dark:bg-slate-800/80 dark:text-slate-300 border border-slate-200/50 dark:border-slate-700/60'"
             >
               <span
                 :class="[
                   'flex h-10 w-10 items-center justify-center rounded-xl border',
-                  isActive(item) ? 'border-white/20 bg-white/10' : 'border-slate-200 bg-slate-50 text-slate-500',
+                  isActive(item)
+                    ? 'border-white/20 bg-white/10 text-white'
+                    : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400',
                 ]"
               >
                 <component :is="item.icon" class="h-4 w-4" />
               </span>
               <div class="min-w-0 flex-1">
                 <p class="truncate font-medium">{{ item.label }}</p>
-                <p class="truncate text-xs text-slate-400">{{ item.group }}</p>
+                <p class="truncate text-xs text-slate-400 dark:text-slate-500">
+                  {{ item.group || `${item.children.length} submenu` }}
+                </p>
               </div>
             </div>
-            <div class="ml-10 border-l border-slate-200/50 pl-3 space-y-1">
+            <div class="ml-10 border-l border-slate-200/50 dark:border-slate-800 pl-3 space-y-1">
               <Link
                 v-for="child in item.children"
                 :key="child.route"
@@ -363,8 +457,8 @@ const expandedGroups = ref(new Set())
                 :class="[
                   'flex items-center gap-2 rounded-xl px-3 py-2 text-xs transition',
                   isChildActive(child)
-                    ? 'bg-slate-900 text-white'
-                    : 'bg-white text-slate-600 hover:bg-emerald-50 hover:text-slate-900',
+                    ? 'bg-slate-900 text-white dark:bg-emerald-600 dark:text-white'
+                    : 'bg-white text-slate-600 hover:bg-emerald-50 hover:text-slate-900 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white border border-slate-200/40 dark:border-slate-700/50',
                 ]"
                 @click="mobileOpen = false"
               >
@@ -376,5 +470,9 @@ const expandedGroups = ref(new Set())
         </template>
       </div>
     </SheetPanel>
+
+    <GlobalToast />
+    <OnboardingTour />
+    <GuideBookModal />
   </div>
 </template>

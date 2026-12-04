@@ -214,12 +214,12 @@
                         
                         <div class="bg-indigo-50 rounded-xl p-4">
                             <h3 class="font-semibold text-indigo-800 mb-2">Saldo Kas</h3>
+                            @php
+                                $income = $financeSummary['income']['total'] ?? 0;
+                                $expense = $financeSummary['expense']['total'] ?? 0;
+                            @endphp
                             <p class="text-2xl font-bold text-indigo-600">
-                                {{ 
-                                    $income = isset($financeSummary['income']['total']) ? $financeSummary['income']['total'] : 0;
-                                    $expense = isset($financeSummary['expense']['total']) ? $financeSummary['expense']['total'] : 0;
-                                    echo number_format($income - $expense, 0, ',', '.');
-                                }}
+                                {{ number_format($income - $expense, 0, ',', '.') }}
                             </p>
                             <p class="text-sm text-gray-500">Seluruh transaksi</p>
                         </div>

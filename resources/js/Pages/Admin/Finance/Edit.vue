@@ -36,11 +36,11 @@ const errorFor = (key) => errors.value[key] ?? ""
 </script>
 
 <template>
-  <Head :title="`Edit ${transaction.reference_no}`" />
+  <Head :title="`Ubah ${transaction.reference_no}`" />
 
-  <AuthenticatedLayout title="Edit Keuangan">
+  <AuthenticatedLayout title="Ubah Keuangan">
     <div class="space-y-6">
-      <PageHeader :title="`Edit ${transaction.reference_no}`" description="Hanya transaksi draft dan pending yang boleh diubah.">
+      <PageHeader :title="`Ubah ${transaction.reference_no}`" description="Hanya transaksi draft dan pending yang boleh diubah.">
         <template #actions>
           <Link :href="route('finance.show', transaction.id)"><Button variant="outline">Batal</Button></Link>
         </template>
@@ -90,9 +90,9 @@ const errorFor = (key) => errors.value[key] ?? ""
           <div>
             <label class="mb-1.5 block text-sm font-medium text-slate-900">Status</label>
             <Select v-model="form.status">
-              <option value="draft">Draft</option>
-              <option value="pending">Pending</option>
-              <option value="approved">Approved</option>
+              <option value="draft">Draf</option>
+              <option value="pending">Menunggu</option>
+              <option value="approved">Disetujui</option>
             </Select>
           </div>
           <div>

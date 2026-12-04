@@ -9,6 +9,7 @@ use App\Models\WakafRecord;
 use App\Models\WakafUsage;
 use App\Models\FinanceAccount;
 use App\Models\FinanceTransaction;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -58,7 +59,7 @@ class WakafController extends Controller
         ]);
     }
 
-    public function storeWakif(Request $request): Response
+    public function storeWakif(Request $request): RedirectResponse
     {
         $mosque = Mosque::where('is_active', true)->firstOrFail();
 
@@ -78,7 +79,7 @@ class WakafController extends Controller
         return back()->with('success', 'Wakif berhasil ditambahkan.');
     }
 
-    public function storeRecord(Request $request): Response
+    public function storeRecord(Request $request): RedirectResponse
     {
         $mosque = Mosque::where('is_active', true)->firstOrFail();
 
@@ -128,7 +129,7 @@ class WakafController extends Controller
         return back()->with('success', 'Data wakaf berhasil ditambahkan.');
     }
 
-    public function updateRecordStatus(WakafRecord $record, Request $request): Response
+    public function updateRecordStatus(WakafRecord $record, Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'status' => 'required|in:pledged,received,allocated,completed,cancelled',
@@ -148,7 +149,7 @@ class WakafController extends Controller
         return back()->with('success', 'Status wakaf diperbarui.');
     }
 
-    public function storeUsage(Request $request): Response
+    public function storeUsage(Request $request): RedirectResponse
     {
         $mosque = Mosque::where('is_active', true)->firstOrFail();
 

@@ -103,9 +103,9 @@ const rejectDialog = ref({ open: false, itemId: null })
 const statusForm = useForm({})
 
 const actionItems = (item) => [
-  { key: "detail", label: "Detail" },
-  { key: "confirm", label: "Confirm", disabled: item.status === "confirmed" },
-  { key: "reject", label: "Reject", disabled: item.status === "rejected", tone: "danger" },
+  { key: "detail", label: "Rincian" },
+  { key: "confirm", label: "Konfirmasi", disabled: item.status === "confirmed" },
+  { key: "reject", label: "Tolak", disabled: item.status === "rejected", tone: "danger" },
 ]
 
 const handleAction = (item, key) => {
@@ -176,7 +176,7 @@ const submitReject = () => {
             <p class="mt-1 text-sm text-slate-500">Audit donasi berdasarkan donatur, status, metode, dan tanggal.</p>
           </div>
           <div class="flex gap-2">
-            <Button variant="outline" @click="resetFilters">Reset</Button>
+            <Button variant="outline" @click="resetFilters">Atur Ulang</Button>
             <Button :disabled="filterForm.processing" @click="applyFilters">{{ filterForm.processing ? "Memuat..." : "Terapkan" }}</Button>
           </div>
         </div>
@@ -185,10 +185,10 @@ const submitReject = () => {
           <Input v-model="filterForm.search" placeholder="Cari donatur / campaign" />
           <Select v-model="filterForm.status">
             <option value="">Semua status</option>
-            <option value="draft">Draft</option>
-            <option value="pending">Pending</option>
+            <option value="draft">Draf</option>
+            <option value="pending">Menunggu</option>
             <option value="confirmed">Confirmed</option>
-            <option value="rejected">Rejected</option>
+            <option value="rejected">Ditolak</option>
           </Select>
           <Select v-model="filterForm.method">
             <option value="">Semua metode</option>
@@ -365,8 +365,8 @@ const submitReject = () => {
           <div>
             <label class="mb-1.5 block text-sm font-medium text-slate-900">Status</label>
             <Select v-model="createForm.status">
-              <option value="draft">Draft</option>
-              <option value="pending">Pending</option>
+              <option value="draft">Draf</option>
+              <option value="pending">Menunggu</option>
               <option value="confirmed">Confirmed</option>
             </Select>
             <p v-if="errorFor('status')" class="mt-1 text-xs text-rose-600">{{ errorFor("status") }}</p>

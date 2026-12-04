@@ -28,14 +28,14 @@ const detailRows = [
 </script>
 
 <template>
-  <Head :title="`Detail ${transaction.reference_no}`" />
+  <Head :title="`Rincian ${transaction.reference_no}`" />
 
-  <AuthenticatedLayout title="Detail Keuangan">
+  <AuthenticatedLayout title="Rincian Keuangan">
     <div class="space-y-6">
       <PageHeader :title="transaction.title" :description="`Referensi ${transaction.reference_no}`">
         <template #actions>
           <Link :href="route('finance.index')"><Button variant="outline">Kembali</Button></Link>
-          <Link v-if="transaction.can_edit" :href="route('finance.edit', transaction.id)"><Button>Edit</Button></Link>
+          <Link v-if="transaction.can_edit" :href="route('finance.edit', transaction.id)"><Button>Ubah</Button></Link>
         </template>
       </PageHeader>
 

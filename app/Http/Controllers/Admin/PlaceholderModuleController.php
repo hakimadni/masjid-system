@@ -18,9 +18,9 @@ class PlaceholderModuleController extends Controller
             'Kelola agenda kajian, program sosial, dan agenda besar masjid.',
             Event::query()->count(),
             [
-                'Mulai dengan form CRUD agenda dan status publikasi.',
+                'Mulai dengan formulir agenda dan status publikasi.',
                 'Hubungkan PIC, lokasi, dan reminder operasional.',
-                'Tampilkan kegiatan terdekat di dashboard.',
+                'Tampilkan kegiatan terdekat di dasbor.',
             ]
         );
     }
@@ -33,8 +33,8 @@ class PlaceholderModuleController extends Controller
             Announcement::query()->count(),
             [
                 'Tambahkan editor konten dan jadwal publikasi.',
-                'Sediakan status draft, published, dan archived.',
-                'Hubungkan pengumuman aktif ke dashboard.',
+                'Sediakan status draf, dipublikasikan, dan diarsipkan.',
+                'Hubungkan pengumuman aktif ke dasbor.',
             ]
         );
     }
@@ -61,8 +61,8 @@ class PlaceholderModuleController extends Controller
             0,
             [
                 'Bangun filter periode dan kategori laporan.',
-                'Tambahkan ringkasan KPI untuk bendahara dan ketua DKM.',
-                'Siapkan ekspor PDF/Excel di fase berikutnya.',
+                'Tambahkan ringkasan indikator utama untuk bendahara dan ketua DKM.',
+                'Siapkan ekspor PDF/Excel pada tahap berikutnya.',
             ]
         );
     }
@@ -75,7 +75,7 @@ class PlaceholderModuleController extends Controller
             0,
             [
                 'Buat form identitas masjid dan kontak resmi.',
-                'Tambahkan panel role mapping dan hak akses dasar.',
+                'Tambahkan panel pemetaan peran dan hak akses dasar.',
                 'Sediakan selector masjid saat multi-masjid berkembang.',
             ]
         );

@@ -17,26 +17,26 @@ const props = defineProps({
 </script>
 
 <template>
-  <Head title="Pending Approval Keuangan" />
+  <Head title="Persetujuan Keuangan Tertunda" />
 
-  <AuthenticatedLayout title="Pending Approval Keuangan">
+  <AuthenticatedLayout title="Persetujuan Keuangan Tertunda">
     <div class="space-y-6">
-      <PageHeader title="Pending Approval Keuangan" description="Fokus pada transaksi draft dan pending yang masih menunggu validasi.">
+      <PageHeader title="Persetujuan Keuangan Tertunda" description="Fokus pada transaksi draft dan pending yang masih menunggu validasi.">
         <template #actions>
           <Link :href="route('finance.index')"><Button variant="outline">Semua Transaksi</Button></Link>
         </template>
       </PageHeader>
 
       <div class="grid gap-4 md:grid-cols-3">
-        <StatCard title="Draft" :value="summary.draft_total" />
-        <StatCard title="Pending" :value="summary.pending_total" />
+        <StatCard title="Draf" :value="summary.draft_total" />
+        <StatCard title="Menunggu" :value="summary.pending_total" />
         <StatCard title="Nominal Menunggu">
           <template #value><MoneyDisplay :value="summary.approval_amount_total" /></template>
         </StatCard>
       </div>
 
       <Card class="p-0">
-        <div class="border-b border-slate-200 px-5 py-4"><p class="text-sm font-semibold text-slate-900">Daftar Menunggu Approval</p></div>
+        <div class="border-b border-slate-200 px-5 py-4"><p class="text-sm font-semibold text-slate-900">Daftar Menunggu Persetujuan</p></div>
         <div class="p-5">
           <DataTable v-if="financeEntries.data.length">
             <thead class="bg-slate-50 text-xs uppercase text-slate-500">
@@ -54,7 +54,7 @@ const props = defineProps({
                 <td class="px-4 py-3 text-sm text-slate-600">{{ item.category }}</td>
                 <td class="px-4 py-3 text-sm text-slate-900"><MoneyDisplay :value="item.amount" /></td>
                 <td class="px-4 py-3"><StatusBadge :status="item.status" /></td>
-                <td class="px-4 py-3 text-right"><Link :href="route('finance.show', item.id)"><Button size="sm" variant="outline">Detail</Button></Link></td>
+                <td class="px-4 py-3 text-right"><Link :href="route('finance.show', item.id)"><Button size="sm" variant="outline">Rincian</Button></Link></td>
               </tr>
             </tbody>
           </DataTable>

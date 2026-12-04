@@ -12,6 +12,7 @@ import Input from "@/Components/ui/input/Input.vue"
 import Select from "@/Components/ui/select/Select.vue"
 import Badge from "@/Components/ui/badge/Badge.vue"
 import StatCard from "@/Components/qurban/StatCard.vue"
+import { statusLabel } from "@/lib/labels"
 
 const props = defineProps({
   savings: Object,
@@ -137,7 +138,7 @@ const updateStatus = (savingId, status) => {
         <StatCard title="Total Saldo" :value="formatCurrency(summary.total_balance)" />
         <StatCard title="Aktif" :value="summary.active_accounts" />
         <StatCard title="Selesai" :value="summary.completed_accounts" />
-        <StatCard title="Rata-rata Progress" :value="`${Number(summary.avg_progress || 0).toFixed(1)}%`" />
+        <StatCard title="Rata-rata Progres" :value="`${Number(summary.avg_progress || 0).toFixed(1)}%`" />
       </div>
 
       
@@ -145,10 +146,10 @@ const updateStatus = (savingId, status) => {
       <DataTable>
         <thead class="bg-slate-50 text-xs uppercase text-slate-500">
           <tr>
-            <th class="px-4 py-3 text-left">User</th>
+            <th class="px-4 py-3 text-left">Pengguna</th>
             <th class="px-4 py-3 text-left">Target</th>
             <th class="px-4 py-3 text-left">Saldo</th>
-            <th class="px-4 py-3 text-left">Progress</th>
+            <th class="px-4 py-3 text-left">Progres</th>
             <th class="px-4 py-3 text-left">Status</th>
             <th class="px-4 py-3 text-left">Aksi</th>
           </tr>
@@ -167,7 +168,7 @@ const updateStatus = (savingId, status) => {
               <p>{{ formatCurrency(item.target_amount) }}</p>
               <div class="mt-2 flex items-center gap-2">
                 <Input v-model="editTarget[item.id]" class="h-8" />
-                <Button size="sm" variant="outline" @click="updateTarget(item.id)">Set Target</Button>
+                <Button size="sm" variant="outline" @click="updateTarget(item.id)">Atur Target</Button>
               </div>
             </td>
             <td class="px-4 py-3">
@@ -185,22 +186,22 @@ const updateStatus = (savingId, status) => {
               </div>
             </td>
             <td class="px-4 py-3">
-              <Badge :variant="statusVariant(item.status)">{{ item.status }}</Badge>
+              <Badge :variant="statusVariant(item.status)">{{ statusLabel(item.status) }}</Badge>
               <div class="mt-2 flex gap-2">
-                <Button size="sm" variant="outline" @click="updateStatus(item.id, 'active')">Active</Button>
-                <Button size="sm" variant="outline" @click="updateStatus(item.id, 'cancelled')">Cancel</Button>
+                <Button size="sm" variant="outline" @click="updateStatus(item.id, 'active')">Aktifkan</Button>
+                <Button size="sm" variant="outline" @click="updateStatus(item.id, 'cancelled')">Batalkan</Button>
               </div>
             </td>
             <td class="space-y-2 px-4 py-3">
               <div class="flex items-center gap-2">
-                <Input v-model="txForms[item.id].topup" class="h-8" placeholder="Top up" />
-                <Button size="sm" @click="submitTopup(item.id)">Top up</Button>
+                <Input v-model="txForms[item.id].topup" class="h-8" placeholder="Nominal isi saldo" />
+                <Button size="sm" @click="submitTopup(item.id)">Isi Saldo</Button>
               </div>
               <div class="flex items-center gap-2">
-                <Input v-model="txForms[item.id].withdraw" class="h-8" placeholder="Withdraw" />
-                <Button size="sm" variant="outline" @click="submitWithdraw(item.id)">Withdraw</Button>
+                <Input v-model="txForms[item.id].withdraw" class="h-8" placeholder="Nominal tarik dana" />
+                <Button size="sm" variant="outline" @click="submitWithdraw(item.id)">Tarik Dana</Button>
               </div>
-              <Button size="sm" variant="secondary" @click="selectedId = item.id">Detail</Button>
+              <Button size="sm" variant="secondary" @click="selectedId = item.id">Rincian</Button>
             </td>
           </tr>
         </tbody>
@@ -220,7 +221,7 @@ const updateStatus = (savingId, status) => {
     <MobileFab @click="createDialogOpen = true" />
     <Dialog :open="createDialogOpen" @close="createDialogOpen = false">
       <div class="p-5 max-h-[85vh] overflow-y-auto">
-        <p class="text-sm font-medium text-slate-700">Buat Tabungan Baru dengan Target Custom</p>
+        <p class="text-sm font-medium text-slate-700">Buat Tabungan Baru dengan Target Khusus</p>
 
         <div class="mt-3 flex flex-wrap gap-2">
           <Button v-for="item in quickTargets" :key="item.label" variant="outline" size="sm" @click="chooseQuickTarget(item.value)">
@@ -230,13 +231,13 @@ const updateStatus = (savingId, status) => {
 
         <div class="mt-4 grid gap-3 md:grid-cols-4">
           <Select v-model="createForm.user_id">
-            <option disabled value="">Pilih User</option>
+            <option disabled value="">Pilih Pengguna</option>
             <option v-for="user in users" :key="user.id" :value="user.id">{{ user.name }}</option>
           </Select>
-          <Input v-model="createForm.target_amount" placeholder="Target Amount (IDR)" />
+          <Input v-model="createForm.target_amount" placeholder="Target Nominal (IDR)" />
           <Select v-model="createForm.status">
-            <option value="active">active</option>
-            <option value="cancelled">cancelled</option>
+            <option value="active">Aktif</option>
+            <option value="cancelled">Dibatalkan</option>
           </Select>
           <Button @click="submitCreate">Simpan</Button>
         </div>

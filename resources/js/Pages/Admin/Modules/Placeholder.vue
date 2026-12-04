@@ -40,24 +40,24 @@ const pageComponent = computed(() => {
   <AuthenticatedLayout :title="module.label">
     <div class="space-y-6">
       <Card class="p-5">
-        <p class="text-lg font-semibold text-slate-900">{{ module.label }}</p>
-        <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-600">{{ module.description }}</p>
+        <p class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ module.label }}</p>
+        <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-400">{{ module.description }}</p>
       </Card>
 
       <div class="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
         <Card class="p-5">
-          <p class="text-sm font-semibold text-slate-900">Status Modul</p>
-          <div class="mt-4 space-y-3 text-sm text-slate-600">
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">Status Modul</p>
+          <div class="mt-4 space-y-3 text-sm text-slate-600 dark:text-slate-400">
             <p>Struktur navigasi dan proteksi role sudah aktif.</p>
-            <p>Jumlah data terdeteksi saat ini: <span class="font-semibold text-slate-900">{{ module.records }}</span>.</p>
+            <p>Jumlah data terdeteksi saat ini: <span class="font-semibold text-slate-900 dark:text-white">{{ module.records }}</span>.</p>
             <p>Halaman ini disiapkan sebagai placeholder terproteksi agar ekspansi modul berikutnya tidak perlu mengubah layout utama lagi.</p>
           </div>
         </Card>
 
         <Card class="p-5">
-          <p class="text-sm font-semibold text-slate-900">Langkah Selanjutnya</p>
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">Langkah Selanjutnya</p>
           <div class="mt-4 space-y-3">
-            <div v-for="step in module.next_steps" :key="step" class="rounded-2xl border border-slate-200 px-4 py-3 text-sm text-slate-600">
+            <div v-for="step in module.next_steps" :key="step" class="rounded-2xl border border-slate-200 dark:border-slate-800 dark:bg-slate-800/50 px-4 py-3 text-sm text-slate-600 dark:text-slate-300">
               {{ step }}
             </div>
           </div>

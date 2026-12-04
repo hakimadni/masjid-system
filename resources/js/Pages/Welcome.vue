@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3';
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
+import ThemeToggle from '@/Components/ui/ThemeToggle.vue';
 import { 
   BuildingLibraryIcon, 
   BanknotesIcon, 
@@ -82,7 +83,7 @@ const features = [
                 <nav class="flex items-center justify-between p-6 lg:px-8" aria-label="Global">
                     <div class="flex lg:flex-1 items-center gap-3">
                         <div class="w-10 h-10 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/30">
-                            <ApplicationLogo class="w-6 h-6 text-white" />
+                            <ApplicationLogo class="w-7 h-7 text-white" />
                         </div>
                         <span class="font-bold text-white tracking-wide text-xl">MasjidOS</span>
                     </div>
@@ -94,7 +95,8 @@ const features = [
                             Eksplorasi Masjid
                         </Link>
                     </div>
-                    <div class="flex flex-1 justify-end">
+                    <div class="flex flex-1 justify-end items-center gap-3">
+                        <ThemeToggle />
                         <Link v-if="canLogin" href="/login" class="text-sm font-semibold leading-6 text-white bg-white/10 px-4 py-2 rounded-lg hover:bg-white/20 transition-all backdrop-blur-sm">
                             Masuk Portal <span aria-hidden="true">&rarr;</span>
                         </Link>

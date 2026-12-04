@@ -26,3 +26,8 @@ Route::get('/pengumuman', [PortalController::class, 'announcements'])->name('pub
 Route::get('/donasi', [PortalController::class, 'donation'])->name('public.donation');
 Route::get('/laporan-keuangan', [PortalController::class, 'financeReport'])->name('public.finance-report');
 Route::get('/kontak', [PortalController::class, 'contact'])->name('public.contact');
+
+use App\Http\Controllers\Public\TvDisplayController;
+
+Route::get('/tv', [TvDisplayController::class, 'index'])->name('public.tv');
+Route::get('/tv/data', [TvDisplayController::class, 'data'])->name('public.tv.data');

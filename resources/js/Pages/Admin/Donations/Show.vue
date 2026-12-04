@@ -52,9 +52,9 @@ const submitReject = () => {
 </script>
 
 <template>
-  <Head :title="`Detail Donasi`" />
+  <Head :title="`Rincian Donasi`" />
 
-  <AuthenticatedLayout title="Detail Donasi">
+  <AuthenticatedLayout title="Rincian Donasi">
     <div class="space-y-6">
       <PageHeader :title="`Donasi ${donation.campaign}`" :description="`Dari ${donation.donor_name}`">
         <template #actions>

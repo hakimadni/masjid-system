@@ -10,6 +10,7 @@ import CardContent from "@/Components/ui/card/CardContent.vue"
 import Button from "@/Components/ui/button/Button.vue"
 import Dialog from "@/Components/ui/dialog/Dialog.vue"
 import Input from "@/Components/ui/input/Input.vue"
+import { statusLabel } from "@/lib/labels"
 
 const props = defineProps({
   wakif: { type: Array, default: () => [] },
@@ -137,7 +138,7 @@ const submitUsage = () => {
                   <th class="text-left py-2">Tipe</th>
                   <th class="text-right py-2">Jumlah (Rp)</th>
                   <th class="text-center py-2">Status</th>
-                  <th class="text-center py-2">Tgl Janji</th>
+                  <th class="text-center py-2">Tanggal Janji</th>
                 </tr>
               </thead>
               <tbody>
@@ -145,7 +146,7 @@ const submitUsage = () => {
                   <td class="py-2">{{ item.wakif?.name ?? 'Umum' }}</td>
                   <td class="py-2 capitalize">{{ item.wakaf_type }}</td>
                   <td class="py-2 text-right">{{ formatCurrency(item.amount) }}</td>
-                  <td class="py-2 text-center capitalize">{{ item.status }}</td>
+                  <td class="py-2 text-center capitalize">{{ statusLabel(item.status) }}</td>
                   <td class="py-2 text-center">{{ item.pledged_date }}</td>
                 </tr>
                 <tr v-if="!records.length">

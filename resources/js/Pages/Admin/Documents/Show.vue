@@ -20,9 +20,9 @@ const formatFileSize = (bytes) => {
 </script>
 
 <template>
-  <Head title="Detail Dokumen" />
+  <Head title="Rincian Dokumen" />
 
-  <AuthenticatedLayout title="Detail Dokumen">
+  <AuthenticatedLayout title="Rincian Dokumen">
     <div class="space-y-6">
       <Card class="p-5">
         <div class="flex items-start justify-between">
@@ -59,7 +59,7 @@ const formatFileSize = (bytes) => {
 
         <div class="mt-5 flex gap-2">
           <Link v-if="document.file_path" :href="route('documents.download', document.id)" target="_blank">
-            <Button size="sm">Download File</Button>
+            <Button size="sm">Unduh Berkas</Button>
           </Link>
           <Link :href="route('documents.index')">
             <Button variant="outline" size="sm">Kembali</Button>

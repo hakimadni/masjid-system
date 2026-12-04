@@ -23,11 +23,11 @@ const detailRows = [
 </script>
 
 <template>
-  <Head :title="`Detail Jamaah - ${jamaah.name}`" />
+  <Head :title="`Rincian Jamaah - ${jamaah.name}`" />
 
-  <AuthenticatedLayout title="Detail Jamaah">
+  <AuthenticatedLayout title="Rincian Jamaah">
     <div class="space-y-6">
-      <PageHeader :title="jamaah.name" :description="`Detail informasi jamaah`">
+      <PageHeader :title="jamaah.name" :description="`Informasi rincian jamaah`">
         <template #actions>
           <Link :href="route('jamaahs.index')"><Button variant="outline">Kembali</Button></Link>
         </template>

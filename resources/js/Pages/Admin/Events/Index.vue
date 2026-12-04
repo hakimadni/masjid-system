@@ -94,7 +94,7 @@ const destroyEvent = () => {
 }
 
 const actionItems = (item) => [
-  { key: "detail", label: "Detail" },
+  { key: "detail", label: "Rincian" },
   { key: "publish", label: "Publish", disabled: item.status === "published" || item.status === "completed" },
   { key: "complete", label: "Selesai", disabled: item.status === "completed" },
   { key: "archive", label: "Arsipkan", tone: "danger", disabled: item.status === "archived" },
@@ -133,7 +133,7 @@ const handleAction = (item, key) => {
             <p class="mt-1 text-sm text-slate-500">Pantau agenda masjid berdasarkan status, tanggal, PIC, dan lokasi.</p>
           </div>
           <div class="flex gap-2">
-            <Button variant="outline" @click="resetFilters">Reset</Button>
+            <Button variant="outline" @click="resetFilters">Atur Ulang</Button>
             <Button :disabled="filterForm.processing" @click="applyFilters">{{ filterForm.processing ? "Memuat..." : "Terapkan" }}</Button>
           </div>
         </div>
@@ -142,10 +142,10 @@ const handleAction = (item, key) => {
           <Input v-model="filterForm.search" placeholder="Cari judul / lokasi / PIC" />
           <Select v-model="filterForm.status">
             <option value="">Semua status</option>
-            <option value="draft">Draft</option>
-            <option value="published">Published</option>
-            <option value="completed">Completed</option>
-            <option value="archived">Archived</option>
+            <option value="draft">Draf</option>
+            <option value="published">Dipublikasikan</option>
+            <option value="completed">Selesai</option>
+            <option value="archived">Diarsipkan</option>
           </Select>
           <Input v-model="filterForm.start_date" type="date" />
           <Input v-model="filterForm.end_date" type="date" />
@@ -257,9 +257,9 @@ const handleAction = (item, key) => {
           <div>
             <label class="mb-1.5 block text-sm font-medium text-slate-900">Status</label>
             <Select v-model="createForm.status">
-              <option value="draft">Draft</option>
-              <option value="published">Published</option>
-              <option value="completed">Completed</option>
+              <option value="draft">Draf</option>
+              <option value="published">Dipublikasikan</option>
+              <option value="completed">Selesai</option>
             </Select>
             <p v-if="errorFor('status')" class="mt-1 text-xs text-rose-600">{{ errorFor("status") }}</p>
           </div>

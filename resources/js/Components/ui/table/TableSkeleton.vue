@@ -10,7 +10,7 @@ defineProps({
 
 <template>
   <DataTable>
-    <thead class="bg-slate-50/80">
+    <thead class="bg-slate-50/80 dark:bg-slate-800/60">
       <tr>
         <th v-for="column in columns" :key="column" class="px-4 py-3">
           <SkeletonBlock class="h-3 w-20" />
@@ -18,7 +18,7 @@ defineProps({
       </tr>
     </thead>
     <tbody>
-      <tr v-for="row in rows" :key="row" class="border-t border-slate-100">
+      <tr v-for="row in rows" :key="row" class="border-t border-slate-100 dark:border-slate-800">
         <td v-for="column in columns" :key="`${row}-${column}`" class="px-4 py-4">
           <SkeletonBlock class="h-4 w-full max-w-[12rem]" />
         </td>

@@ -1,0 +1,344 @@
+<script setup>
+import { computed, ref } from "vue"
+import { Head, useForm, usePage, router } from "@inertiajs/vue3"
+import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue"
+import Card from "@/Components/ui/card/Card.vue"
+import CardHeader from "@/Components/ui/card/CardHeader.vue"
+import CardTitle from "@/Components/ui/card/CardTitle.vue"
+import CardContent from "@/Components/ui/card/CardContent.vue"
+import Button from "@/Components/ui/button/Button.vue"
+import Input from "@/Components/ui/input/Input.vue"
+import Textarea from "@/Components/ui/textarea/Textarea.vue"
+import ConfirmDialog from "@/Components/ui/dialog/ConfirmDialog.vue"
+import { ExternalLink, Trash2, ArrowUp, ArrowDown, Upload, Check, X, Monitor } from "lucide-vue-next"
+
+const props = defineProps({
+  mosque: { type: Object, required: true },
+  settings: { type: Object, required: true },
+  slides: { type: Array, default: () => [] },
+})
+
+const page = usePage()
+const errors = computed(() => page.props.errors ?? {})
+
+// Duration & Settings Form
+const form = useForm({
+  adzan_seconds: props.settings?.adzan_seconds ?? 180,
+  iqomah_minutes: {
+    subuh: props.settings?.iqomah_minutes?.subuh ?? 10,
+    dzuhur: props.settings?.iqomah_minutes?.dzuhur ?? 10,
+    ashar: props.settings?.iqomah_minutes?.ashar ?? 10,
+    maghrib: props.settings?.iqomah_minutes?.maghrib ?? 7,
+    isya: props.settings?.iqomah_minutes?.isya ?? 10,
+  },
+  sholat_minutes: props.settings?.sholat_minutes ?? 10,
+  running_text_auto: props.settings?.running_text === null || props.settings?.running_text === undefined,
+  running_text: props.settings?.running_text ?? "",
+  slide_interval_seconds: props.settings?.slide_interval_seconds ?? 10,
+  info_slides: {
+    events: props.settings?.info_slides?.events ?? true,
+    finance: props.settings?.info_slides?.finance ?? true,
+    officers: props.settings?.info_slides?.officers ?? true,
+  },
+})
+
+const submitSettings = () => {
+  form.patch(route("admin.tv-display.update"), {
+    preserveScroll: true,
+  })
+}
+
+// Upload Slide Form
+const uploadForm = useForm({
+  title: "",
+  image: null,
+})
+
+const handleFileChange = (e) => {
+  uploadForm.image = e.target.files[0] || null
+}
+
+const submitUpload = () => {
+  uploadForm.post(route("admin.tv-display.slides.store"), {
+    preserveScroll: true,
+    onSuccess: () => {
+      uploadForm.reset()
+      const fileInput = document.getElementById('slide-file-input')
+      if (fileInput) fileInput.value = ""
+    },
+  })
+}
+
+// Slide actions
+const toggleActive = (slide) => {
+  router.patch(route("admin.tv-display.slides.update", slide.id), {
+    is_active: !slide.is_active,
+  }, {
+    preserveScroll: true,
+  })
+}
+
+const moveOrder = (slide, direction) => {
+  const newOrder = direction === 'up' ? slide.order - 1 : slide.order + 1
+  router.patch(route("admin.tv-display.slides.update", slide.id), {
+    order: newOrder,
+  }, {
+    preserveScroll: true,
+  })
+}
+
+// Delete Slide
+const deleteConfirmOpen = ref(false)
+const slideToDelete = ref(null)
+
+const confirmDeleteSlide = (slide) => {
+  slideToDeletetoDelete.value = slide // wait, slideToDelete
+  slideToDeletetoDelete.value = slide
+  slideToDelete.value = slide
+  deleteConfirmOpen.value = true
+}
+
+const executeDeleteSlide = () => {
+  if (!slideToDelete.value) return
+  router.delete(route("admin.tv-display.slides.destroy", slideToDelete.value.id), {
+    preserveScroll: true,
+    onFinish: () => {
+      deleteConfirmOpen.value = false
+      slideToDelete.value = null
+    }
+  })
+}
+</script>
+
+<template>
+  <Head title="Pengaturan Layar TV" />
+
+  <AuthenticatedLayout>
+    <template #header>
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-semibold leading-tight text-slate-900">Pengaturan Layar TV / Public Display</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Konfigurasi tampilan layar shalat dan informasi publik masjid.</p>
+        </div>
+        <div>
+          <a
+            href="/tv"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2 rounded-lg shadow-sm transition"
+          >
+            <Monitor class="w-4 h-4" />
+            Buka Layar TV
+            <ExternalLink class="w-4 h-4" />
+          </a>
+        </div>
+      </div>
+    </template>
+
+    <div class="py-6">
+      <div class="mx-auto max-w-5xl space-y-6">
+        <!-- Tip Card -->
+        <div class="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-lg text-sm flex items-start gap-3">
+          <span class="font-bold">💡 Tips:</span>
+          <div>
+            Buka di browser TV lalu tekan <kbd class="bg-amber-100 px-1.5 py-0.5 rounded font-mono font-semibold">F11</kbd> untuk layar penuh (fullscreen). Pastikan perangkat terhubung ke internet agar waktu shalat otomatis tersinkronisasi.
+          </div>
+        </div>
+
+        <form @submit.prevent="submitSettings" class="space-y-6">
+          <!-- Durasi & Waktu -->
+          <Card>
+            <CardHeader>
+              <CardTitle>Durasi Tampilan & Shalat</CardTitle>
+            </CardHeader>
+            <CardContent class="space-y-4">
+              <div class="grid md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-sm font-medium mb-1">Durasi Adzan (detik)</label>
+                  <Input type="number" v-model.number="form.adzan_seconds" min="30" max="900" required />
+                  <p class="text-xs text-slate-500 mt-1">Rentang: 30 - 900 detik (default 180).</p>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-1">Durasi Shalat Berjamaah (menit)</label>
+                  <Input type="number" v-model.number="form.sholat_minutes" min="0" max="60" required />
+                  <p class="text-xs text-slate-500 mt-1">Rentang: 0 - 60 menit (default 10).</p>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-1">Interval Slide Foto (detik)</label>
+                  <Input type="number" v-model.number="form.slide_interval_seconds" min="5" max="120" required />
+                  <p class="text-xs text-slate-500 mt-1">Rentang: 5 - 120 detik (default 10).</p>
+                </div>
+              </div>
+
+              <div class="border-t pt-4">
+                <label class="block text-sm font-medium mb-2">Durasi Iqomah per Waktu Shalat (menit)</label>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                  <div>
+                    <label class="block text-xs text-slate-600 mb-1">Subuh</label>
+                    <Input type="number" v-model.number="form.iqomah_minutes.subuh" min="0" max="60" required />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-600 mb-1">Dzuhur</label>
+                    <Input type="number" v-model.number="form.iqomah_minutes.dzuhur" min="0" max="60" required />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-600 mb-1">Ashar</label>
+                    <Input type="number" v-model.number="form.iqomah_minutes.ashar" min="0" max="60" required />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-600 mb-1">Maghrib</label>
+                    <Input type="number" v-model.number="form.iqomah_minutes.maghrib" min="0" max="60" required />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-600 mb-1">Isya</label>
+                    <Input type="number" v-model.number="form.iqomah_minutes.isya" min="0" max="60" required />
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <!-- Running Text & Info Slides -->
+          <div class="grid md:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Running Text (Teks Berjalan)</CardTitle>
+              </CardHeader>
+              <CardContent class="space-y-4">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" v-model="form.running_text_auto" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                  <span class="text-sm font-medium">Otomatis dari pengumuman yang dipublikasikan</span>
+                </label>
+
+                <div v-if="!form.running_text_auto">
+                  <label class="block text-sm font-medium mb-1">Kustom Running Text</label>
+                  <Textarea v-model="form.running_text" rows="3" placeholder="Masukkan teks berjalan khusus..." maxlength="1000" />
+                  <p class="text-xs text-slate-500 mt-1">Maksimal 1000 karakter.</p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Slide Informasi Tambahan</CardTitle>
+              </CardHeader>
+              <CardContent class="space-y-3">
+                <p class="text-xs text-slate-500 mb-2">Pilih bagian informasi yang ingin ditampilkan bergantian di layar TV:</p>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" v-model="form.info_slides.events" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                  <span class="text-sm font-medium">Kajian & Acara Masjid</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" v-model="form.info_slides.finance" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                  <span class="text-sm font-medium">Ringkasan Kas Keuangan</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" v-model="form.info_slides.officers" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                  <span class="text-sm font-medium">Petugas Shalat & Jumat</span>
+                </label>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div class="flex justify-end">
+            <Button type="submit" :disabled="form.processing">Simpan Pengaturan TV</Button>
+          </div>
+        </form>
+
+        <!-- Slideshow Management -->
+        <Card>
+          <CardHeader>
+            <CardTitle>Slideshow Gambar / Banner</CardTitle>
+          </CardHeader>
+          <CardContent class="space-y-6">
+            <!-- Upload Form -->
+            <form @submit.prevent="submitUpload" class="bg-slate-50 p-4 rounded-lg border border-slate-200 space-y-4">
+              <h3 class="text-sm font-semibold text-slate-800">Unggah Slide Baru</h3>
+              <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium mb-1">Judul / Keterangan</label>
+                  <Input v-model="uploadForm.title" placeholder="Contoh: Jadwal Kegiatan Ramadhan" />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-1">File Gambar (JPG, PNG, WebP, maks 5MB)</label>
+                  <input
+                    id="slide-file-input"
+                    type="file"
+                    accept="image/jpeg,image/png,image/jpg,image/webp"
+                    @change="handleFileChange"
+                    class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer"
+                    required
+                  />
+                </div>
+              </div>
+              <div class="flex justify-end">
+                <Button type="submit" :disabled="uploadForm.processing" variant="secondary" class="inline-flex items-center gap-2">
+                  <Upload class="w-4 h-4" />
+                  Unggah Slide
+                </Button>
+              </div>
+            </form>
+
+            <!-- Slides Grid -->
+            <div>
+              <h3 class="text-sm font-semibold text-slate-800 mb-3">Daftar Slide Aktif ({{ slides.length }})</h3>
+              <div v-if="slides.length === 0" class="text-center py-8 text-slate-500 text-sm border border-dashed rounded-lg">
+                Belum ada slide gambar yang diunggah. Tampilan TV akan menggunakan latar belakang default atau informasi teks.
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div v-for="(slide, index) in slides" :key="slide.id" class="border rounded-lg overflow-hidden bg-white shadow-sm flex flex-col justify-between">
+                  <div>
+                    <div class="relative h-40 bg-slate-100 overflow-hidden">
+                      <img :src="slide.url" :alt="slide.title" class="w-full h-full object-cover" />
+                      <div class="absolute top-2 left-2 bg-black/60 text-white text-xs px-2 py-0.5 rounded">
+                        #{{ slide.order }}
+                      </div>
+                      <div class="absolute top-2 right-2">
+                        <span :class="slide.is_active ? 'bg-emerald-600 text-white' : 'bg-slate-500 text-white'" class="text-xs px-2 py-0.5 rounded-full font-medium">
+                          {{ slide.is_active ? 'Aktif' : 'Nonaktif' }}
+                        </span>
+                      </div>
+                    </div>
+                    <div class="p-3">
+                      <h4 class="font-medium text-slate-800 text-sm truncate" :title="slide.title">{{ slide.title || 'Tanpa Judul' }}</h4>
+                    </div>
+                  </div>
+
+                  <div class="p-3 bg-slate-50 border-t flex items-center justify-between text-xs">
+                    <div class="flex items-center gap-1">
+                      <Button size="sm" variant="ghost" @click="moveOrder(slide, 'up')" :disabled="index === 0" title="Geser ke atas">
+                        <ArrowUp class="w-3.5 h-3.5" />
+                      </Button>
+                      <Button size="sm" variant="ghost" @click="moveOrder(slide, 'down')" :disabled="index === slides.length - 1" title="Geser ke bawah">
+                        <ArrowDown class="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <Button size="sm" variant="outline" @click="toggleActive(slide)">
+                        {{ slide.is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                      </Button>
+                      <Button size="sm" variant="destructive" @click="confirmDeleteSlide(slide)" title="Hapus slide">
+                        <Trash2 class="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Dialog -->
+    <ConfirmDialog
+      v-model:open="deleteConfirmOpen"
+      title="Hapus Slide"
+      description="Apakah Anda yakin ingin menghapus slide ini? File gambar akan dihapus permanen dari penyimpanan."
+      confirm-text="Hapus"
+      variant="destructive"
+      @confirm="executeDeleteSlide"
+    />
+  </AuthenticatedLayout>
+</template>

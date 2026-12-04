@@ -23,11 +23,12 @@ import {
   BookOpen,
   Archive,
   Settings,
+  Monitor,
 } from "lucide-vue-next"
 
 export const adminNavigation = [
   {
-    label: "Dashboard",
+    label: "Dasbor",
     route: "dashboard",
     icon: LayoutDashboard,
     match: ["dashboard"],
@@ -120,6 +121,15 @@ export const adminNavigation = [
     permissions: ["announcement.view"],
   },
   {
+    label: "Layar TV",
+    route: "admin.tv-display.index",
+    icon: Monitor,
+    match: ["admin.tv-display.*"],
+    group: "Manajemen",
+    roles: ["admin", "super-admin", "ketua-dkm", "sekretaris", "marbot"],
+    permissions: ["setting.view", "setting.manage"],
+  },
+  {
     label: "Laporan",
     route: "reports.index",
     icon: Coins,
@@ -146,7 +156,7 @@ export const adminNavigation = [
     roles: ["admin", "super-admin", "panitia"],
     permissions: ["qurban.view"],
     children: [
-      { label: "Dashboard", route: "qurban.dashboard", icon: LayoutDashboard, match: ["qurban.dashboard"] },
+      { label: "Dasbor", route: "qurban.dashboard", icon: LayoutDashboard, match: ["qurban.dashboard"] },
       { label: "Tabungan", route: "savings.index", icon: PiggyBank, match: ["savings.*"] },
       { label: "Hewan", route: "animals.index", icon: Beef, match: ["animals.*"] },
       { label: "Peserta", route: "participants.index", icon: Users, match: ["participants.*"] },
@@ -225,21 +235,45 @@ export const getVisibleNavigation = (auth) =>
 export const flattenNavigation = (items = adminNavigation) =>
   items.flatMap((item) => [item, ...(item.children ? flattenNavigation(item.children) : [])])
 
+const getQueryParam = (url, paramName) => {
+  if (!url || typeof url !== "string") return null
+  try {
+    const searchString = url.includes("?") ? url.split("?")[1] : ""
+    const params = new URLSearchParams(searchString)
+    return params.get(paramName)
+  } catch {
+    return null
+  }
+}
+
 export const isNavItemActive = (item, currentRouteName, currentPathname = "") => {
   if (!item) return false
-  if (item.route === currentRouteName) return true
 
-  if (Array.isArray(item.match) && currentRouteName) {
-    return item.match.some((pattern) => {
-      if (pattern.endsWith(".*")) {
-        return currentRouteName.startsWith(pattern.slice(0, -1))
-      }
+  const matchesRoute = () => {
+    if (item.route && item.route === currentRouteName) return true
 
-      return currentRouteName === pattern
-    })
+    if (Array.isArray(item.match) && currentRouteName) {
+      return item.match.some((pattern) => {
+        if (pattern.endsWith(".*")) {
+          return currentRouteName.startsWith(pattern.slice(0, -1))
+        }
+
+        return currentRouteName === pattern
+      })
+    }
+
+    const pathOnly = currentPathname.split("?")[0]
+    return item.href && pathOnly === item.href
   }
 
-  return currentPathname === item.href
+  if (!matchesRoute()) return false
+
+  if (item.tab) {
+    const activeTab = getQueryParam(currentPathname, "tab") || "prayer"
+    return item.tab === activeTab
+  }
+
+  return true
 }
 
 export const isNavItemOrChildActive = (item, currentRouteName, currentPathname = "") => {

@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class WakafWakif extends Model
 {
+    protected $table = 'wakaf_wakif';
+
     protected $fillable = [
         'mosque_id',
         'name',

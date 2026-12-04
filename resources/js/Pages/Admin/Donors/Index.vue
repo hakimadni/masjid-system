@@ -71,7 +71,7 @@ const formatDate = (date) => {
             <p class="mt-1 text-sm text-slate-500">Telusuri berdasarkan nama, telepon, atau email.</p>
           </div>
           <div class="flex gap-2">
-            <Button variant="outline" @click="resetFilters">Reset</Button>
+            <Button variant="outline" @click="resetFilters">Atur Ulang</Button>
             <Button :disabled="filterForm.processing" @click="applyFilters">{{ filterForm.processing ? "Memuat..." : "Cari" }}</Button>
           </div>
         </div>

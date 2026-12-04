@@ -11,10 +11,16 @@ const classes = computed(() => {
   if (props.status === "partial") return "warning"
   return "danger"
 })
+
+const labels = {
+  paid: "Lunas",
+  partial: "Sebagian",
+  unpaid: "Belum lunas",
+}
 </script>
 
 <template>
   <Badge :variant="classes">
-    {{ status }}
+    {{ labels[status] ?? status }}
   </Badge>
 </template>

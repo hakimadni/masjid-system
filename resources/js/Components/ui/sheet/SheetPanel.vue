@@ -36,7 +36,7 @@ onBeforeUnmount(() => {
       leave-from-class="opacity-100"
       leave-to-class="opacity-0"
     >
-      <div v-if="open" class="fixed inset-0 z-40 bg-slate-950/30 backdrop-blur-sm" @click="close" />
+      <div v-if="open" class="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-sm dark:bg-black/60" @click="close" />
     </Transition>
 
     <Transition
@@ -51,20 +51,21 @@ onBeforeUnmount(() => {
         v-if="open"
         :class="
           cn(
-            'fixed inset-y-0 left-0 z-50 flex w-[88vw] max-w-sm flex-col border-r border-white/60 bg-[#f7faf7] shadow-2xl shadow-emerald-950/10',
+            'fixed inset-y-0 left-0 z-50 flex w-[88vw] max-w-sm flex-col border-r border-slate-200/80 bg-white shadow-2xl shadow-emerald-950/10 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/60 transition-colors',
             props.class
           )
         "
       >
-        <div class="flex items-start justify-between border-b border-slate-200/80 px-5 py-4">
+        <div class="flex items-start justify-between border-b border-slate-200/80 px-5 py-4 dark:border-slate-800">
           <div>
-            <p v-if="title" class="text-sm font-semibold text-slate-900">{{ title }}</p>
-            <p v-if="description" class="mt-1 text-xs text-slate-500">{{ description }}</p>
+            <p v-if="title" class="text-sm font-semibold text-slate-900 dark:text-white">{{ title }}</p>
+            <p v-if="description" class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ description }}</p>
           </div>
           <button
             type="button"
-            class="rounded-xl border border-slate-200 bg-white p-2 text-slate-500 transition hover:text-slate-900"
+            class="rounded-xl border border-slate-200 bg-white p-2 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white"
             @click="close"
+            aria-label="Tutup Panel"
           >
             <X class="h-4 w-4" />
           </button>

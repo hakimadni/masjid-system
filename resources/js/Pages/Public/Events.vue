@@ -8,14 +8,14 @@ const props = defineProps({
 </script>
 
 <template>
-  <Head title="Kajian & Event" />
+  <Head title="Kajian & Acara" />
 
   <div class="min-h-screen bg-slate-50">
     <header class="bg-white border-b border-slate-200">
       <div class="container mx-auto px-4 py-4">
         <nav class="flex gap-4 items-center">
           <Link href="/" class="text-sm font-medium text-slate-600 hover:text-emerald-600">← Beranda</Link>
-          <h1 class="text-lg font-semibold text-slate-900">Kajian & Event</h1>
+          <h1 class="text-lg font-semibold text-slate-900">Kajian & Acara</h1>
         </nav>
       </div>
     </header>

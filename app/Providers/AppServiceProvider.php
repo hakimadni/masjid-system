@@ -25,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        config(['app.asset_url' => '/']);
         Vite::prefetch(concurrency: 3);
     }
 }

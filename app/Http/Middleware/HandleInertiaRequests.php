@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\PrayerTimeService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -35,6 +36,10 @@ class HandleInertiaRequests extends Middleware
             $user->loadMissing(['roles.permissions:id,slug', 'roles:id,slug', 'mosque:id,name,slug']);
         }
 
+        $prayerTimeService = app(PrayerTimeService::class);
+        $todayTimes = $prayerTimeService->getTodayPrayerTimes();
+        $prayerInfo = $prayerTimeService->getPrayerWindowInfo($todayTimes);
+
         return [
             ...parent::share($request),
             'auth' => [
@@ -42,6 +47,15 @@ class HandleInertiaRequests extends Middleware
                 'role_slugs' => $user?->roles->pluck('slug')->values()->all() ?? [],
                 'permission_slugs' => $user?->permissions()->all() ?? [],
                 'active_mosque' => $user?->mosque?->only(['id', 'name', 'slug']),
+            ],
+            'prayer_times' => [
+                'today' => $todayTimes,
+                'info' => $prayerInfo,
+                'maghrib' => $todayTimes['maghrib'] ?? '17:55',
+                'terbit' => $todayTimes['terbit'] ?? ($todayTimes['syuruq'] ?? '05:40'),
+                'syuruq' => $todayTimes['syuruq'] ?? ($todayTimes['terbit'] ?? '05:40'),
+                'is_night' => $prayerInfo['is_night'],
+                'timezone' => PrayerTimeService::TIMEZONE,
             ],
             'navigation' => [
                 'primary' => [

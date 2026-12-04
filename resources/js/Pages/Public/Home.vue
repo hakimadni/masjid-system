@@ -28,7 +28,7 @@ const formatCurrency = (value) =>
       <div class="container mx-auto px-6 py-4 flex justify-between items-center">
         <div class="flex items-center gap-3 group cursor-pointer">
           <div class="w-10 h-10 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/30 group-hover:scale-105 transition-transform">
-            <ApplicationLogo class="w-6 h-6 text-white" />
+            <ApplicationLogo class="w-7 h-7 text-white" />
           </div>
           <div>
             <h1 class="font-bold text-white tracking-wide">{{ mosque?.name || 'MasjidOS' }}</h1>
@@ -95,10 +95,10 @@ const formatCurrency = (value) =>
           <div v-if="upcomingEvents.length && settings?.show_events" class="bg-slate-800/40 backdrop-blur-md border border-white/5 rounded-3xl p-8 hover:bg-slate-800/60 transition-colors">
             <div class="flex justify-between items-end mb-8">
               <div>
-                <h3 class="text-2xl font-bold text-white">Kajian & Event</h3>
+                <h3 class="text-2xl font-bold text-white">Kajian & Acara</h3>
                 <p class="text-slate-400 mt-1">Agenda terdekat di masjid</p>
               </div>
-              <Link href="/kajian" class="text-sm font-medium text-emerald-400 hover:text-emerald-300">Semua Event &rarr;</Link>
+              <Link href="/kajian" class="text-sm font-medium text-emerald-400 hover:text-emerald-300">Semua Acara &rarr;</Link>
             </div>
             <div class="space-y-4">
               <div v-for="event in upcomingEvents" :key="event.id" class="flex gap-4 p-4 rounded-2xl bg-slate-900/50 border border-transparent hover:border-white/10 transition-colors cursor-default">

@@ -16,10 +16,17 @@ const classes = computed(() => {
 
   return map[props.status] ?? "default"
 })
+
+const labels = {
+  available: "Tersedia",
+  assigned: "Ditugaskan",
+  slaughtered: "Disembelih",
+  distributed: "Didistribusikan",
+}
 </script>
 
 <template>
   <Badge :variant="classes">
-    {{ status }}
+    {{ labels[status] ?? status }}
   </Badge>
 </template>

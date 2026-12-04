@@ -1,5 +1,5 @@
 <template>
-  <div @click="open" class="card cursor-pointer">
+  <div @click="open" class="card cursor-pointer rounded-xl border border-slate-200 bg-white p-4 transition-colors dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100">
     <slot />
   </div>
 </template>
@@ -17,12 +17,12 @@ export default {
 
 <style scoped>
 .card {
-  /* optional styling, inherit existing card styles */
   display: flex;
   flex-direction: column;
-  padding: 1rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 0.5rem;
-  background-color: #fff;
+}
+:global(.dark) .card {
+  background-color: #0f172a !important;
+  border-color: #1e293b !important;
+  color: #f1f5f9 !important;
 }
 </style>

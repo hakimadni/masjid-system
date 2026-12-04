@@ -10,6 +10,7 @@ import CardContent from "@/Components/ui/card/CardContent.vue"
 import Button from "@/Components/ui/button/Button.vue"
 import Dialog from "@/Components/ui/dialog/Dialog.vue"
 import Input from "@/Components/ui/input/Input.vue"
+import { statusLabel } from "@/lib/labels"
 
 const props = defineProps({
   muzakki: { type: Array, default: () => [] },
@@ -186,7 +187,7 @@ const submitDistribution = () => {
                   <td class="py-2 capitalize">{{ item.zakat_type }}</td>
                   <td class="py-2 text-right">{{ formatCurrency(item.money_amount) }}</td>
                   <td class="py-2 text-right">{{ item.rice_amount }}</td>
-                  <td class="py-2 text-center capitalize">{{ item.status }}</td>
+                  <td class="py-2 text-center capitalize">{{ statusLabel(item.status) }}</td>
                   <td class="py-2 text-center">{{ item.payment_date }}</td>
                 </tr>
                 <tr v-if="!muzakki.length">
