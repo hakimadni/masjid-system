@@ -11,6 +11,7 @@ use App\Models\Mosque;
 use App\Models\PrayerSchedule;
 use App\Models\ServiceSchedule;
 use App\Services\PrayerTimeService;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -67,6 +68,18 @@ class TvDisplayController extends Controller
         $showOfficersSlide = $infoToggles['officers'] ?? true;
         $slideInterval = max(5, min(120, $tvSettings['slide_interval_seconds'] ?? 10));
 
+        $simDate = $request->query('simulate_date');
+        $forceDay = $request->query('force_day');
+        if ($simDate) {
+            $currentDate = Carbon::parse($simDate);
+        } else {
+            $currentDate = now(PrayerTimeService::TIMEZONE);
+        }
+        $isFriday = $forceDay !== null ? ((int)$forceDay === 5) : ($currentDate->dayOfWeek === Carbon::FRIDAY);
+        $jumatMode = $tvSettings['jumat_mode'] ?? true;
+        $isFridayModeActive = $isFriday && $jumatMode;
+        $jumatMinutes = $tvSettings['jumat_minutes'] ?? 60;
+
         $events = collect();
         if ($showEventsSlide) {
             $events = Event::where('mosque_id', $mosque->id ?? 0)
@@ -106,10 +119,12 @@ class TvDisplayController extends Controller
         if ($showOfficersSlide) {
             $officers = PrayerSchedule::where('mosque_id', $mosque->id ?? 0)
                 ->whereDate('schedule_date', today())
+                ->where('status', 'published')
                 ->get();
             if ($officers->isEmpty()) {
                 $officers = ServiceSchedule::where('mosque_id', $mosque->id ?? 0)
                     ->whereDate('scheduled_at', today())
+                    ->where('status', 'published')
                     ->get();
             }
         }
@@ -134,6 +149,8 @@ class TvDisplayController extends Controller
             'financeSummary' => $financeSummary,
             'officers' => $officers,
             'slideInterval' => $slideInterval,
+            'isFridayMode' => $isFridayModeActive,
+            'jumatMinutes' => $jumatMinutes,
         ]);
     }
 
@@ -160,6 +177,18 @@ class TvDisplayController extends Controller
         $showEventsSlide = $infoToggles['events'] ?? true;
         $showFinanceSlide = $infoToggles['finance'] ?? true;
         $showOfficersSlide = $infoToggles['officers'] ?? true;
+
+        $simDate = $request->query('simulate_date');
+        $forceDay = $request->query('force_day');
+        if ($simDate) {
+            $currentDate = Carbon::parse($simDate);
+        } else {
+            $currentDate = now(PrayerTimeService::TIMEZONE);
+        }
+        $isFriday = $forceDay !== null ? ((int)$forceDay === 5) : ($currentDate->dayOfWeek === Carbon::FRIDAY);
+        $jumatMode = $tvSettings['jumat_mode'] ?? true;
+        $isFridayModeActive = $isFriday && $jumatMode;
+        $jumatMinutes = $tvSettings['jumat_minutes'] ?? 60;
 
         $events = [];
         if ($showEventsSlide) {
@@ -199,10 +228,12 @@ class TvDisplayController extends Controller
         if ($showOfficersSlide) {
             $officers = PrayerSchedule::where('mosque_id', $mosque?->id ?? 0)
                 ->whereDate('schedule_date', today())
+                ->where('status', 'published')
                 ->get();
             if ($officers->isEmpty()) {
                 $officers = ServiceSchedule::where('mosque_id', $mosque?->id ?? 0)
                     ->whereDate('scheduled_at', today())
+                    ->where('status', 'published')
                     ->get();
             }
         }
@@ -230,6 +261,8 @@ class TvDisplayController extends Controller
             'officers' => $officers,
             'media' => $media,
             'tv_settings' => $tvSettings,
+            'is_friday_mode' => $isFridayModeActive,
+            'jumat_minutes' => $jumatMinutes,
         ]);
     }
 }

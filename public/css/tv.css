@@ -32,15 +32,15 @@ html, body {
 /* Floating Card / Countdown Overlay */
 .floating-card {
     position: absolute;
-    top: 50%;
+    top: 485px;
     right: 0;
-    width: 340px;
+    width: 520px;
+    height: 210px;
     z-index: 1050;
     background-color: #596843;
     color: #f8ffe9;
     border-radius: 25px 0 0 25px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
-    font-size: 32px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
 }
 
 /* Carousel / Slideshow Crossfade & Overflow Fix */

@@ -17,7 +17,14 @@
         <!-- Offline Indicator -->
         <div id="offlineIndicator">● Mode Luring</div>
 
-        <!-- Fullscreen Adzan / Iqomah / Sholat Overlay -->
+        <!-- Unmute Hint for Audio -->
+        @if(isset($tvSettings['sound_enabled']) && $tvSettings['sound_enabled'])
+            <div id="unmuteHint" style="position: absolute; bottom: 20px; right: 20px; z-index: 1070; background: rgba(89,104,67,0.95); color: #f8ffe9; padding: 10px 20px; border-radius: 8px; font-size: 15px; font-weight: 500; box-shadow: 0 4px 12px rgba(0,0,0,0.3); cursor: pointer; display: none;">
+                🔊 Klik di mana saja untuk mengaktifkan suara alarm
+            </div>
+        @endif
+
+        <!-- Fullscreen Adzan / Iqomah / Sholat / Khutbah Overlay -->
         <div id="fullscreenOverlay" class="flex flex-col items-center justify-center hidden">
             <div id="overlayContent" class="text-center p-8 max-w-4xl">
                 <h1 id="overlayTitle" class="text-6xl font-bold mb-6 text-yellow-300" style="font-family: 'Poppins', sans-serif;">WAKTU ADZAN SUBUH</h1>
@@ -29,18 +36,20 @@
         <div class="tv-wrapper position-relative">
             <!-- Floating card -->
             <div class="floating-card">
-                <div class="card-body ps-10">
-                    <p id="prayerName" class="text-card-bottom m-0">-</p>
-                    <p id="countdown" class="m-0 font-mono">00:00:00</p>
+                <div class="card-body p-0 ps-6 d-flex flex-column justify-content-center h-100">
+                    <div class="text-uppercase text-yellow-300 font-semibold" style="font-size: 16px; letter-spacing: 1px; margin-bottom: 2px;">MENUJU</div>
+                    <p id="prayerName" class="m-0" style="font-size: 56px; font-weight: 600; line-height: 1.1; color: #f8ffe9;">-</p>
+                    <p id="countdown" class="m-0 font-mono" style="font-size: 104px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; color: #f0ce37;">00:00:00</p>
                 </div>
             </div>
 
             <div class="row mx-0 h-100 flex-grow-1">
                 @php
+                    $isFridayActive = $isFridayMode ?? false;
                     $prayers = [
                         ['key' => 'subuh', 'name' => 'Subuh', 'time' => $prayerTimes['subuh'] ?? '04:25', 'svg' => '<img src="/images/tv/Fajr.png" class="prayer-icon" alt="" />'],
                         ['key' => 'syuruq', 'name' => 'Syuruq', 'time' => $prayerTimes['terbit'] ?? ($prayerTimes['syuruq'] ?? '05:35'), 'svg' => '<img src="/images/tv/Shurq.png" class="prayer-icon" alt="" />'],
-                        ['key' => 'dzuhur', 'name' => 'Dzuhur', 'time' => $prayerTimes['dzuhur'] ?? '11:50', 'svg' => '<img src="/images/tv/Dhuhr.png" class="prayer-icon" alt="" />'],
+                        ['key' => 'dzuhur', 'name' => ($isFridayActive ? 'Jumat' : 'Dzuhur'), 'time' => $prayerTimes['dzuhur'] ?? '11:50', 'svg' => '<img src="/images/tv/Dhuhr.png" class="prayer-icon" alt="" />'],
                         ['key' => 'ashar', 'name' => 'Ashar', 'time' => $prayerTimes['ashar'] ?? '15:05', 'svg' => '<img src="/images/tv/Asr.png" class="prayer-icon" alt="" />'],
                         ['key' => 'maghrib', 'name' => 'Maghrib', 'time' => $prayerTimes['maghrib'] ?? '17:52', 'svg' => '<img src="/images/tv/Maghrib.png" class="prayer-icon" alt="" />'],
                         ['key' => 'isya', 'name' => 'Isya', 'time' => $prayerTimes['isya'] ?? '19:02', 'svg' => '<img src="/images/tv/Isya.png" class="prayer-icon" alt="" />'],
@@ -131,6 +140,9 @@
                                     @foreach($officers as $off)
                                         @php
                                             $prayerName = $off->prayer_name ?? $off->title ?? 'Shalat';
+                                            if ($isFridayActive && strtolower($prayerName) === 'dzuhur') {
+                                                $prayerName = 'Jumat';
+                                            }
                                             $imam = $off->imam_name ?? $off->person_name ?? '-';
                                             $muadzin = $off->muadzin_name ?? null;
                                             $khatib = $off->khatib_name ?? null;
@@ -205,6 +217,61 @@
         };
         const sholatMinutes = tvSettings.sholat_minutes || 10;
         const slideIntervalSeconds = {{ $slideInterval ?? 10 }};
+        const isFridayMode = {{ ($isFridayMode ?? false) ? 'true' : 'false' }};
+        const jumatMinutes = {{ $jumatMinutes ?? 60 }};
+        const soundEnabled = {{ (($tvSettings['sound_enabled'] ?? false)) ? 'true' : 'false' }};
+        const prebeepSeconds = {{ $tvSettings['prebeep_seconds'] ?? 300 }};
+        const beepVolume = {{ $tvSettings['beep_volume'] ?? 0.5 }};
+
+        let audioCtx = null;
+        let audioArmed = false;
+        let lastPreBeepKey = null;
+        let lastIqomahZeroKey = null;
+
+        function playBeep(freq = 880, duration = 0.2) {
+            if (!soundEnabled || !audioArmed) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(beepVolume, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.warn('Audio play failed:', e);
+            }
+        }
+
+        if (soundEnabled) {
+            const hintEl = document.getElementById('unmuteHint');
+            if (hintEl) hintEl.style.display = 'block';
+
+            function armAudio() {
+                try {
+                    if (!audioCtx) {
+                        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    }
+                    audioCtx.resume().then(() => {
+                        audioArmed = true;
+                        if (hintEl) hintEl.style.display = 'none';
+                    });
+                } catch(e) {}
+            }
+
+            window.addEventListener('click', armAudio, { once: true });
+            window.addEventListener('keydown', armAudio, { once: true });
+            window.addEventListener('touchstart', armAudio, { once: true });
+        }
 
         let prayerTimes = {
             subuh: "{{ $prayerTimes['subuh'] ?? '04:25' }}",
@@ -241,7 +308,6 @@
                         prayerTimes.maghrib = pt.maghrib || prayerTimes.maghrib;
                         prayerTimes.isya = pt.isya || prayerTimes.isya;
                         
-                        // Update DOM prayer time texts if needed
                         document.querySelectorAll('.card-prayer').forEach(card => {
                             const key = card.getAttribute('data-prayer-key');
                             if (prayerTimes[key]) {
@@ -328,7 +394,6 @@
 
             document.getElementById('liveClock').textContent = currentTimeStr;
 
-            // Daily reload check around 00:05 (only if online)
             if (hours === "00" && minutes === "05" && seconds === "00") {
                 if (navigator.onLine) {
                     window.location.reload();
@@ -339,7 +404,7 @@
 
             const prayersList = [
                 { key: 'subuh', name: 'Subuh', time: prayerTimes.subuh },
-                { key: 'dzuhur', name: 'Dzuhur', time: prayerTimes.dzuhur },
+                { key: 'dzuhur', name: (isFridayMode ? 'Jumat' : 'Dzuhur'), time: prayerTimes.dzuhur },
                 { key: 'ashar', name: 'Ashar', time: prayerTimes.ashar },
                 { key: 'maghrib', name: 'Maghrib', time: prayerTimes.maghrib },
                 { key: 'isya', name: 'Isya', time: prayerTimes.isya },
@@ -353,11 +418,24 @@
                 const adzanSecs = adzanSeconds;
                 const iqomahMins = (iqomahMinutesMap[p.key] !== undefined ? iqomahMinutesMap[p.key] : 10);
                 const iqomahSecs = iqomahMins * 60;
-                const sholatSecs = sholatMinutes * 60;
+                const isJumatDzuhur = p.key === 'dzuhur' && isFridayMode;
+                const sholatSecs = isJumatDzuhur ? (jumatMinutes * 60) : (sholatMinutes * 60);
 
                 const adzanEnd = pStartSec + adzanSecs;
                 const iqomahEnd = adzanEnd + iqomahSecs;
                 const sholatEnd = iqomahEnd + sholatSecs;
+
+                // Pre-adzan beep check
+                if (soundEnabled && prebeepSeconds > 0) {
+                    const preBeepTime = pStartSec - prebeepSeconds;
+                    if (nowTotalSec === preBeepTime) {
+                        const beepKey = p.key + '_' + now.toDateString();
+                        if (lastPreBeepKey !== beepKey) {
+                            lastPreBeepKey = beepKey;
+                            playBeep(880, 0.4);
+                        }
+                    }
+                }
 
                 if (nowTotalSec >= pStartSec && nowTotalSec < adzanEnd) {
                     const remaining = adzanEnd - nowTotalSec;
@@ -367,11 +445,18 @@
                 } else if (nowTotalSec >= adzanEnd && nowTotalSec < iqomahEnd) {
                     const remaining = iqomahEnd - nowTotalSec;
                     showOverlay('iqomah', p.name, remaining);
+                    if (soundEnabled && remaining === 1) {
+                        const zeroKey = p.key + '_iqomah_' + now.toDateString();
+                        if (lastIqomahZeroKey !== zeroKey) {
+                            lastIqomahZeroKey = zeroKey;
+                            playBeep(1200, 0.3);
+                        }
+                    }
                     activeStateFound = true;
                     break;
                 } else if (nowTotalSec >= iqomahEnd && nowTotalSec < sholatEnd) {
                     const remaining = sholatEnd - nowTotalSec;
-                    showOverlay('sholat', p.name, remaining);
+                    showOverlay(isJumatDzuhur ? 'khutbah' : 'sholat', p.name, remaining);
                     activeStateFound = true;
                     break;
                 }
@@ -385,7 +470,7 @@
             const allPrayersWithSyuruq = [
                 { key: 'subuh', name: 'Subuh', time: prayerTimes.subuh },
                 { key: 'syuruq', name: 'Syuruq', time: prayerTimes.syuruq },
-                { key: 'dzuhur', name: 'Dzuhur', time: prayerTimes.dzuhur },
+                { key: 'dzuhur', name: (isFridayMode ? 'Jumat' : 'Dzuhur'), time: prayerTimes.dzuhur },
                 { key: 'ashar', name: 'Ashar', time: prayerTimes.ashar },
                 { key: 'maghrib', name: 'Maghrib', time: prayerTimes.maghrib },
                 { key: 'isya', name: 'Isya', time: prayerTimes.isya },
@@ -451,6 +536,9 @@
             } else if (state === 'sholat') {
                 titleEl.textContent = `SHOLAT SEDANG BERLANGSUNG`;
                 msgEl.textContent = `Mohon luruskan dan rapatkan shaf, matikan atau silent HP.`;
+            } else if (state === 'khutbah') {
+                titleEl.textContent = `KHUTBAH JUMAT SEDANG BERLANGSUNG`;
+                msgEl.textContent = `Khutbah Jumat sedang berlangsung — mohon tenang dan tidak berbicara.`;
             }
         }
 

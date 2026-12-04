@@ -229,4 +229,93 @@ class TvDisplayTest extends TestCase
         $response3->assertDontSee('Ringkasan Kas 30 Hari', false);
         $response3->assertDontSee('Petugas Shalat Hari Ini', false);
     }
+
+    public function test_friday_mode_renders_jumat_and_khatib_when_friday(): void
+    {
+        \Carbon\Carbon::setTestNow('2026-06-05 10:00:00'); // June 5, 2026 is a Friday
+
+        $mosque = Mosque::query()->updateOrCreate(
+            ['slug' => 'masjid-jumat'],
+            [
+                'name' => 'Masjid Jumat',
+                'city_id' => '1301',
+                'is_active' => true,
+                'settings' => [
+                    'tv' => [
+                        'jumat_mode' => true,
+                        'info_slides' => ['officers' => true],
+                    ]
+                ]
+            ]
+        );
+
+        PrayerSchedule::create([
+            'mosque_id' => $mosque->id,
+            'schedule_date' => today(),
+            'prayer_name' => 'Dzuhur',
+            'prayer_time' => '11:50',
+            'imam_name' => 'Ustadz Ali',
+            'khatib_name' => 'Ustadz Hasan',
+            'status' => 'published',
+        ]);
+
+        $response = $this->get('/tv?mosque=masjid-jumat');
+        $response->assertStatus(200);
+        $response->assertSee('Jumat');
+        $response->assertSee('Ustadz Hasan');
+
+        $responseJson = $this->getJson('/tv/data?mosque=masjid-jumat');
+        $responseJson->assertStatus(200);
+        $responseJson->assertJsonPath('is_friday_mode', true);
+
+        \Carbon\Carbon::setTestNow();
+    }
+
+    public function test_friday_mode_off_renders_dzuhur(): void
+    {
+        \Carbon\Carbon::setTestNow('2026-06-05 10:00:00'); // Friday
+
+        $mosque = Mosque::query()->updateOrCreate(
+            ['slug' => 'masjid-jumat-off'],
+            [
+                'name' => 'Masjid Jumat Off',
+                'city_id' => '1301',
+                'is_active' => true,
+                'settings' => [
+                    'tv' => [
+                        'jumat_mode' => false,
+                    ]
+                ]
+            ]
+        );
+
+        $response = $this->get('/tv?mosque=masjid-jumat-off');
+        $response->assertStatus(200);
+        $response->assertSee('Dzuhur');
+
+        \Carbon\Carbon::setTestNow();
+    }
+
+    public function test_sound_settings_appear_only_when_enabled(): void
+    {
+        $mosque = Mosque::query()->updateOrCreate(
+            ['slug' => 'masjid-sound'],
+            [
+                'name' => 'Masjid Sound',
+                'city_id' => '1301',
+                'is_active' => true,
+                'settings' => [
+                    'tv' => [
+                        'sound_enabled' => true,
+                        'prebeep_seconds' => 120,
+                        'beep_volume' => 0.8,
+                    ]
+                ]
+            ]
+        );
+
+        $response = $this->get('/tv?mosque=masjid-sound');
+        $response->assertStatus(200);
+        $response->assertSee('unmuteHint');
+    }
 }
