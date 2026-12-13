@@ -5,13 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jadwal Shalat & TV Display - {{ $mosque->name ?? 'Masjid' }}</title>
     <link href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" rel="stylesheet" />
-    <link href="{{ asset('plugins/global/plugins.bundle.css') }}" rel="stylesheet" type="text/css" />
-    <link href="{{ asset('css/style.bundle.css') }}" rel="stylesheet" type="text/css" />
-    <link href="{{ asset('css/custom.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('css/tv.css') }}?v={{ filemtime(public_path('css/tv.css')) }}" rel="stylesheet" type="text/css" />
     <script src="https://code.jquery.com/jquery-3.6.1.min.js"></script>
 </head>
-<body style="background-color: #f8ffe9;">
+<body>
 
     <div id="tvCanvas">
         <!-- Offline Indicator -->
@@ -19,174 +16,150 @@
 
         <!-- Unmute Hint for Audio -->
         @if(isset($tvSettings['sound_enabled']) && $tvSettings['sound_enabled'])
-            <div id="unmuteHint" style="position: absolute; bottom: 20px; right: 20px; z-index: 1070; background: rgba(89,104,67,0.95); color: #f8ffe9; padding: 10px 20px; border-radius: 8px; font-size: 15px; font-weight: 500; box-shadow: 0 4px 12px rgba(0,0,0,0.3); cursor: pointer; display: none;">
+            <div id="unmuteHint">
                 🔊 Klik di mana saja untuk mengaktifkan suara alarm
             </div>
         @endif
 
         <!-- Fullscreen Adzan / Iqomah / Sholat / Khutbah Overlay -->
-        <div id="fullscreenOverlay" class="flex flex-col items-center justify-center hidden">
-            <div id="overlayContent" class="text-center p-8 max-w-4xl">
-                <h1 id="overlayTitle" class="text-6xl font-bold mb-6" style="font-family: 'Poppins', sans-serif; color: #f8ffe9;">WAKTU ADZAN SUBUH</h1>
-                <div id="overlayTimer" class="text-8xl font-mono font-extrabold tracking-wider my-8">03:00</div>
-                <p id="overlayMessage" class="text-2xl mt-4 text-gray-300" style="font-family: 'Poppins', sans-serif;">Silakan bersiap untuk menunaikan shalat berjamaah.</p>
+        <div id="fullscreenOverlay">
+            <div id="overlayContent" style="text-align: center; padding: 40px; max-width: 1200px;">
+                <h1 id="overlayTitle" style="font-size: 64px; font-weight: 700; margin-bottom: 24px; color: #f8ffe9; font-family: 'Poppins', sans-serif;">WAKTU ADZAN SUBUH</h1>
+                <div id="overlayTimer" style="font-size: 110px; font-family: monospace; font-weight: 800; letter-spacing: 2px; margin: 30px 0; color: #f8ffe9;">03:00</div>
+                <p id="overlayMessage" style="font-size: 28px; margin-top: 20px; color: #d1dcbc; font-family: 'Poppins', sans-serif;">Silakan bersiap untuk menunaikan shalat berjamaah.</p>
             </div>
         </div>
 
-        <div class="tv-wrapper position-relative">
-            <!-- Floating card -->
-            <div class="floating-card">
-                <div class="card-body p-0 ps-6 d-flex flex-column justify-content-center h-100">
-                    <div class="text-uppercase font-semibold" style="font-size: 16px; letter-spacing: 1px; margin-bottom: 2px; color: #f8ffe9; opacity: 0.75;">MENUJU</div>
-                    <p id="prayerName" class="m-0" style="font-size: 56px; font-weight: 600; line-height: 1.1; color: #f8ffe9;">-</p>
-                    <p id="countdown" class="m-0 font-mono" style="font-size: 104px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; color: #f8ffe9;">00:00:00</p>
-                </div>
+        <div class="tv-wrapper">
+            @php
+                $isFridayActive = $isFridayMode ?? false;
+                $prayers = [
+                    ['key' => 'subuh', 'name' => 'Subuh', 'time' => $prayerTimes['subuh'] ?? '04:07', 'svg' => '<img src="/images/tv/Fajr.png" class="prayer-icon" alt="" />'],
+                    ['key' => 'syuruq', 'name' => 'Syuruq', 'time' => $prayerTimes['terbit'] ?? ($prayerTimes['syuruq'] ?? '05:26'), 'svg' => '<img src="/images/tv/Shurq.png" class="prayer-icon" alt="" />'],
+                    ['key' => 'dzuhur', 'name' => ($isFridayActive ? 'Jumat' : 'Dzuhur'), 'time' => $prayerTimes['dzuhur'] ?? '11:46', 'svg' => '<img src="/images/tv/Dhuhr.png" class="prayer-icon" alt="" />'],
+                    ['key' => 'ashar', 'name' => 'Ashar', 'time' => $prayerTimes['ashar'] ?? '15:11', 'svg' => '<img src="/images/tv/Asr.png" class="prayer-icon" alt="" />'],
+                    ['key' => 'maghrib', 'name' => 'Maghrib', 'time' => $prayerTimes['maghrib'] ?? '18:00', 'svg' => '<img src="/images/tv/Maghrib.png" class="prayer-icon" alt="" />'],
+                    ['key' => 'isya', 'name' => 'Isya', 'time' => $prayerTimes['isya'] ?? '19:15', 'svg' => '<img src="/images/tv/Isya.png" class="prayer-icon" alt="" />'],
+                ];
+            @endphp
+
+            <!-- Left Sidebar: 6 Prayer Rows -->
+            <div class="tv-sidebar">
+                @foreach($prayers as $p)
+                    <div data-prayer-key="{{ $p['key'] }}" data-prayer-time="{{ $p['time'] }}" class="card card-prayer">
+                        <div class="card-body">
+                            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                                <p class="prayer">{{ $p['name'] }}</p>
+                                {!! $p['svg'] !!}
+                            </div>
+                            <div>
+                                <p class="prayer-time-text">{{ $p['time'] }}</p>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
             </div>
 
-            <div class="row mx-0 h-100 flex-grow-1">
-                @php
-                    $isFridayActive = $isFridayMode ?? false;
-                    $prayers = [
-                        ['key' => 'subuh', 'name' => 'Subuh', 'time' => $prayerTimes['subuh'] ?? '04:25', 'svg' => '<img src="/images/tv/Fajr.png" class="prayer-icon" alt="" />'],
-                        ['key' => 'syuruq', 'name' => 'Syuruq', 'time' => $prayerTimes['terbit'] ?? ($prayerTimes['syuruq'] ?? '05:35'), 'svg' => '<img src="/images/tv/Shurq.png" class="prayer-icon" alt="" />'],
-                        ['key' => 'dzuhur', 'name' => ($isFridayActive ? 'Jumat' : 'Dzuhur'), 'time' => $prayerTimes['dzuhur'] ?? '11:50', 'svg' => '<img src="/images/tv/Dhuhr.png" class="prayer-icon" alt="" />'],
-                        ['key' => 'ashar', 'name' => 'Ashar', 'time' => $prayerTimes['ashar'] ?? '15:05', 'svg' => '<img src="/images/tv/Asr.png" class="prayer-icon" alt="" />'],
-                        ['key' => 'maghrib', 'name' => 'Maghrib', 'time' => $prayerTimes['maghrib'] ?? '17:52', 'svg' => '<img src="/images/tv/Maghrib.png" class="prayer-icon" alt="" />'],
-                        ['key' => 'isya', 'name' => 'Isya', 'time' => $prayerTimes['isya'] ?? '19:02', 'svg' => '<img src="/images/tv/Isya.png" class="prayer-icon" alt="" />'],
-                    ];
-                @endphp
-
-                <!-- Sidebar -->
-                <div class="col-sm-12 mh-100 col-md-2 d-flex flex-column justify-content-between ps-5 py-7">
-                    @foreach($prayers as $p)
-                        <div data-prayer-key="{{ $p['key'] }}" data-prayer-time="{{ $p['time'] }}" class="card h-100 w-100 card-prayer my-1 prayer-card">
-                            <div class="card-body">
-                                <div class="row align-items-center">
-                                    <div class="col">
-                                        <p class="prayer mb-0">{{ $p['name'] }}</p>
-                                    </div>
-                                    <div class="col-auto">
-                                        {!! $p['svg'] !!}
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-12">
-                                        <p class="my-auto prayer prayer-time-text">{{ $p['time'] }}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
+            <!-- Right Main Area -->
+            <div class="tv-main-content">
+                <!-- Top Marquee / Header -->
+                <div class="tv-header-bar">
+                    <div class="marquee-content" style="overflow: hidden; white-space: nowrap; width: 100%;">
+                        <h1 id="runningTextDisplay" style="font-size: 20px; font-weight: 500; color: #2c3520; margin: 0; display: inline-block;">{{ $runningText }}</h1>
+                    </div>
                 </div>
 
-                <!-- Main content area -->
-                <div class="col-sm-12 mh-100 col-md-10 pe-0 d-flex flex-column py-0">
-                    <!-- Header / Marquee -->
-                    <div class="row mx-0">
-                        <div id="kt_header" class="card align-items-stretch"
-                            style="border-radius: 0px 0px 0px 20px; background-color: #B6C18D;">
-                            <div class="d-flex align-items-stretch justify-content-end">
-                                <div
-                                    class="d-flex align-items-center flex-grow-1 flex-lg-grow-0 marquee h-50px rounded-40 mx-5">
-                                    <div class="marquee-content">
-                                        <h1 id="runningTextDisplay" class="text-dark fs-4 mb-0">{{ $runningText }}</h1>
+                <!-- Carousel / Slideshow / Hero Photo -->
+                <div class="carousel-slide-container">
+                    @foreach($media as $index => $item)
+                        @php
+                            $url = is_object($item) ? $item->url : $item['url'];
+                            $isPng = str_contains(strtolower($url), '.png');
+                        @endphp
+                        <div class="fade-slide {{ $index === 0 ? 'active' : '' }} {{ $isPng ? 'bg-dark d-flex align-items-center justify-content-center' : '' }}">
+                            <img src="{{ $url }}" style="width: 100%; height: 100%; object-fit: cover;" alt="Slide {{ $index + 1 }}">
+                        </div>
+                    @endforeach
+
+                    @if(isset($events) && $events->isNotEmpty())
+                        <div class="fade-slide info-slide">
+                            <div class="info-slide-content">
+                                <h2>Kajian & Acara Terdekat</h2>
+                                @foreach($events as $ev)
+                                    <div class="info-item">
+                                        <strong>{{ \Carbon\Carbon::parse($ev->start_at)->translatedFormat('l, d M Y H:i') }}</strong> — {{ $ev->title }}
+                                        @if($ev->location) <span style="opacity: 0.8;">({{ $ev->location }})</span> @endif
                                     </div>
-                                </div>
+                                @endforeach
                             </div>
+                        </div>
+                    @endif
+
+                    @if(isset($financeSummary) && !empty($financeSummary) && (($financeSummary['income'] ?? 0) > 0 || ($financeSummary['expense'] ?? 0) > 0))
+                        <div class="fade-slide info-slide">
+                            <div class="info-slide-content">
+                                <h2>Ringkasan Kas 30 Hari</h2>
+                                <div class="info-item">Pemasukan: <strong>Rp {{ number_format($financeSummary['income'] ?? 0, 0, ',', '.') }}</strong></div>
+                                <div class="info-item">Pengeluaran: <strong>Rp {{ number_format($financeSummary['expense'] ?? 0, 0, ',', '.') }}</strong></div>
+                                <div class="info-item">Saldo Net: <strong>Rp {{ number_format($financeSummary['net'] ?? 0, 0, ',', '.') }}</strong></div>
+                            </div>
+                        </div>
+                    @endif
+
+                    @if(isset($officers) && $officers->isNotEmpty())
+                        <div class="fade-slide info-slide">
+                            <div class="info-slide-content">
+                                <h2>Petugas Shalat Hari Ini</h2>
+                                @foreach($officers as $off)
+                                    @php
+                                        $prayerName = $off->prayer_name ?? $off->title ?? 'Shalat';
+                                        if ($isFridayActive && strtolower($prayerName) === 'dzuhur') {
+                                            $prayerName = 'Jumat';
+                                        }
+                                        $imam = $off->imam_name ?? $off->person_name ?? '-';
+                                        $muadzin = $off->muadzin_name ?? null;
+                                        $khatib = $off->khatib_name ?? null;
+                                    @endphp
+                                    <div class="info-item">
+                                        <strong>{{ ucfirst($prayerName) }}</strong>: Imam: {{ $imam }}
+                                        @if($muadzin) | Muadzin: {{ $muadzin }} @endif
+                                        @if($khatib) | Khatib: {{ $khatib }} @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
+                    <!-- Floating Countdown Card on Right -->
+                    <div class="floating-card">
+                        <div style="font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #f8ffe9; opacity: 0.75; margin-bottom: 2px;">MENUJU</div>
+                        <div id="prayerName" style="font-size: 42px; font-weight: 600; line-height: 1.1; color: #f8ffe9; margin: 0;">-</div>
+                        <div id="countdown" style="font-size: 64px; font-weight: 700; font-family: monospace; font-variant-numeric: tabular-nums; line-height: 1.1; color: #f8ffe9; margin: 0;">00:00:00</div>
+                    </div>
+                </div>
+
+                <!-- Bottom Metadata Bar (3 Cards) -->
+                <div class="tv-bottom-bar">
+                    <!-- Card 1: Mosque & City -->
+                    <div class="card card-bottom" style="flex: 1;">
+                        <div class="card-body text-center">
+                            <p id="mosqueNameDisplay" class="mosque-title">{{ $mosque->name ?? 'Masjid Utama' }}</p>
+                            <p id="mosqueAddressDisplay" class="mosque-subtitle">{{ $mosque->address ?? (isset($prayerTimes['city']) ? ucwords(strtolower($prayerTimes['city'])) : 'Kota Jakarta') }}</p>
                         </div>
                     </div>
 
-                    <!-- Carousel / Slideshow -->
-                    <div id="carouselContainer" class="row mx-0 me-5 my-8 h-75 carousel-slide-container">
-                        @foreach($media as $index => $item)
-                            @php
-                                $url = is_object($item) ? $item->url : $item['url'];
-                                $isPng = str_contains(strtolower($url), '.png');
-                            @endphp
-                            <div class="fade-slide {{ $index === 0 ? 'active' : '' }} {{ $isPng ? 'bg-dark d-flex align-items-center justify-content-center' : '' }}">
-                                <img src="{{ $url }}" class="w-100 h-100 {{ $isPng ? 'object-fit-contain p-8' : 'object-fit-cover' }}" alt="Slide {{ $index + 1 }}">
-                            </div>
-                        @endforeach
-
-                        @if(isset($events) && $events->isNotEmpty())
-                            <div class="fade-slide info-slide">
-                                <div class="info-slide-content">
-                                    <h2>Kajian & Acara Terdekat</h2>
-                                    @foreach($events as $ev)
-                                        <div class="info-item">
-                                            <strong>{{ \Carbon\Carbon::parse($ev->start_at)->translatedFormat('l, d M Y H:i') }}</strong> — {{ $ev->title }}
-                                            @if($ev->location) <span style="opacity: 0.8;">({{ $ev->location }})</span> @endif
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        @endif
-
-                        @if(isset($financeSummary) && !empty($financeSummary) && (($financeSummary['income'] ?? 0) > 0 || ($financeSummary['expense'] ?? 0) > 0))
-                            <div class="fade-slide info-slide">
-                                <div class="info-slide-content">
-                                    <h2>Ringkasan Kas 30 Hari</h2>
-                                    <div class="info-item">Pemasukan: <strong>Rp {{ number_format($financeSummary['income'] ?? 0, 0, ',', '.') }}</strong></div>
-                                    <div class="info-item">Pengeluaran: <strong>Rp {{ number_format($financeSummary['expense'] ?? 0, 0, ',', '.') }}</strong></div>
-                                    <div class="info-item">Saldo Net: <strong>Rp {{ number_format($financeSummary['net'] ?? 0, 0, ',', '.') }}</strong></div>
-                                </div>
-                            </div>
-                        @endif
-
-                        @if(isset($officers) && $officers->isNotEmpty())
-                            <div class="fade-slide info-slide">
-                                <div class="info-slide-content">
-                                    <h2>Petugas Shalat Hari Ini</h2>
-                                    @foreach($officers as $off)
-                                        @php
-                                            $prayerName = $off->prayer_name ?? $off->title ?? 'Shalat';
-                                            if ($isFridayActive && strtolower($prayerName) === 'dzuhur') {
-                                                $prayerName = 'Jumat';
-                                            }
-                                            $imam = $off->imam_name ?? $off->person_name ?? '-';
-                                            $muadzin = $off->muadzin_name ?? null;
-                                            $khatib = $off->khatib_name ?? null;
-                                        @endphp
-                                        <div class="info-item">
-                                            <strong>{{ ucfirst($prayerName) }}</strong>: Imam: {{ $imam }}
-                                            @if($muadzin) | Muadzin: {{ $muadzin }} @endif
-                                            @if($khatib) | Khatib: {{ $khatib }} @endif
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        @endif
+                    <!-- Card 2: Dual Dates -->
+                    <div class="card card-bottom" style="flex: 1.2;">
+                        <div class="card-body text-center">
+                            <div id="gregorianDate" class="date-text-greg">-</div>
+                            <div id="hijriDate" class="date-text-hijri">-</div>
+                        </div>
                     </div>
 
-                    <!-- Card Bottom -->
-                    <div class="row me-0 d-flex flex-fill">
-                        <div class="col-sm-12 col-md-4">
-                            <div class="card card-bottom position-relative h-100">
-                                <div class="card-body p-4">
-                                    <div class="text-card-bottom text-center">
-                                        <p id="mosqueNameDisplay" class="p-0 mb-1 font-weight-bold">{{ $mosque->name ?? 'Masjid Utama' }}</p>
-                                        <p id="mosqueAddressDisplay" class="p-0 mb-0 font-weight-normal mosque-subtitle">{{ $mosque->address ?? (isset($prayerTimes['city']) ? ucwords(strtolower($prayerTimes['city'])) : 'Indonesia') }}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-12 col-md-4">
-                            <div class="card card-bottom position-relative h-100 mx-5">
-                                <div class="card-body p-4">
-                                    <div class="text-card-bottom text-center">
-                                        <div id="gregorianDate" class="">-</div>
-                                        <div id="hijriDate" class="">-</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-12 col-md-4 pe-0">
-                            <div class="card card-bottom position-relative h-100"
-                                style="border-radius: 25px 0px 0px 0px;">
-                                <div class="card-body d-flex justify-content-center align-items-center p-2">
-                                    <h2 id="liveClock" class="time text-center mb-0">00:00:00</h2>
-                                </div>
-                            </div>
+                    <!-- Card 3: Live Clock -->
+                    <div class="card card-bottom" style="flex: 1; border-radius: 20px;">
+                        <div class="card-body text-center">
+                            <h2 id="liveClock" class="live-clock-text">00:00:00</h2>
                         </div>
                     </div>
                 </div>
@@ -274,12 +247,12 @@
         }
 
         let prayerTimes = {
-            subuh: "{{ $prayerTimes['subuh'] ?? '04:25' }}",
-            syuruq: "{{ $prayerTimes['terbit'] ?? ($prayerTimes['syuruq'] ?? '05:35') }}",
-            dzuhur: "{{ $prayerTimes['dzuhur'] ?? '11:50' }}",
-            ashar: "{{ $prayerTimes['ashar'] ?? '15:05' }}",
-            maghrib: "{{ $prayerTimes['maghrib'] ?? '17:52' }}",
-            isya: "{{ $prayerTimes['isya'] ?? '19:02' }}"
+            subuh: "{{ $prayerTimes['subuh'] ?? '04:07' }}",
+            syuruq: "{{ $prayerTimes['terbit'] ?? ($prayerTimes['syuruq'] ?? '05:26') }}",
+            dzuhur: "{{ $prayerTimes['dzuhur'] ?? '11:46' }}",
+            ashar: "{{ $prayerTimes['ashar'] ?? '15:11' }}",
+            maghrib: "{{ $prayerTimes['maghrib'] ?? '18:00' }}",
+            isya: "{{ $prayerTimes['isya'] ?? '19:15' }}"
         };
 
         // Offline Caching & Hydration
@@ -507,7 +480,7 @@
                 document.getElementById('countdown').textContent = "00:00:00";
             }
 
-            document.querySelectorAll('.prayer-card').forEach(card => {
+            document.querySelectorAll('.card-prayer').forEach(card => {
                 card.classList.remove('active-prayer');
                 const key = card.getAttribute('data-prayer-key');
                 if (nextPrayer && key === nextPrayer.key) {
