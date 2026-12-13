@@ -17,6 +17,66 @@ use Illuminate\Http\Request;
 
 class TvDisplayController extends Controller
 {
+    protected function applyPreview(Request $request, &$isFridayModeActive, &$showEventsSlide, &$showFinanceSlide, &$showOfficersSlide, &$events, &$financeSummary, &$officers, &$media)
+    {
+        $preview = $request->query('preview');
+        if (!$preview) return;
+
+        if ($preview === 'jumat') {
+            $isFridayModeActive = true;
+            $showOfficersSlide = true;
+            if ($officers instanceof \Illuminate\Support\Collection && $officers->isEmpty()) {
+                $officers = collect([
+                    (object) [
+                        'prayer_name' => 'dzuhur',
+                        'imam_name' => 'Ustadz H. Ahmad Fauzi',
+                        'khatib_name' => 'Dr. K.H. M. Quraish Shihab',
+                    ]
+                ]);
+            } elseif (is_array($officers) && empty($officers)) {
+                $officers = [
+                    [
+                        'prayer_name' => 'dzuhur',
+                        'imam_name' => 'Ustadz H. Ahmad Fauzi',
+                        'khatib_name' => 'Dr. K.H. M. Quraish Shihab',
+                    ]
+                ];
+            }
+        } elseif ($preview === 'media') {
+            $showEventsSlide = false;
+            $showFinanceSlide = false;
+            $showOfficersSlide = false;
+        } elseif ($preview === 'laporan') {
+            $showEventsSlide = false;
+            $showOfficersSlide = false;
+            $media = collect();
+            $showFinanceSlide = true;
+            $inc = is_array($financeSummary) ? ($financeSummary['income'] ?? 0) : 0;
+            $exp = is_array($financeSummary) ? ($financeSummary['expense'] ?? 0) : 0;
+            if ($inc === 0 && $exp === 0) {
+                $financeSummary = [
+                    'income' => 12500000,
+                    'expense' => 4500000,
+                    'net' => 8000000,
+                ];
+            }
+        } elseif ($preview === 'kajian') {
+            $showFinanceSlide = false;
+            $showOfficersSlide = false;
+            $media = collect();
+            $showEventsSlide = true;
+            $eventsCollection = $events instanceof \Illuminate\Support\Collection ? $events : collect($events);
+            if ($eventsCollection->isEmpty()) {
+                $sampleEvent = (object) [
+                    'title' => 'Kajian Spesial Akhir Pekan: Membumikan Al-Quran',
+                    'start_at' => now()->addDays(1),
+                    'location' => 'Aula Utama Masjid',
+                ];
+                $events = $events instanceof \Illuminate\Support\Collection ? collect([$sampleEvent]) : [$sampleEvent];
+            }
+        }
+    }
+
     public function index(Request $request, PrayerTimeService $prayerTimeService)
     {
         $mosqueSlug = $request->query('mosque');
@@ -129,6 +189,8 @@ class TvDisplayController extends Controller
             }
         }
 
+        $this->applyPreview($request, $isFridayModeActive, $showEventsSlide, $showFinanceSlide, $showOfficersSlide, $events, $financeSummary, $officers, $media);
+
         $runningTextOverride = $tvSettings['running_text'] ?? null;
         if ($runningTextOverride) {
             $runningText = $runningTextOverride;
@@ -190,7 +252,7 @@ class TvDisplayController extends Controller
         $isFridayModeActive = $isFriday && $jumatMode;
         $jumatMinutes = $tvSettings['jumat_minutes'] ?? 60;
 
-        $events = [];
+        $events = collect();
         if ($showEventsSlide) {
             $events = Event::where('mosque_id', $mosque?->id ?? 0)
                 ->where('status', 'published')
@@ -224,7 +286,7 @@ class TvDisplayController extends Controller
             ];
         }
 
-        $officers = [];
+        $officers = collect();
         if ($showOfficersSlide) {
             $officers = PrayerSchedule::where('mosque_id', $mosque?->id ?? 0)
                 ->whereDate('schedule_date', today())
@@ -248,6 +310,8 @@ class TvDisplayController extends Controller
                 ['url' => asset('images/tv/browse-2.jpg'), 'title' => 'Slide 2'],
             ]);
         }
+
+        $this->applyPreview($request, $isFridayModeActive, $showEventsSlide, $showFinanceSlide, $showOfficersSlide, $events, $financeSummary, $officers, $media);
 
         return response()->json([
             'status' => 'success',

@@ -318,4 +318,21 @@ class TvDisplayTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('unmuteHint');
     }
+
+    public function test_tv_preview_modes_return_200(): void
+    {
+        $mosque = Mosque::query()->updateOrCreate(
+            ['slug' => 'masjid-preview'],
+            [
+                'name' => 'Masjid Preview',
+                'city_id' => '1301',
+                'is_active' => true,
+            ]
+        );
+
+        $this->get('/tv?mosque=masjid-preview&preview=jumat')->assertStatus(200);
+        $this->get('/tv?mosque=masjid-preview&preview=media')->assertStatus(200);
+        $this->get('/tv?mosque=masjid-preview&preview=laporan')->assertStatus(200)->assertSee('Ringkasan Kas');
+        $this->get('/tv?mosque=masjid-preview&preview=kajian')->assertStatus(200)->assertSee('Kajian');
+    }
 }
