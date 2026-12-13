@@ -134,7 +134,7 @@
                     <div class="floating-card">
                         <div style="font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #f8ffe9; opacity: 0.75; margin-bottom: 2px;">MENUJU</div>
                         <div id="prayerName" style="font-size: 42px; font-weight: 600; line-height: 1.1; color: #f8ffe9; margin: 0;">-</div>
-                        <div id="countdown" style="font-size: 64px; font-weight: 700; font-family: monospace; font-variant-numeric: tabular-nums; line-height: 1.1; color: #f8ffe9; margin: 0;">00:00:00</div>
+                        <div id="countdown" style="font-size: 64px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; color: #f8ffe9; margin: 0;">00:00:00</div>
                     </div>
                 </div>
 
