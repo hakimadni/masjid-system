@@ -56,6 +56,36 @@ class PublicPrayerTimesTest extends TestCase
             ->assertViewHas('upcomingEvents');
     }
 
+    public function test_jadwal_shalat_supports_display_modes_and_falls_back_for_unknown_modes(): void
+    {
+        Mosque::query()->update(['is_active' => false]);
+        Mosque::create([
+            'name' => 'Masjid Mode',
+            'slug' => 'masjid-mode',
+            'city_id' => '1301',
+            'is_active' => true,
+        ]);
+
+        Http::fake(['api.myquran.com/*' => Http::response([
+            'status' => true,
+            'data' => ['jadwal' => [now()->format('Y-m-d') => [
+                            'imsak' => '04:10', 'subuh' => '04:20', 'terbit' => '05:30', 'dhuha' => '06:10',
+                            'dzuhur' => '12:00', 'ashar' => '15:10', 'maghrib' => '18:00', 'isya' => '19:10',
+                        ]]],
+        ])]);
+
+        $this->get('/jadwal-shalat?mode=jumat')
+            ->assertOk()
+            ->assertViewHas('displayMode', 'jumat')
+            ->assertSee('Mode Jumat')
+            ->assertSee('Jumat');
+
+        $this->get('/jadwal-shalat?mode=tidak-valid')
+            ->assertOk()
+            ->assertViewHas('displayMode', 'normal')
+            ->assertSee('Jadwal Sholat Hari Ini');
+    }
+
     public function test_jadwal_shalat_renders_gracefully_without_active_mosque(): void
     {
         Mosque::query()->update(['is_active' => false]);

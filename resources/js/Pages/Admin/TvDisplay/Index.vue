@@ -125,7 +125,7 @@ const executeDeleteSlide = () => {
         </div>
         <div>
           <a
-            href="/tv"
+            href="/jadwal-shalat?mode=normal"
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2 rounded-lg shadow-sm transition"
@@ -157,7 +157,7 @@ const executeDeleteSlide = () => {
             <p class="text-xs text-slate-500 mb-4">Uji coba mode tampilan TV secara aman di tab baru tanpa mengubah pengaturan atau database:</p>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
               <a
-                href="/tv?preview=jumat&force_day=5"
+                href="/jadwal-shalat?mode=jumat"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium px-4 py-2.5 rounded-lg border text-sm transition"
@@ -168,7 +168,7 @@ const executeDeleteSlide = () => {
                 <ExternalLink class="w-3.5 h-3.5 text-slate-400" />
               </a>
               <a
-                href="/tv?preview=media"
+                href="/jadwal-shalat?mode=media"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium px-4 py-2.5 rounded-lg border text-sm transition"
@@ -179,7 +179,7 @@ const executeDeleteSlide = () => {
                 <ExternalLink class="w-3.5 h-3.5 text-slate-400" />
               </a>
               <a
-                href="/tv?preview=laporan"
+                href="/jadwal-shalat?mode=laporan"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium px-4 py-2.5 rounded-lg border text-sm transition"
@@ -190,7 +190,7 @@ const executeDeleteSlide = () => {
                 <ExternalLink class="w-3.5 h-3.5 text-slate-400" />
               </a>
               <a
-                href="/tv?preview=kajian"
+                href="/jadwal-shalat?mode=kajian"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium px-4 py-2.5 rounded-lg border text-sm transition"

@@ -15,7 +15,13 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <h1 class="text-2xl font-bold text-indigo-800">
-                            Jadwal Sholat Hari Ini
+                            @switch($displayMode ?? 'normal')
+                                @case('jumat') Jadwal Sholat — Layanan Jumat @break
+                                @case('kajian') Jadwal Sholat & Kajian @break
+                                @case('laporan') Jadwal Sholat & Laporan Keuangan @break
+                                @case('media') Jadwal Sholat & Media @break
+                                @default Jadwal Sholat Hari Ini
+                            @endswitch
                         </h1>
                         <p class="mt-1 text-sm text-gray-600">
                             {{ $mosque->name ?? 'Masjid' }} • {{ now()->translatedFormat('l, d F Y') }}
@@ -37,6 +43,27 @@
         </div>
         @endif
 
+        @if(($displayMode ?? 'normal') !== 'normal')
+        <div data-display-mode="{{ $displayMode }}" class="max-w-7xl mx-auto px-4 pt-6">
+            <div class="rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-indigo-900">
+                @if($displayMode === 'jumat')
+                    <strong>Mode Jumat:</strong> Waktu Jumat menggunakan jadwal Dzuhur hari ini.
+                    @if($todayPrayerTimes && !empty($todayPrayerTimes['dzuhur']))
+                        <span class="ml-1">Khutbah/shalat Jumat: <strong>{{ $todayPrayerTimes['dzuhur'] }}</strong>.</span>
+                    @else
+                        <span class="ml-1">Jadwal Dzuhur belum tersedia.</span>
+                    @endif
+                @elseif($displayMode === 'kajian')
+                    <strong>Mode Kajian:</strong> Menampilkan kegiatan terdekat dan media pengajian.
+                @elseif($displayMode === 'laporan')
+                    <strong>Mode Laporan:</strong> Menampilkan ringkasan keuangan 30 hari terakhir.
+                @else
+                    <strong>Mode Media:</strong> Menampilkan media dan pengajian masjid.
+                @endif
+            </div>
+        </div>
+        @endif
+
         @if($todayPrayerTimes)
         <!-- Today's Prayer Times -->
         <div class="max-w-7xl mx-auto px-4 py-8">
@@ -49,7 +76,7 @@
                     <div class="grid gap-4">
                         @foreach(['imsak' => 'Imsak', 'subuh' => 'Subuh', 'terbit' => 'Terbit', 'dhuha' => 'Dhuha', 'dzuhur' => 'Dzuhur', 'ashar' => 'Ashar', 'maghrib' => 'Maghrib', 'isya' => 'Isya'] as $key => $name)
                         <div class="bg-indigo-50 rounded-xl p-4 flex items-center justify-between">
-                            <span class="font-medium text-indigo-800">{{ $name }}</span>
+                            <span class="font-medium text-indigo-800">{{ $displayMode === 'jumat' && $key === 'dzuhur' ? 'Jumat' : $name }}</span>
                             <span class="text-2xl font-bold text-indigo-600">{{ $todayPrayerTimes[$key] }}</span>
                         </div>
                         @endforeach
@@ -60,7 +87,7 @@
         @endif
 
         <!-- Monthly Prayer Times -->
-        <div class="max-w-7xl mx-auto px-4 py-8">
+        <div id="monthly-prayer-times" class="max-w-7xl mx-auto px-4 py-8">
             <div class="bg-white rounded-xl shadow-md overflow-hidden">
                 <div class="px-6 py-8">
                     <h2 class="text-xl font-semibold text-indigo-800 mb-6">
@@ -122,7 +149,7 @@
         </div>
 
         <!-- Media Section -->
-        <div class="max-w-7xl mx-auto px-4 py-8">
+        <div id="media-section" class="max-w-7xl mx-auto px-4 py-8 {{ ($displayMode ?? 'normal') === 'media' || ($displayMode ?? 'normal') === 'kajian' ? 'ring-2 ring-indigo-300 rounded-xl' : '' }}">
             <div class="bg-white rounded-xl shadow-md overflow-hidden">
                 <div class="px-6 py-8">
                     <h2 class="text-xl font-semibold text-indigo-800 mb-6">
@@ -184,10 +211,10 @@
         </div>
 
         <!-- Finance Summary -->
-        <div class="max-w-7xl mx-auto px-4 py-8">
+        <div id="finance-summary" class="max-w-7xl mx-auto px-4 py-8 {{ ($displayMode ?? 'normal') === 'laporan' ? 'ring-2 ring-indigo-300 rounded-xl' : '' }}">
             <div class="bg-white rounded-xl shadow-md overflow-hidden">
                 <div class="px-6 py-8">
-                    <h2 class="text-xl font-semibold text-indigo-800 mb-6>
+                    <h2 class="text-xl font-semibold text-indigo-800 mb-6">
                         Laporan Keuangan (30 Hari Terakhir)
                     </h2>
                     
@@ -229,7 +256,7 @@
         </div>
 
         <!-- Upcoming Events -->
-        <div class="max-w-7xl mx-auto px-4 py-8">
+        <div id="upcoming-events" class="max-w-7xl mx-auto px-4 py-8 {{ ($displayMode ?? 'normal') === 'kajian' ? 'ring-2 ring-indigo-300 rounded-xl' : '' }}">
             <div class="bg-white rounded-xl shadow-md overflow-hidden">
                 <div class="px-6 py-8">
                     <h2 class="text-xl font-semibold text-indigo-800 mb-6">

@@ -38,12 +38,18 @@ class PrayerTimesController extends Controller
      */
     public function index(Request $request)
     {
+        $displayMode = (string) $request->query('mode', 'normal');
+        $displayMode = in_array($displayMode, ['normal', 'jumat', 'kajian', 'laporan', 'media'], true)
+            ? $displayMode
+            : 'normal';
+
         // Get active mosque (first active one or from subdomain/config)
         $mosque = Mosque::where('is_active', true)->first();
 
         if (! $mosque) {
             return view('public.prayer-times.index', [
                 'error' => 'Mosque not configured',
+                'displayMode' => $displayMode,
                 'mosque' => null,
                 'prayerTimes' => null,
                 'todayPrayerTimes' => null,
@@ -98,6 +104,7 @@ class PrayerTimesController extends Controller
 
         return view('public.prayer-times.index', [
             'mosque' => $mosque,
+            'displayMode' => $displayMode,
             'prayerTimes' => $prayerTimes,
             'todayPrayerTimes' => $todayPrayerTimes,
             'media' => $media,
