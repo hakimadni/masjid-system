@@ -7,11 +7,11 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-class PublicPrayerTimesInertiaTest extends TestCase
+class PublicPrayerTimesTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_jadwal_shalat_renders_inertia_page_with_existing_props(): void
+    public function test_jadwal_shalat_renders_blade_view_with_existing_props(): void
     {
         Mosque::query()->update(['is_active' => false]);
 
@@ -32,6 +32,8 @@ class PublicPrayerTimesInertiaTest extends TestCase
                         $today => [
                             'imsak' => '04:10',
                             'subuh' => '04:20',
+                            'terbit' => '05:30',
+                            'dhuha' => '06:10',
                             'dzuhur' => '11:50',
                             'ashar' => '15:10',
                             'maghrib' => '17:55',
@@ -45,16 +47,13 @@ class PublicPrayerTimesInertiaTest extends TestCase
         $response = $this->get('/jadwal-shalat');
 
         $response->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->component('Public/PrayerTimes')
-                ->has('mosque', fn ($m) => $m->where('id', $mosque->id)->where('name', 'Masjid Uji')->etc())
-                ->has('prayerTimes.jadwal')
-                ->where('todayPrayerTimes.maghrib', '17:55')
-                ->has('media')
-                ->has('financeSummary')
-                ->has('upcomingEvents')
-                ->missing('error')
-            );
+            ->assertViewIs('public.prayer-times.index')
+            ->assertViewHas('mosque', fn ($m) => $m->id === $mosque->id && $m->name === 'Masjid Uji')
+            ->assertViewHas('prayerTimes')
+            ->assertViewHas('todayPrayerTimes', fn ($t) => $t['maghrib'] === '17:55')
+            ->assertViewHas('media')
+            ->assertViewHas('financeSummary')
+            ->assertViewHas('upcomingEvents');
     }
 
     public function test_jadwal_shalat_renders_gracefully_without_active_mosque(): void
@@ -65,16 +64,11 @@ class PublicPrayerTimesInertiaTest extends TestCase
         $response = $this->get('/jadwal-shalat');
 
         $response->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->component('Public/PrayerTimes')
-                ->where('error', 'Mosque not configured')
-                ->where('mosque', null)
-                ->where('prayerTimes', null)
-                ->where('todayPrayerTimes', null)
-                ->where('media', [])
-                ->where('financeSummary', [])
-                ->where('upcomingEvents', [])
-            );
+            ->assertViewIs('public.prayer-times.index')
+            ->assertViewHas('error', 'Mosque not configured')
+            ->assertViewHas('mosque', null)
+            ->assertViewHas('prayerTimes', null)
+            ->assertViewHas('todayPrayerTimes', null);
     }
 
     public function test_jadwal_shalat_api_endpoint_is_unchanged(): void

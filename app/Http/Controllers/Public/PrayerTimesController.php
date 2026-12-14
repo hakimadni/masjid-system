@@ -12,7 +12,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
-use Inertia\Inertia;
 
 class PrayerTimesController extends Controller
 {
@@ -43,14 +42,14 @@ class PrayerTimesController extends Controller
         $mosque = Mosque::where('is_active', true)->first();
 
         if (! $mosque) {
-            return Inertia::render('Public/PrayerTimes', [
+            return view('public.prayer-times.index', [
                 'error' => 'Mosque not configured',
                 'mosque' => null,
                 'prayerTimes' => null,
                 'todayPrayerTimes' => null,
-                'media' => [],
+                'media' => collect(),
                 'financeSummary' => [],
-                'upcomingEvents' => [],
+                'upcomingEvents' => collect(),
             ]);
         }
 
@@ -97,7 +96,7 @@ class PrayerTimesController extends Controller
             ->take(5)
             ->get();
 
-        return Inertia::render('Public/PrayerTimes', [
+        return view('public.prayer-times.index', [
             'mosque' => $mosque,
             'prayerTimes' => $prayerTimes,
             'todayPrayerTimes' => $todayPrayerTimes,

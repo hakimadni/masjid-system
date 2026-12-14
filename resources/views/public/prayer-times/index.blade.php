@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jadwal Sholat - {{ $mosque->name }}</title>
+    <title>Jadwal Sholat - {{ $mosque->name ?? 'Masjid' }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
@@ -18,7 +18,7 @@
                             Jadwal Sholat Hari Ini
                         </h1>
                         <p class="mt-1 text-sm text-gray-600">
-                            {{ $mosque->name }} • {{ now()->translatedFormat('l, d F Y') }}
+                            {{ $mosque->name ?? 'Masjid' }} • {{ now()->translatedFormat('l, d F Y') }}
                         </p>
                     </div>
                     <a href="{{ route('dashboard') }}" 
@@ -277,7 +277,7 @@
 
     <footer class="bg-white border-t border-gray-200">
         <div class="max-w-7xl mx-auto px-4 py-6 text-center text-sm text-gray-500">
-            &copy; {{ now()->year }} {{ $mosque->name }}. Hak cipta dilindungi undang-undang.
+            &copy; {{ now()->year }} {{ $mosque->name ?? 'Masjid' }}. Hak cipta dilindungi undang-undang.
         </div>
     </footer>
 </body>
