@@ -330,9 +330,47 @@ class TvDisplayTest extends TestCase
             ]
         );
 
-        $this->get('/tv?mosque=masjid-preview&preview=jumat')->assertStatus(200);
+        $this->get('/tv?mosque=masjid-preview&preview=jumat')->assertStatus(200)->assertSee('Jumat');
         $this->get('/tv?mosque=masjid-preview&preview=media')->assertStatus(200);
         $this->get('/tv?mosque=masjid-preview&preview=laporan')->assertStatus(200)->assertSee('Ringkasan Kas');
         $this->get('/tv?mosque=masjid-preview&preview=kajian')->assertStatus(200)->assertSee('Kajian');
+    }
+
+    public function test_tv_display_is_pure_blade_without_inertia_or_vite(): void
+    {
+        $response = $this->get('/tv');
+        $response->assertStatus(200);
+        $response->assertDontSee('data-page');
+        $response->assertDontSee('@vite');
+        $response->assertViewIs('public.tv.index');
+    }
+
+    public function test_tv_display_simulation_times(): void
+    {
+        foreach (['04:25', '04:28', '04:35', '12:00', '19:02'] as $time) {
+            $response = $this->get("/tv?simulate={$time}");
+            $response->assertStatus(200);
+        }
+    }
+
+    public function test_sound_disabled_does_not_show_unmute_hint(): void
+    {
+        $mosque = Mosque::query()->updateOrCreate(
+            ['slug' => 'masjid-sound-off'],
+            [
+                'name' => 'Masjid Sound Off',
+                'city_id' => '1301',
+                'is_active' => true,
+                'settings' => [
+                    'tv' => [
+                        'sound_enabled' => false,
+                    ]
+                ]
+            ]
+        );
+
+        $response = $this->get('/tv?mosque=masjid-sound-off');
+        $response->assertStatus(200);
+        $response->assertDontSee('id="unmuteHint"');
     }
 }
