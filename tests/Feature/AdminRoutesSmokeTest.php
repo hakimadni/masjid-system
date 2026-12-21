@@ -456,7 +456,7 @@ class AdminRoutesSmokeTest extends TestCase
             );
 
             $this->assertTrue(
-                in_array($response->getStatusCode(), [200, 302, 403, 404]),
+                in_array($response->getStatusCode(), [200, 301, 302, 403, 404]),
                 "Unexpected status code [{$response->getStatusCode()}] for [GET /{$url}]"
             );
 

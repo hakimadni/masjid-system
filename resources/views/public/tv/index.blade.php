@@ -526,7 +526,7 @@
             const urlParams = new URLSearchParams(window.location.search);
             const mosqueQuery = urlParams.get('mosque') ? `?mosque=${urlParams.get('mosque')}` : '';
             
-            fetch(`/tv/data${mosqueQuery}`)
+            fetch(`/jadwal-shalat/data${mosqueQuery}`)
                 .then(res => {
                     if (!res.ok) throw new Error('Network response was not ok');
                     return res.json();

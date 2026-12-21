@@ -7,6 +7,7 @@ use App\Http\Controllers\DistributionController;
 use App\Http\Controllers\ParticipantController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\PrayerTimesController;
+use App\Http\Controllers\Public\TvDisplayController;
 use App\Http\Controllers\QurbanSavingsController;
 use App\Http\Controllers\SlaughteringController;
 use App\Http\Controllers\VolunteerController;
@@ -87,6 +88,9 @@ Route::get('/api/prayer-times/today', [PrayerTimesController::class, 'today'])
 
 Route::get('/jadwal-shalat', [PrayerTimesController::class, 'index'])
     ->name('public.prayer-times');
+
+Route::get('/jadwal-shalat/data', [TvDisplayController::class, 'data'])
+    ->name('public.prayer-times.data');
 
 require __DIR__.'/auth.php';
 require __DIR__.'/admin.php';

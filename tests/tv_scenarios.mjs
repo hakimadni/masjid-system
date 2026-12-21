@@ -19,17 +19,17 @@ const resolutions = [
 ];
 
 const scenarios = [
-    { name: 'normal', path: '/tv' },
-    { name: 'friday-force', path: '/tv?force_day=5' },
-    { name: 'preview-jumat', path: '/tv?preview=jumat' },
-    { name: 'preview-media', path: '/tv?preview=media' },
-    { name: 'preview-laporan', path: '/tv?preview=laporan' },
-    { name: 'preview-kajian', path: '/tv?preview=kajian' },
-    { name: 'simulate-adzan', path: '/tv?simulate=04:25' },
-    { name: 'simulate-iqomah', path: '/tv?simulate=04:28' },
-    { name: 'simulate-sholat', path: '/tv?simulate=04:35' },
-    { name: 'simulate-dzuhur', path: '/tv?simulate=12:00' },
-    { name: 'simulate-isya', path: '/tv?simulate=19:02' },
+    { name: 'normal', path: '/jadwal-shalat' },
+    { name: 'friday-force', path: '/jadwal-shalat?force_day=5' },
+    { name: 'preview-jumat', path: '/jadwal-shalat?preview=jumat' },
+    { name: 'preview-media', path: '/jadwal-shalat?preview=media' },
+    { name: 'preview-laporan', path: '/jadwal-shalat?preview=laporan' },
+    { name: 'preview-kajian', path: '/jadwal-shalat?preview=kajian' },
+    { name: 'simulate-adzan', path: '/jadwal-shalat?simulate=04:25' },
+    { name: 'simulate-iqomah', path: '/jadwal-shalat?simulate=04:28' },
+    { name: 'simulate-sholat', path: '/jadwal-shalat?simulate=04:35' },
+    { name: 'simulate-dzuhur', path: '/jadwal-shalat?simulate=12:00' },
+    { name: 'simulate-isya', path: '/jadwal-shalat?simulate=19:02' },
 ];
 
 try {
@@ -56,8 +56,9 @@ try {
         // Offline scenario
         const pageOffline = await context.newPage();
         try {
+            await pageOffline.route('**/jadwal-shalat/data*', route => route.abort());
             await pageOffline.route('**/tv/data*', route => route.abort());
-            await pageOffline.goto('http://127.0.0.1:8001/tv', { waitUntil: 'networkidle', timeout: 15000 });
+            await pageOffline.goto('http://127.0.0.1:8001/jadwal-shalat', { waitUntil: 'networkidle', timeout: 15000 });
             await pageOffline.waitForTimeout(1000);
             const offlineShot = path.join(scratchDir, `tv-blade-scenario-offline-${res.name}.png`);
             await pageOffline.screenshot({ path: offlineShot, fullPage: false });

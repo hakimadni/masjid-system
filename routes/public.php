@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Public\FollowController;
 use App\Http\Controllers\Public\PortalController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -27,7 +28,11 @@ Route::get('/donasi', [PortalController::class, 'donation'])->name('public.donat
 Route::get('/laporan-keuangan', [PortalController::class, 'financeReport'])->name('public.finance-report');
 Route::get('/kontak', [PortalController::class, 'contact'])->name('public.contact');
 
-use App\Http\Controllers\Public\TvDisplayController;
+Route::get('/tv', function (Request $request) {
+    return redirect()->to('/jadwal-shalat' . ($request->getQueryString() ? '?' . $request->getQueryString() : ''), 301);
+})->name('public.tv');
 
-Route::get('/tv', [TvDisplayController::class, 'index'])->name('public.tv');
-Route::get('/tv/data', [TvDisplayController::class, 'data'])->name('public.tv.data');
+Route::get('/tv/data', function (Request $request) {
+    return redirect()->to('/jadwal-shalat/data' . ($request->getQueryString() ? '?' . $request->getQueryString() : ''), 301);
+})->name('public.tv.data');
+

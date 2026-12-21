@@ -52,7 +52,7 @@ class TvDisplayTest extends TestCase
             ]
         );
 
-        $response = $this->get('/tv?mosque=masjid-uji-coba');
+        $response = $this->get('/jadwal-shalat?mosque=masjid-uji-coba');
 
         $response->assertStatus(200);
         $response->assertViewIs('public.tv.index');
@@ -78,7 +78,7 @@ class TvDisplayTest extends TestCase
             ]
         );
 
-        $response = $this->getJson('/tv/data?mosque=masjid-uji-coba');
+        $response = $this->getJson('/jadwal-shalat/data?mosque=masjid-uji-coba');
 
         $response->assertStatus(200)
             ->assertJsonStructure([
@@ -118,7 +118,7 @@ class TvDisplayTest extends TestCase
             ]
         );
 
-        $response = $this->get('/tv?mosque=masjid-tanpa-media');
+        $response = $this->get('/jadwal-shalat?mosque=masjid-tanpa-media');
 
         $response->assertStatus(200);
         $response->assertSee('Masjid Tanpa Media');
@@ -142,7 +142,7 @@ class TvDisplayTest extends TestCase
             ]
         );
 
-        $response = $this->get('/tv?mosque=masjid-settings');
+        $response = $this->get('/jadwal-shalat?mosque=masjid-settings');
         $response->assertStatus(200);
         $response->assertSee('120');
         $response->assertSee('8');
@@ -169,7 +169,7 @@ class TvDisplayTest extends TestCase
         );
 
         // Initially no events, finance, or officers -> info slides should not appear
-        $response = $this->get('/tv?mosque=masjid-info-test');
+        $response = $this->get('/jadwal-shalat?mosque=masjid-info-test');
         $response->assertStatus(200);
         $response->assertDontSee('Kajian & Acara Terdekat', false);
         $response->assertDontSee('Ringkasan Kas 30 Hari', false);
@@ -202,7 +202,7 @@ class TvDisplayTest extends TestCase
         ]);
 
         // Now they should appear
-        $response2 = $this->get('/tv?mosque=masjid-info-test');
+        $response2 = $this->get('/jadwal-shalat?mosque=masjid-info-test');
         $response2->assertStatus(200);
         $response2->assertSee('Kajian & Acara Terdekat', false);
         $response2->assertSee('Kajian Akbar Subuh', false);
@@ -223,7 +223,7 @@ class TvDisplayTest extends TestCase
             ]
         ]);
 
-        $response3 = $this->get('/tv?mosque=masjid-info-test');
+        $response3 = $this->get('/jadwal-shalat?mosque=masjid-info-test');
         $response3->assertStatus(200);
         $response3->assertDontSee('Kajian & Acara Terdekat', false);
         $response3->assertDontSee('Ringkasan Kas 30 Hari', false);
@@ -259,12 +259,12 @@ class TvDisplayTest extends TestCase
             'status' => 'published',
         ]);
 
-        $response = $this->get('/tv?mosque=masjid-jumat');
+        $response = $this->get('/jadwal-shalat?mosque=masjid-jumat');
         $response->assertStatus(200);
         $response->assertSee('Jumat');
         $response->assertSee('Ustadz Hasan');
 
-        $responseJson = $this->getJson('/tv/data?mosque=masjid-jumat');
+        $responseJson = $this->getJson('/jadwal-shalat/data?mosque=masjid-jumat');
         $responseJson->assertStatus(200);
         $responseJson->assertJsonPath('is_friday_mode', true);
 
@@ -289,7 +289,7 @@ class TvDisplayTest extends TestCase
             ]
         );
 
-        $response = $this->get('/tv?mosque=masjid-jumat-off');
+        $response = $this->get('/jadwal-shalat?mosque=masjid-jumat-off');
         $response->assertStatus(200);
         $response->assertSee('Dzuhur');
 
@@ -314,7 +314,7 @@ class TvDisplayTest extends TestCase
             ]
         );
 
-        $response = $this->get('/tv?mosque=masjid-sound');
+        $response = $this->get('/jadwal-shalat?mosque=masjid-sound');
         $response->assertStatus(200);
         $response->assertSee('unmuteHint');
     }
@@ -330,15 +330,15 @@ class TvDisplayTest extends TestCase
             ]
         );
 
-        $this->get('/tv?mosque=masjid-preview&preview=jumat')->assertStatus(200)->assertSee('Jumat');
-        $this->get('/tv?mosque=masjid-preview&preview=media')->assertStatus(200);
-        $this->get('/tv?mosque=masjid-preview&preview=laporan')->assertStatus(200)->assertSee('Ringkasan Kas');
-        $this->get('/tv?mosque=masjid-preview&preview=kajian')->assertStatus(200)->assertSee('Kajian');
+        $this->get('/jadwal-shalat?mosque=masjid-preview&preview=jumat')->assertStatus(200)->assertSee('Jumat');
+        $this->get('/jadwal-shalat?mosque=masjid-preview&preview=media')->assertStatus(200);
+        $this->get('/jadwal-shalat?mosque=masjid-preview&preview=laporan')->assertStatus(200)->assertSee('Ringkasan Kas');
+        $this->get('/jadwal-shalat?mosque=masjid-preview&preview=kajian')->assertStatus(200)->assertSee('Kajian');
     }
 
     public function test_tv_display_is_pure_blade_without_inertia_or_vite(): void
     {
-        $response = $this->get('/tv');
+        $response = $this->get('/jadwal-shalat');
         $response->assertStatus(200);
         $response->assertDontSee('data-page');
         $response->assertDontSee('@vite');
@@ -348,7 +348,7 @@ class TvDisplayTest extends TestCase
     public function test_tv_display_simulation_times(): void
     {
         foreach (['04:25', '04:28', '04:35', '12:00', '19:02'] as $time) {
-            $response = $this->get("/tv?simulate={$time}");
+            $response = $this->get("/jadwal-shalat?simulate={$time}");
             $response->assertStatus(200);
         }
     }
@@ -369,8 +369,19 @@ class TvDisplayTest extends TestCase
             ]
         );
 
-        $response = $this->get('/tv?mosque=masjid-sound-off');
+        $response = $this->get('/jadwal-shalat?mosque=masjid-sound-off');
         $response->assertStatus(200);
         $response->assertDontSee('id="unmuteHint"');
+    }
+
+    public function test_tv_redirects_permanently_to_jadwal_shalat(): void
+    {
+        $response = $this->get('/tv?mosque=masjid-uji-coba&simulate=12:00');
+        $response->assertStatus(301);
+        $response->assertRedirect('/jadwal-shalat?mosque=masjid-uji-coba&simulate=12%3A00');
+
+        $responseData = $this->get('/tv/data?mosque=masjid-uji-coba');
+        $responseData->assertStatus(301);
+        $responseData->assertRedirect('/jadwal-shalat/data?mosque=masjid-uji-coba');
     }
 }
