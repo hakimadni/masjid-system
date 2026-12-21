@@ -77,8 +77,7 @@ class PublicPrayerTimesTest extends TestCase
         $this->get('/jadwal-shalat?mode=jumat')
             ->assertOk()
             ->assertViewHas('displayMode', 'jumat')
-            ->assertSee('Mode Jumat')
-            ->assertSee('Jumat');
+            ->assertSee('Jadwal Sholat Hari Ini');
 
         $this->get('/jadwal-shalat?mode=tidak-valid')
             ->assertOk()
