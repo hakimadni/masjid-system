@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Event;
+use App\Http\Controllers\Public\TvDisplayController;
 use App\Models\FinanceTransaction;
 use App\Models\Media;
 use App\Models\Mosque;
@@ -34,84 +35,28 @@ class PrayerTimesController extends Controller
     }
 
     /**
-     * Display prayer times with media, finance report, and events
+     * Render the canonical Metronic TV display at the legacy public URL.
+     *
+     * The mode query is kept compatible with existing links by translating it
+     * to the TV controller's read-only preview query.
      */
-    public function index(Request $request)
+    public function index(Request $request, TvDisplayController $tvDisplayController, PrayerTimeService $prayerTimeService)
     {
-        $displayMode = (string) $request->query('mode', 'normal');
-        $displayMode = in_array($displayMode, ['normal', 'jumat', 'kajian', 'laporan', 'media'], true)
-            ? $displayMode
-            : 'normal';
+        $mode = (string) $request->query('mode', 'normal');
+        $previewByMode = [
+            'jumat' => 'jumat',
+            'kajian' => 'kajian',
+            'laporan' => 'laporan',
+            'media' => 'media',
+        ];
 
-        // Get active mosque (first active one or from subdomain/config)
-        $mosque = Mosque::where('is_active', true)->first();
-
-        if (! $mosque) {
-            return view('public.prayer-times.index', [
-                'error' => 'Mosque not configured',
-                'displayMode' => $displayMode,
-                'mosque' => null,
-                'prayerTimes' => null,
-                'todayPrayerTimes' => null,
-                'media' => collect(),
-                'financeSummary' => [],
-                'upcomingEvents' => collect(),
-            ]);
+        if (! $request->query('preview') && isset($previewByMode[$mode])) {
+            $request->query->set('preview', $previewByMode[$mode]);
         }
 
-        $cityId = (string) ($mosque->city_id ?? '1301');
-
-        // Get prayer times from API (cache for 1 hour)
-        $prayerTimes = Cache::remember(
-            'prayer_times_'.$cityId.'_'.now()->format('Y-m'),
-            3600,
-            function () use ($cityId) {
-                return $this->fetchPrayerTimes($cityId);
-            }
-        );
-
-        // Get today's prayer times
-        $today = now()->format('Y-m-d');
-        $todayPrayerTimes = $prayerTimes['jadwal'][$today] ?? null;
-
-        // Get media (YouTube videos, etc.)
-        $media = Media::where('mosque_id', $mosque->id)
-            ->where('is_active', true)
-            ->orderBy('order')
-            ->get();
-
-        // Get finance summary (last 30 days)
-        $financeSummary = FinanceTransaction::where('mosque_id', $mosque->id)
-            ->where('status', 'approved')
-            ->where('transaction_date', '>=', now()->subDays(30))
-            ->get()
-            ->groupBy('entry_type')
-            ->map(function ($items) {
-                return [
-                    'total' => $items->sum('amount'),
-                    'count' => $items->count(),
-                ];
-            });
-
-        // Get upcoming events (next 7 days)
-        $upcomingEvents = Event::where('mosque_id', $mosque->id)
-            ->where('start_at', '>=', now())
-            ->where('start_at', '<=', now()->addDays(7))
-            ->where('status', 'published')
-            ->orderBy('start_at')
-            ->take(5)
-            ->get();
-
-        return view('public.prayer-times.index', [
-            'mosque' => $mosque,
-            'displayMode' => $displayMode,
-            'prayerTimes' => $prayerTimes,
-            'todayPrayerTimes' => $todayPrayerTimes,
-            'media' => $media,
-            'financeSummary' => $financeSummary,
-            'upcomingEvents' => $upcomingEvents,
-        ]);
+        return $tvDisplayController->index($request, $prayerTimeService);
     }
+
 
     /**
      * Fetch prayer times from MyQuran API

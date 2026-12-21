@@ -47,13 +47,20 @@ class PublicPrayerTimesTest extends TestCase
         $response = $this->get('/jadwal-shalat');
 
         $response->assertOk()
-            ->assertViewIs('public.prayer-times.index')
+            ->assertViewIs('public.tv.index')
             ->assertViewHas('mosque', fn ($m) => $m->id === $mosque->id && $m->name === 'Masjid Uji')
             ->assertViewHas('prayerTimes')
-            ->assertViewHas('todayPrayerTimes', fn ($t) => $t['maghrib'] === '17:55')
-            ->assertViewHas('media')
-            ->assertViewHas('financeSummary')
-            ->assertViewHas('upcomingEvents');
+            ->assertSee('id="tvCanvas"', false)
+            ->assertSee('card-prayer', false)
+            ->assertSee('floating-card', false)
+            ->assertSee('images/tv/Fajr.png', false)
+            ->assertSee('images/tv/Dhuhr.png', false)
+            ->assertSee('images/tv/Asr.png', false)
+            ->assertSee('images/tv/Maghrib.png', false)
+            ->assertSee('images/tv/Isya.png', false)
+            ->assertSee('images/tv/Shurq.png', false)
+            ->assertDontSee('Jadwal Sholat Bulan Ini')
+            ->assertDontSee('data-page');
     }
 
     public function test_jadwal_shalat_supports_display_modes_and_falls_back_for_unknown_modes(): void
@@ -76,13 +83,13 @@ class PublicPrayerTimesTest extends TestCase
 
         $this->get('/jadwal-shalat?mode=jumat')
             ->assertOk()
-            ->assertViewHas('displayMode', 'jumat')
-            ->assertSee('Jadwal Sholat Hari Ini');
+            ->assertViewIs('public.tv.index')
+            ->assertSee('Khatib', false);
 
         $this->get('/jadwal-shalat?mode=tidak-valid')
             ->assertOk()
-            ->assertViewHas('displayMode', 'normal')
-            ->assertSee('Jadwal Sholat Hari Ini');
+            ->assertViewIs('public.tv.index')
+            ->assertSee('id="tvCanvas"', false);
     }
 
     public function test_jadwal_shalat_renders_gracefully_without_active_mosque(): void
@@ -93,11 +100,9 @@ class PublicPrayerTimesTest extends TestCase
         $response = $this->get('/jadwal-shalat');
 
         $response->assertOk()
-            ->assertViewIs('public.prayer-times.index')
-            ->assertViewHas('error', 'Mosque not configured')
-            ->assertViewHas('mosque', null)
-            ->assertViewHas('prayerTimes', null)
-            ->assertViewHas('todayPrayerTimes', null);
+            ->assertViewIs('public.tv.index')
+            ->assertSee('Masjid Utama')
+            ->assertSee('id="tvCanvas"', false);
     }
 
     public function test_jadwal_shalat_api_endpoint_is_unchanged(): void
