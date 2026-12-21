@@ -20,6 +20,7 @@ class TvDisplaySettingsController extends Controller
         
         $settings = $mosque->settings ?? [];
         $tvSettings = $settings['tv'] ?? [
+            'display_mode' => 'normal',
             'adzan_seconds' => 180,
             'iqomah_minutes' => [
                 'subuh' => 10,
@@ -43,6 +44,8 @@ class TvDisplaySettingsController extends Controller
             'beep_volume' => 0.5,
         ];
 
+        $validModes = ['normal', 'jumat', 'media', 'laporan', 'kajian'];
+        $tvSettings['display_mode'] = in_array($tvSettings['display_mode'] ?? null, $validModes, true) ? $tvSettings['display_mode'] : 'normal';
         $tvSettings['adzan_seconds'] = $tvSettings['adzan_seconds'] ?? 180;
         $tvSettings['iqomah_minutes'] = array_merge([
             'subuh' => 10,
@@ -90,6 +93,7 @@ class TvDisplaySettingsController extends Controller
         $mosque = Mosque::findOrFail($mosqueId);
 
         $validated = $request->validate([
+            'display_mode' => ['sometimes', 'string', 'in:normal,jumat,media,laporan,kajian'],
             'adzan_seconds' => ['required', 'integer', 'min:30', 'max:900'],
             'iqomah_minutes.subuh' => ['required', 'integer', 'min:0', 'max:60'],
             'iqomah_minutes.dzuhur' => ['required', 'integer', 'min:0', 'max:60'],
@@ -116,6 +120,7 @@ class TvDisplaySettingsController extends Controller
         $runningText = $request->boolean('running_text_auto') ? null : ($validated['running_text'] ?? null);
 
         $tvSettings = array_merge($tvSettings, [
+            'display_mode' => $validated['display_mode'] ?? ($tvSettings['display_mode'] ?? 'normal'),
             'adzan_seconds' => (int) $validated['adzan_seconds'],
             'iqomah_minutes' => [
                 'subuh' => (int) $validated['iqomah_minutes']['subuh'],

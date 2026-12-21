@@ -23,6 +23,7 @@ const errors = computed(() => page.props.errors ?? {})
 
 // Duration & Settings Form
 const form = useForm({
+  display_mode: props.settings?.display_mode ?? 'normal',
   adzan_seconds: props.settings?.adzan_seconds ?? 180,
   iqomah_minutes: {
     subuh: props.settings?.iqomah_minutes?.subuh ?? 10,
@@ -201,6 +202,40 @@ const executeDeleteSlide = () => {
                 <ExternalLink class="w-3.5 h-3.5 text-slate-400" />
               </a>
             </div>
+          </CardContent>
+        </Card>
+
+        <!-- Active Display Mode -->
+        <Card>
+          <CardHeader>
+            <CardTitle>Mode Tampilan Aktif Layar TV</CardTitle>
+          </CardHeader>
+          <CardContent class="space-y-4">
+            <p class="text-xs text-slate-500">Pilih mode tampilan utama untuk layar TV publik (berubah secara real-time tanpa reload):</p>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+              <button
+                type="button"
+                v-for="modeOption in [
+                  { key: 'normal', label: 'Normal (Jadwal)' },
+                  { key: 'jumat', label: 'Jumat / Khutbah' },
+                  { key: 'media', label: 'Media / Slideshow' },
+                  { key: 'laporan', label: 'Laporan Keuangan' },
+                  { key: 'kajian', label: 'Kajian & Acara' }
+                ]"
+                :key="modeOption.key"
+                @click="form.display_mode = modeOption.key; submitSettings();"
+                :class="[
+                  'px-4 py-3 rounded-lg border text-sm font-medium transition text-center flex flex-col items-center justify-center gap-1',
+                  form.display_mode === modeOption.key
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                    : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
+                ]"
+              >
+                <Monitor class="w-4 h-4" />
+                {{ modeOption.label }}
+              </button>
+            </div>
+            <p v-if="form.errors.display_mode" class="text-xs text-rose-600 mt-1">{{ form.errors.display_mode }}</p>
           </CardContent>
         </Card>
 

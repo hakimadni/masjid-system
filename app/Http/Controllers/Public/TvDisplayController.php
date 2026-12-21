@@ -17,12 +17,20 @@ use Illuminate\Http\Request;
 
 class TvDisplayController extends Controller
 {
-    protected function applyPreview(Request $request, &$isFridayModeActive, &$showEventsSlide, &$showFinanceSlide, &$showOfficersSlide, &$events, &$financeSummary, &$officers, &$media)
+    protected function getEffectiveMode(Request $request, array $tvSettings): string
     {
-        $preview = $request->query('preview');
-        if (!$preview) return;
+        $preview = $request->query('preview') ?: $request->query('mode');
+        $validModes = ['normal', 'jumat', 'media', 'laporan', 'kajian'];
+        if ($preview && in_array($preview, $validModes, true)) {
+            return $preview;
+        }
+        $activeMode = $tvSettings['display_mode'] ?? 'normal';
+        return in_array($activeMode, $validModes, true) ? $activeMode : 'normal';
+    }
 
-        if ($preview === 'jumat') {
+    protected function applyModeSettings(string $mode, &$isFridayModeActive, &$showEventsSlide, &$showFinanceSlide, &$showOfficersSlide, &$events, &$financeSummary, &$officers, &$media)
+    {
+        if ($mode === 'jumat') {
             $isFridayModeActive = true;
             $showOfficersSlide = true;
             if ($officers instanceof \Illuminate\Support\Collection && $officers->isEmpty()) {
@@ -42,11 +50,11 @@ class TvDisplayController extends Controller
                     ]
                 ];
             }
-        } elseif ($preview === 'media') {
+        } elseif ($mode === 'media') {
             $showEventsSlide = false;
             $showFinanceSlide = false;
             $showOfficersSlide = false;
-        } elseif ($preview === 'laporan') {
+        } elseif ($mode === 'laporan') {
             $showEventsSlide = false;
             $showOfficersSlide = false;
             $media = collect();
@@ -60,7 +68,7 @@ class TvDisplayController extends Controller
                     'net' => 8000000,
                 ];
             }
-        } elseif ($preview === 'kajian') {
+        } elseif ($mode === 'kajian') {
             $showFinanceSlide = false;
             $showOfficersSlide = false;
             $media = collect();
@@ -122,6 +130,13 @@ class TvDisplayController extends Controller
 
         $settings = $mosque->settings ?? [];
         $tvSettings = is_array($settings) ? ($settings['tv'] ?? []) : [];
+        $activeMode = $tvSettings['display_mode'] ?? 'normal';
+        $validModes = ['normal', 'jumat', 'media', 'laporan', 'kajian'];
+        if (!in_array($activeMode, $validModes, true)) {
+            $activeMode = 'normal';
+        }
+        $tvSettings['display_mode'] = $activeMode;
+
         $infoToggles = $tvSettings['info_slides'] ?? [];
         $showEventsSlide = $infoToggles['events'] ?? true;
         $showFinanceSlide = $infoToggles['finance'] ?? true;
@@ -189,7 +204,8 @@ class TvDisplayController extends Controller
             }
         }
 
-        $this->applyPreview($request, $isFridayModeActive, $showEventsSlide, $showFinanceSlide, $showOfficersSlide, $events, $financeSummary, $officers, $media);
+        $effectiveMode = $this->getEffectiveMode($request, $tvSettings);
+        $this->applyModeSettings($effectiveMode, $isFridayModeActive, $showEventsSlide, $showFinanceSlide, $showOfficersSlide, $events, $financeSummary, $officers, $media);
 
         $runningTextOverride = $tvSettings['running_text'] ?? null;
         if ($runningTextOverride) {
@@ -213,6 +229,8 @@ class TvDisplayController extends Controller
             'slideInterval' => $slideInterval,
             'isFridayMode' => $isFridayModeActive,
             'jumatMinutes' => $jumatMinutes,
+            'activeMode' => $activeMode,
+            'effectiveMode' => $effectiveMode,
         ]);
     }
 
@@ -235,6 +253,13 @@ class TvDisplayController extends Controller
 
         $settings = $mosque?->settings ?? [];
         $tvSettings = is_array($settings) ? ($settings['tv'] ?? []) : [];
+        $activeMode = $tvSettings['display_mode'] ?? 'normal';
+        $validModes = ['normal', 'jumat', 'media', 'laporan', 'kajian'];
+        if (!in_array($activeMode, $validModes, true)) {
+            $activeMode = 'normal';
+        }
+        $tvSettings['display_mode'] = $activeMode;
+
         $infoToggles = $tvSettings['info_slides'] ?? [];
         $showEventsSlide = $infoToggles['events'] ?? true;
         $showFinanceSlide = $infoToggles['finance'] ?? true;
@@ -311,7 +336,8 @@ class TvDisplayController extends Controller
             ]);
         }
 
-        $this->applyPreview($request, $isFridayModeActive, $showEventsSlide, $showFinanceSlide, $showOfficersSlide, $events, $financeSummary, $officers, $media);
+        $effectiveMode = $this->getEffectiveMode($request, $tvSettings);
+        $this->applyModeSettings($effectiveMode, $isFridayModeActive, $showEventsSlide, $showFinanceSlide, $showOfficersSlide, $events, $financeSummary, $officers, $media);
 
         return response()->json([
             'status' => 'success',
@@ -327,6 +353,8 @@ class TvDisplayController extends Controller
             'tv_settings' => $tvSettings,
             'is_friday_mode' => $isFridayModeActive,
             'jumat_minutes' => $jumatMinutes,
+            'active_mode' => $activeMode,
+            'effective_mode' => $effectiveMode,
         ]);
     }
 }

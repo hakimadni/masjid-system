@@ -10,7 +10,7 @@
 </head>
 <body>
 
-    <div id="tvCanvas">
+    <div id="tvCanvas" data-active-mode="{{ $activeMode ?? 'normal' }}" data-effective-mode="{{ $effectiveMode ?? 'normal' }}">
         <!-- Offline Indicator -->
         <div id="offlineIndicator">● Mode Luring</div>
 
@@ -521,24 +521,142 @@
         updateDates();
         checkPrayerStateAndCountdown();
 
-        // Background data sync & offline handling
+        // Background data sync & offline handling & active mode watcher
+        let currentActiveMode = "{{ $activeMode ?? 'normal' }}";
+
+        function updateTvDisplay(data) {
+            const canvas = document.getElementById('tvCanvas');
+            if (canvas && data.active_mode) {
+                canvas.setAttribute('data-active-mode', data.active_mode);
+            }
+            if (canvas && data.effective_mode) {
+                canvas.setAttribute('data-effective-mode', data.effective_mode);
+            }
+
+            let slidesHtml = '';
+            if (data.media && data.media.length > 0) {
+                data.media.forEach((item, index) => {
+                    const url = typeof item === 'object' ? item.url : item;
+                    const isPng = url.toLowerCase().includes('.png');
+                    slidesHtml += `
+                        <div class="fade-slide ${index === 0 ? 'active' : ''} ${isPng ? 'bg-dark d-flex align-items-center justify-content-center' : ''}">
+                            <img src="${url}" style="width: 100%; height: 100%; object-fit: cover;" alt="Slide ${index + 1}">
+                        </div>
+                    `;
+                });
+            }
+
+            if (data.events && data.events.length > 0) {
+                let eventsItems = '';
+                data.events.forEach(ev => {
+                    const dateStr = new Date(ev.start_at).toLocaleString('id-ID', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                    eventsItems += `<div class="info-item"><strong>${dateStr}</strong> — ${ev.title}${ev.location ? ` <span style="opacity: 0.8;">(${ev.location})</span>` : ''}</div>`;
+                });
+                slidesHtml += `
+                    <div class="fade-slide info-slide">
+                        <div class="info-slide-content">
+                            <h2>${'Kajian' + ' & Acara Terdekat'}</h2>
+                            ${eventsItems}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (data.finance_summary && (data.finance_summary.income > 0 || data.finance_summary.expense > 0)) {
+                const formatRp = (val) => 'Rp ' + Number(val || 0).toLocaleString('id-ID');
+                slidesHtml += `
+                    <div class="fade-slide info-slide">
+                        <div class="info-slide-content">
+                            <h2>${'Ringkasan Kas' + ' 30 Hari'}</h2>
+                            <div class="info-item">Pemasukan: <strong>${formatRp(data.finance_summary.income)}</strong></div>
+                            <div class="info-item">Pengeluaran: <strong>${formatRp(data.finance_summary.expense)}</strong></div>
+                            <div class="info-item">Saldo Net: <strong>${formatRp(data.finance_summary.net)}</strong></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (data.officers && data.officers.length > 0) {
+                let officerItems = '';
+                data.officers.forEach(off => {
+                    let prayerName = off.prayer_name || off.title || 'Shalat';
+                    if (data.is_friday_mode && prayerName.toLowerCase() === 'dzuhur') {
+                        prayerName = 'Jumat';
+                    }
+                    const imam = off.imam_name || off.person_name || '-';
+                    const muadzin = off.muadzin_name ? ` | Muadzin: ${off.muadzin_name}` : '';
+                    const khatib = off.khatib_name ? ` | Khatib: ${off.khatib_name}` : '';
+                    officerItems += `<div class="info-item"><strong>${prayerName.charAt(0).toUpperCase() + prayerName.slice(1)}</strong>: Imam: ${imam}${muadzin}${khatib}</div>`;
+                });
+                slidesHtml += `
+                    <div class="fade-slide info-slide">
+                        <div class="info-slide-content">
+                            <h2>${'Petugas Shalat' + ' Hari Ini'}</h2>
+                            ${officerItems}
+                        </div>
+                    </div>
+                `;
+            }
+
+            slidesHtml += `
+                <div class="floating-card">
+                    <div style="font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #f8ffe9; opacity: 0.75; margin-bottom: 2px;">MENUJU</div>
+                    <div id="prayerName" style="font-size: 42px; font-weight: 600; line-height: 1.1; color: #f8ffe9; margin: 0;">-</div>
+                    <div id="countdown" style="font-size: 64px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; color: #f8ffe9; margin: 0;">00:00:00</div>
+                </div>
+            `;
+
+            const container = document.querySelector('.carousel-slide-container');
+            if (container) {
+                container.innerHTML = slidesHtml;
+                initSlideshow();
+            }
+        }
+
         function fetchTvData() {
             const urlParams = new URLSearchParams(window.location.search);
-            const mosqueQuery = urlParams.get('mosque') ? `?mosque=${urlParams.get('mosque')}` : '';
+            const mosqueQuery = urlParams.get('mosque') ? `mosque=${urlParams.get('mosque')}` : '';
+            const modeParam = urlParams.get('mode') ? `mode=${urlParams.get('mode')}` : (urlParams.get('preview') ? `preview=${urlParams.get('preview')}` : '');
+
+            let queryParts = [];
+            if (mosqueQuery) queryParts.push(mosqueQuery);
+            if (modeParam) queryParts.push(modeParam);
+            const queryString = queryParts.length > 0 ? '?' + queryParts.join('&') : '';
             
-            fetch(`/jadwal-shalat/data${mosqueQuery}`)
+            fetch(`/jadwal-shalat/data${queryString}`)
                 .then(res => {
                     if (!res.ok) throw new Error('Network response was not ok');
                     return res.json();
                 })
                 .then(data => {
                     if (data && data.prayer_times) {
-                        prayerTimes.subuh = data.prayer_times.subuh || prayerTimes.subuh;
-                        prayerTimes.syuruq = data.prayer_times.terbit || data.prayer_times.syuruq || prayerTimes.syuruq;
-                        prayerTimes.dzuhur = data.prayer_times.dzuhur || prayerTimes.dzuhur;
-                        prayerTimes.ashar = data.prayer_times.ashar || prayerTimes.ashar;
-                        prayerTimes.maghrib = data.prayer_times.maghrib || prayerTimes.maghrib;
-                        prayerTimes.isya = data.prayer_times.isya || prayerTimes.isya;
+                        const pt = data.prayer_times;
+                        prayerTimes.subuh = pt.subuh || prayerTimes.subuh;
+                        prayerTimes.syuruq = pt.terbit || pt.syuruq || prayerTimes.syuruq;
+                        prayerTimes.dzuhur = pt.dzuhur || prayerTimes.dzuhur;
+                        prayerTimes.ashar = pt.ashar || prayerTimes.ashar;
+                        prayerTimes.maghrib = pt.maghrib || prayerTimes.maghrib;
+                        prayerTimes.isya = pt.isya || prayerTimes.isya;
+
+                        isFridayMode = data.is_friday_mode;
+
+                        const hasForcedPreview = urlParams.has('preview') || urlParams.has('mode');
+                        if (!hasForcedPreview && data.active_mode && data.active_mode !== currentActiveMode) {
+                            currentActiveMode = data.active_mode;
+                            const canvas = document.getElementById('tvCanvas');
+                            if (canvas) {
+                                canvas.style.transition = 'opacity 0.4s ease';
+                                canvas.style.opacity = '0';
+                                setTimeout(() => {
+                                    updateTvDisplay(data);
+                                    canvas.style.opacity = '1';
+                                }, 400);
+                            } else {
+                                updateTvDisplay(data);
+                            }
+                        } else {
+                            updateTvDisplay(data);
+                        }
 
                         saveCache(data);
                         document.getElementById('offlineIndicator').style.display = 'none';

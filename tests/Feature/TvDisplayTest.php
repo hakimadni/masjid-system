@@ -384,4 +384,37 @@ class TvDisplayTest extends TestCase
         $responseData->assertStatus(301);
         $responseData->assertRedirect('/jadwal-shalat/data?mosque=masjid-uji-coba');
     }
+
+    public function test_tv_display_exposes_active_mode_and_falls_back_for_invalid_mode(): void
+    {
+        $mosque = Mosque::query()->updateOrCreate(
+            ['slug' => 'masjid-mode-test'],
+            [
+                'name' => 'Masjid Mode Test',
+                'city_id' => '1301',
+                'is_active' => true,
+                'settings' => [
+                    'tv' => [
+                        'display_mode' => 'kajian',
+                    ]
+                ]
+            ]
+        );
+
+        $response = $this->getJson('/jadwal-shalat/data?mosque=masjid-mode-test');
+        $response->assertStatus(200)
+            ->assertJsonPath('active_mode', 'kajian');
+
+        $mosque->update([
+            'settings' => [
+                'tv' => [
+                    'display_mode' => 'invalid-mode',
+                ]
+            ]
+        ]);
+
+        $response2 = $this->getJson('/jadwal-shalat/data?mosque=masjid-mode-test');
+        $response2->assertStatus(200)
+            ->assertJsonPath('active_mode', 'normal');
+    }
 }
