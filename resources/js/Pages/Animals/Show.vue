@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from "vue"
+import ConfirmDialog from "@/Components/ui/dialog/ConfirmDialog.vue"
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue"
 import AnimalStatusBadge from "@/Components/qurban/AnimalStatusBadge.vue"
 import PaymentBadge from "@/Components/qurban/PaymentBadge.vue"
@@ -32,7 +33,10 @@ const form = useForm({
   status: props.animal.status ?? "available",
 })
 const submitEdit = () => form.put(route("animals.update", props.animal.id), { onSuccess: () => { editing.value = false } })
-const destroy = () => { if (confirm(`Hapus hewan ${animalNumber(props.animal)}?`)) useForm({}).delete(route("animals.destroy", props.animal.id)) }
+const confirmState = ref({ open: false, title: "", description: "", action: null })
+const openConfirm = (title, description, action) => { confirmState.value = { open: true, title, description, action } }
+const runConfirm = () => { const fn = confirmState.value.action; confirmState.value.open = false; if (fn) fn() }
+const destroy = () => openConfirm("Hapus Hewan Qurban", `Yakin ingin menghapus hewan ${animalNumber(props.animal)}?`, () => useForm({}).delete(route("animals.destroy", props.animal.id)))
 
 const participantDialog = ref(false)
 const participantEditing = ref(null)
@@ -65,9 +69,9 @@ const saveParticipant = () => {
     : participantForm.post(route("participants.store"), options)
 }
 const removeParticipant = (p) => {
-  if (confirm(`Keluarkan ${p.name} dari ${animalNumber(props.animal)}?`)) {
+  openConfirm("Keluarkan Peserta", `Keluarkan ${p.name} dari ${animalNumber(props.animal)}?`, () => {
     useForm({}).delete(route("participants.destroy", p.id), { preserveScroll: true })
-  }
+  })
 }
 
 const formatCurrency = (v) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(v || 0))
@@ -244,5 +248,6 @@ const formatCurrency = (v) => new Intl.NumberFormat("id-ID", { style: "currency"
       </div>
     </Dialog>
 
-  </AuthenticatedLayout>
+  <ConfirmDialog :open="confirmState.open" :title="confirmState.title" :description="confirmState.description" confirm-text="Ya, Hapus" danger @update:open="confirmState.open = $event" @confirm="runConfirm" />
+</AuthenticatedLayout>
 </template>

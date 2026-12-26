@@ -250,7 +250,22 @@ const handleServiceAction = (item, key) => {
           <div class="p-5">
             <TableSkeleton v-if="loadingPrayerTable" :rows="5" :columns="4" />
             <template v-else>
-              <DataTable v-if="prayerSchedules.data.length">
+              <DataTable v-if="prayerSchedules.data.length" :data="prayerSchedules.data">
+                <template #mobile-card="{ item }">
+                  <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/70">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <p class="font-semibold text-slate-900 dark:text-slate-100">{{ item.prayer_name }}</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">{{ item.schedule_date }} {{ item.prayer_time || "" }}</p>
+                      </div>
+                      <StatusBadge :status="item.status" />
+                    </div>
+                    <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">Imam: {{ item.imam_name || "-" }} • Muadzin: {{ item.muadzin_name || "-" }}</p>
+                    <div class="mt-2 flex justify-end">
+                      <ActionMenu :items="prayerActionItems(item)" @select="handlePrayerAction(item, $event)" />
+                    </div>
+                  </div>
+                </template>
                 <thead class="bg-slate-50 text-xs uppercase text-slate-500">
                   <tr>
                     <th class="px-4 py-3 text-left">Shalat</th>
@@ -298,7 +313,22 @@ const handleServiceAction = (item, key) => {
           <div class="p-5">
             <TableSkeleton v-if="loadingServiceTable" :rows="5" :columns="4" />
             <template v-else>
-              <DataTable v-if="serviceSchedules.data.length">
+              <DataTable v-if="serviceSchedules.data.length" :data="serviceSchedules.data">
+                <template #mobile-card="{ item }">
+                  <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/70">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <p class="font-semibold text-slate-900 dark:text-slate-100 truncate">{{ item.title }}</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">{{ item.location || "-" }} • {{ item.scheduled_at }}</p>
+                      </div>
+                      <StatusBadge :status="item.status" />
+                    </div>
+                    <div class="mt-2 flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
+                      <span>{{ item.person_name }} ({{ item.role_type }})</span>
+                      <ActionMenu :items="serviceActionItems(item)" @select="handleServiceAction(item, $event)" />
+                    </div>
+                  </div>
+                </template>
                 <thead class="bg-slate-50 text-xs uppercase text-slate-500">
                   <tr>
                     <th class="px-4 py-3 text-left">Agenda</th>

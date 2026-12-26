@@ -85,6 +85,24 @@ class AnnouncementController extends Controller
         return back()->with('success', 'Pengumuman berhasil disimpan.');
     }
 
+    public function update(AdminAnnouncementStoreRequest $request, Announcement $announcement): RedirectResponse
+    {
+        abort_unless($announcement->mosque_id === $request->user()->mosque_id, 403);
+
+        $validated = $request->validated();
+
+        $announcement->update([
+            'title' => $validated['title'],
+            'content' => $validated['content'],
+            'status' => $validated['status'],
+            'published_at' => $validated['status'] === 'published'
+                ? ($validated['published_at'] ?? $announcement->published_at ?? now())
+                : ($validated['status'] === 'draft' ? null : $announcement->published_at),
+        ]);
+
+        return back()->with('success', 'Pengumuman berhasil diperbarui.');
+    }
+
     public function updateStatus(Request $request, Announcement $announcement): RedirectResponse
     {
         $validated = $request->validate([

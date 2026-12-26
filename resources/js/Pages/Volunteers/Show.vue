@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from "vue"
+import ConfirmDialog from "@/Components/ui/dialog/ConfirmDialog.vue"
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue"
 import Card from "@/Components/ui/card/Card.vue"
 import Button from "@/Components/ui/button/Button.vue"
@@ -18,7 +19,9 @@ const form = useForm({
   role_type: props.volunteer.role_type ?? "administrasi",
 })
 const submitEdit = () => form.put(route("volunteers.update", props.volunteer.id), { onSuccess: () => { editing.value = false } })
-const destroy = () => { if (confirm("Hapus relawan ini?")) useForm({}).delete(route("volunteers.destroy", props.volunteer.id)) }
+const confirmDeleteOpen = ref(false)
+const destroy = () => { confirmDeleteOpen.value = true }
+const confirmDestroy = () => { confirmDeleteOpen.value = false; useForm({}).delete(route("volunteers.destroy", props.volunteer.id)) }
 </script>
 
 <template>
@@ -75,5 +78,6 @@ const destroy = () => { if (confirm("Hapus relawan ini?")) useForm({}).delete(ro
       </div>
     </Card>
 
-  </AuthenticatedLayout>
+  <ConfirmDialog :open="confirmDeleteOpen" title="Hapus Relawan" description="Yakin ingin menghapus data relawan ini?" confirm-text="Ya, Hapus" danger @update:open="confirmDeleteOpen = $event" @confirm="confirmDestroy" />
+</AuthenticatedLayout>
 </template>

@@ -149,6 +149,13 @@
     border-color: #334155;
   }
 
+  .dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+  .dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
+  .dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+  .dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+    border-color: #334155;
+  }
+
   .dark .text-slate-900,
   .dark .text-slate-950,
   .dark .text-slate-800,

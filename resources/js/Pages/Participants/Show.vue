@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from "vue"
+import ConfirmDialog from "@/Components/ui/dialog/ConfirmDialog.vue"
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue"
 import PaymentBadge from "@/Components/qurban/PaymentBadge.vue"
 import Card from "@/Components/ui/card/Card.vue"
@@ -23,7 +24,9 @@ const form = useForm({
   payment_status: props.participant.payment_status ?? "unpaid",
 })
 const submitEdit = () => form.put(route("participants.update", props.participant.id), { onSuccess: () => { editing.value = false } })
-const destroy = () => { if (confirm("Hapus peserta ini?")) useForm({}).delete(route("participants.destroy", props.participant.id)) }
+const confirmDeleteOpen = ref(false)
+const destroy = () => { confirmDeleteOpen.value = true }
+const confirmDestroy = () => { confirmDeleteOpen.value = false; useForm({}).delete(route("participants.destroy", props.participant.id)) }
 
 const formatCurrency = (v) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(v || 0))
 const animalLabel = (a) => `${a.animal_number ?? a.display_number ?? `#${a.id}`} — ${a.type} (${a.weight}kg) — ${a.supplier || "-"}${a.capacity ? ` [${a.participants_count ?? 0}/${a.capacity}]` : ""}`
@@ -129,5 +132,6 @@ const animalOptions = () => {
       </div>
     </Card>
 
-  </AuthenticatedLayout>
+  <ConfirmDialog :open="confirmDeleteOpen" title="Hapus Peserta" description="Yakin ingin menghapus data peserta qurban ini?" confirm-text="Ya, Hapus" danger @update:open="confirmDeleteOpen = $event" @confirm="confirmDestroy" />
+</AuthenticatedLayout>
 </template>

@@ -37,7 +37,22 @@ const animalLabel = (a) => `${a.animal_number ?? a.display_number ?? `#${a.id}`}
         </div>
       </Card>
 
-      <DataTable>
+      <DataTable :data="slaughterings.data">
+        <template #mobile-card="{ item }">
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/70">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-semibold text-slate-900 dark:text-slate-100">{{ item.animal ? (item.animal.animal_number ?? ('#' + item.animal_id)) : ('#' + item.animal_id) }}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">{{ item.date }} • {{ item.location }}</p>
+              </div>
+              <AnimalStatusBadge v-if="item.animal" :status="item.animal.status" />
+            </div>
+            <div class="mt-2 flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
+              <span>Relawan: {{ item.volunteers_count ?? 0 }}</span>
+              <Link :href="route('slaughterings.show', item.id)"><Button size="sm" variant="outline">Rincian</Button></Link>
+            </div>
+          </div>
+        </template>
         <thead class="bg-slate-50 text-xs uppercase text-slate-500">
           <tr>
             <th class="px-4 py-3 text-left">Hewan</th>

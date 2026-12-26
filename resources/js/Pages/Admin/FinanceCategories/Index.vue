@@ -26,6 +26,7 @@ const page = usePage()
 const flash = computed(() => page.props.flash ?? {})
 const errors = computed(() => page.props.errors ?? {})
 const editingId = ref(null)
+const createDialogOpen = ref(false)
 
 const filterForm = useForm({
   search: props.filters.search ?? "",
@@ -54,9 +55,18 @@ const submitForm = () => {
 
 const resetEditor = () => {
   editingId.value = null
+  createDialogOpen.value = false
   categoryForm.reset()
   categoryForm.entry_type = "income"
   categoryForm.is_active = true
+}
+
+const openCreate = () => {
+  editingId.value = null
+  categoryForm.reset()
+  categoryForm.entry_type = "income"
+  categoryForm.is_active = true
+  createDialogOpen.value = true
 }
 
 const editCategory = (item) => {
@@ -65,6 +75,7 @@ const editCategory = (item) => {
   categoryForm.entry_type = item.entry_type
   categoryForm.description = item.description ?? ""
   categoryForm.is_active = item.is_active
+  createDialogOpen.value = true
 }
 
 const actionItems = [{ key: "edit", label: "Ubah" }]
@@ -119,7 +130,22 @@ const errorFor = (key) => errors.value[key] ?? ""
       <Card class="p-0">
         <div class="border-b border-slate-200 px-5 py-4"><p class="text-sm font-semibold text-slate-900">Daftar Kategori</p></div>
         <div class="p-5">
-          <DataTable v-if="categories.data.length">
+          <DataTable v-if="categories.data.length" :data="categories.data">
+            <template #mobile-card="{ item }">
+              <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/70">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="font-semibold text-slate-900 dark:text-slate-100 truncate">{{ item.name }}</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">{{ item.entry_type === 'income' ? 'Pemasukan' : 'Pengeluaran' }} • {{ item.transactions_count }} transaksi</p>
+                  </div>
+                  <StatusBadge :status="item.is_active ? 'published' : 'draft'" />
+                </div>
+                <div class="mt-2 flex items-center justify-between">
+                  <p class="text-xs text-slate-500 dark:text-slate-400 truncate">{{ item.description || '-' }}</p>
+                  <ActionMenu :items="actionItems" @select="handleAction(item, $event)" />
+                </div>
+              </div>
+            </template>
             <thead class="bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
                 <th class="px-4 py-3 text-left">Kategori</th>
@@ -144,8 +170,8 @@ const errorFor = (key) => errors.value[key] ?? ""
       </Card>
     </div>
   
-    <MobileFab @click="createDialogOpen = true" />
-    <Dialog :open="createDialogOpen" @close="createDialogOpen = false">
+    <MobileFab @click="openCreate" />
+    <Dialog :open="createDialogOpen" @close="resetEditor">
       <div class="p-5 max-h-[85vh] overflow-y-auto">
         <div>
           <p class="text-sm font-semibold text-slate-900">{{ editingId ? 'Ubah Kategori' : 'Tambah Kategori' }}</p>

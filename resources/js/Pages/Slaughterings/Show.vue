@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from "vue"
+import ConfirmDialog from "@/Components/ui/dialog/ConfirmDialog.vue"
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue"
 import AnimalStatusBadge from "@/Components/qurban/AnimalStatusBadge.vue"
 import Card from "@/Components/ui/card/Card.vue"
@@ -19,7 +20,9 @@ const form = useForm({
   location: props.slaughtering.location ?? "",
 })
 const submitEdit = () => form.put(route("slaughterings.update", props.slaughtering.id), { onSuccess: () => { editing.value = false } })
-const destroy = () => { if (confirm("Hapus penyembelihan ini?")) useForm({}).delete(route("slaughterings.destroy", props.slaughtering.id)) }
+const confirmDeleteOpen = ref(false)
+const destroy = () => { confirmDeleteOpen.value = true }
+const confirmDestroy = () => { confirmDeleteOpen.value = false; useForm({}).delete(route("slaughterings.destroy", props.slaughtering.id)) }
 
 const formatCurrency = (v) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(v || 0))
 const distStatusVariant = (s) => s === "completed" ? "success" : s === "in_progress" ? "warning" : "default"
@@ -94,5 +97,6 @@ const animalLabel = (a) => `${a.animal_number ?? a.display_number ?? `#${a.id}`}
       </div>
     </Card>
 
-  </AuthenticatedLayout>
+  <ConfirmDialog :open="confirmDeleteOpen" title="Hapus Penyembelihan" description="Yakin ingin menghapus catatan penyembelihan ini?" confirm-text="Ya, Hapus" danger @update:open="confirmDeleteOpen = $event" @confirm="confirmDestroy" />
+</AuthenticatedLayout>
 </template>

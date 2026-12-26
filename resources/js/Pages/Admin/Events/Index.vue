@@ -163,7 +163,22 @@ const handleAction = (item, key) => {
           <TableSkeleton v-if="loadingTable" :rows="6" :columns="5" />
 
           <template v-else>
-            <DataTable v-if="events.data.length">
+            <DataTable v-if="events.data.length" :data="events.data">
+              <template #mobile-card="{ item }">
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/70">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="font-semibold text-slate-900 dark:text-slate-100 truncate">{{ item.title }}</p>
+                      <p class="text-xs text-slate-500 dark:text-slate-400">{{ item.start_at }}</p>
+                    </div>
+                    <StatusBadge :status="item.status" />
+                  </div>
+                  <p class="mt-1.5 text-xs text-slate-600 dark:text-slate-300">{{ item.location || "-" }} • PIC: {{ item.pic_name || "-" }}</p>
+                  <div class="mt-2 flex justify-end">
+                    <ActionMenu :items="actionItems(item)" @select="handleAction(item, $event)" />
+                  </div>
+                </div>
+              </template>
               <thead class="bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
                   <th class="px-4 py-3 text-left">Agenda</th>

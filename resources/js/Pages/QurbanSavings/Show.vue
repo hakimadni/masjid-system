@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from "vue"
+import ConfirmDialog from "@/Components/ui/dialog/ConfirmDialog.vue"
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue"
 import PaymentBadge from "@/Components/qurban/PaymentBadge.vue"
 import Card from "@/Components/ui/card/Card.vue"
@@ -17,7 +18,9 @@ const withdrawForm = useForm({ amount: "", notes: "" })
 const submitEdit = () => form.put(route("savings.update", props.saving.id), { preserveScroll: true, onSuccess: () => { editing.value = false } })
 const submitTopup = () => { if (Number(topupForm.amount) > 0) topupForm.post(route("savings.topup", props.saving.id), { preserveScroll: true, onSuccess: () => topupForm.reset() }) }
 const submitWithdraw = () => { if (Number(withdrawForm.amount) > 0) withdrawForm.post(route("savings.withdraw", props.saving.id), { preserveScroll: true, onSuccess: () => withdrawForm.reset() }) }
-const destroy = () => { if (confirm("Hapus tabungan ini?")) useForm({}).delete(route("savings.destroy", props.saving.id), { preserveScroll: true }) }
+const confirmDeleteOpen = ref(false)
+const destroy = () => { confirmDeleteOpen.value = true }
+const confirmDestroy = () => { confirmDeleteOpen.value = false; useForm({}).delete(route("savings.destroy", props.saving.id), { preserveScroll: true }) }
 const formatCurrency = (v) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(v || 0))
 const statusLabel = (status) => ({ active: "Aktif", completed: "Selesai", cancelled: "Dibatalkan" }[status] ?? status)
 </script>
@@ -35,5 +38,6 @@ const statusLabel = (status) => ({ active: "Aktif", completed: "Selesai", cancel
       </Card>
       <Card v-else class="p-5 dark:border-slate-700 dark:bg-slate-900"><p class="mb-4 font-semibold dark:text-white">Ubah Tabungan #{{ saving.id }}</p><div class="grid gap-4 sm:grid-cols-2"><div><label class="mb-1 block text-xs font-medium text-slate-600">Target</label><Input v-model="form.target_amount" type="number" /></div><div><label class="mb-1 block text-xs font-medium text-slate-600">Status</label><Select v-model="form.status"><option value="active">Aktif</option><option value="completed">Selesai</option><option value="cancelled">Dibatalkan</option></Select></div></div><div class="mt-4 flex gap-3"><Button @click="submitEdit" :disabled="form.processing">Simpan</Button><Button variant="outline" @click="editing = false">Batal</Button></div></Card>
     </div>
-  </AuthenticatedLayout>
+  <ConfirmDialog :open="confirmDeleteOpen" title="Hapus Tabungan" description="Yakin ingin menghapus data tabungan qurban ini?" confirm-text="Ya, Hapus" danger @update:open="confirmDeleteOpen = $event" @confirm="confirmDestroy" />
+</AuthenticatedLayout>
 </template>

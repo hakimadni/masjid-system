@@ -191,7 +191,18 @@ const formatCurrency = (value) =>
             <p class="text-sm font-semibold text-slate-900">Transaksi Terbaru</p>
           </div>
           <div class="p-5">
-            <DataTable v-if="recentFinance.length">
+            <DataTable v-if="recentFinance.length" :data="recentFinance">
+              <template #mobile-card="{ item }">
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/70">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="font-semibold text-slate-900 dark:text-slate-100 truncate">{{ item.title }}</p>
+                      <p class="text-xs text-slate-500 dark:text-slate-400">{{ item.transaction_date }} • {{ formatCurrency(item.amount) }}</p>
+                    </div>
+                    <StatusBadge :status="item.status" />
+                  </div>
+                </div>
+              </template>
               <thead class="bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
                   <th class="px-4 py-3 text-left">Transaksi</th>
@@ -223,7 +234,18 @@ const formatCurrency = (value) =>
             <p class="text-sm font-semibold text-slate-900">Kegiatan Mendatang</p>
           </div>
           <div class="p-5">
-            <DataTable v-if="upcomingEvents.length">
+            <DataTable v-if="upcomingEvents.length" :data="upcomingEvents">
+              <template #mobile-card="{ item }">
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/70">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="font-semibold text-slate-900 dark:text-slate-100 truncate">{{ item.title }}</p>
+                      <p class="text-xs text-slate-500 dark:text-slate-400">{{ item.start_at }} • {{ item.location || "-" }}</p>
+                    </div>
+                    <StatusBadge :status="item.status" />
+                  </div>
+                </div>
+              </template>
               <thead class="bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
                   <th class="px-4 py-3 text-left">Agenda</th>

@@ -33,7 +33,7 @@ const form = useForm({
 })
 
 const submit = () => {
-  form.put(route("settings.update"))
+  form.patch(route("settings.update"), { preserveScroll: true })
 }
 </script>
 

@@ -101,7 +101,22 @@ const handleAction = (doc, key) => {
 
       
 
-      <DataTable>
+      <DataTable :data="documents.data">
+        <template #mobile-card="{ item }">
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/70">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-semibold text-slate-900 dark:text-slate-100 truncate">{{ item.title }}</p>
+                <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ item.category }} • {{ item.document_number || '-' }}</p>
+              </div>
+              <Badge :variant="statusVariant(item.status)">{{ statusLabel(item.status) }}</Badge>
+            </div>
+            <div class="mt-3 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <span>{{ item.document_date || '-' }} • {{ formatFileSize(item.file_size) }}</span>
+              <ActionMenu :items="actionItems(item)" @select="handleAction(item, $event)" />
+            </div>
+          </div>
+        </template>
         <thead class="bg-slate-50 text-xs uppercase text-slate-500">
           <tr>
             <th class="px-4 py-3 text-left">Judul</th>

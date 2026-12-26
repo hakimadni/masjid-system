@@ -225,7 +225,22 @@ const conditionLabel = (c) => ({ baik: "Baik", perlu_perbaikan: "Perlu Perbaikan
         <div class="p-5">
           <TableSkeleton v-if="loadingTable" :rows="6" :columns="5" />
           <template v-else>
-            <DataTable v-if="assets.data.length">
+            <DataTable v-if="assets.data.length" :data="assets.data">
+              <template #mobile-card="{ item }">
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/70" @click="openDetail(item)">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="font-semibold text-slate-900 dark:text-slate-100 truncate">{{ item.name }}</p>
+                      <p class="text-xs text-slate-500 dark:text-slate-400">{{ item.category || "-" }} • {{ item.location || "-" }}</p>
+                    </div>
+                    <StatusBadge :status="item.condition || item.status" />
+                  </div>
+                  <div class="mt-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                    <span>Jumlah: {{ item.quantity }}</span>
+                    <span>{{ item.notes || "Tanpa catatan" }}</span>
+                  </div>
+                </div>
+              </template>
               <thead class="bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
                   <th class="px-4 py-3 text-left">Foto</th>

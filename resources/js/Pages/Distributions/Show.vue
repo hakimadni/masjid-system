@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from "vue"
+import ConfirmDialog from "@/Components/ui/dialog/ConfirmDialog.vue"
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue"
 import Card from "@/Components/ui/card/Card.vue"
 import Button from "@/Components/ui/button/Button.vue"
@@ -20,7 +21,9 @@ const form = useForm({
   status: props.distribution.status ?? "pending",
 })
 const submitEdit = () => form.put(route("distributions.update", props.distribution.id), { onSuccess: () => { editing.value = false } })
-const destroy = () => { if (confirm("Hapus distribusi ini?")) useForm({}).delete(route("distributions.destroy", props.distribution.id)) }
+const confirmDeleteOpen = ref(false)
+const destroy = () => { confirmDeleteOpen.value = true }
+const confirmDestroy = () => { confirmDeleteOpen.value = false; useForm({}).delete(route("distributions.destroy", props.distribution.id)) }
 const markDelivered = () => useForm({}).post(route("distributions.mark-delivered", props.distribution.id))
 
 const statusVariant = (s) => s === "delivered" ? "success" : "warning"
@@ -103,5 +106,6 @@ const slaughteringLabel = (s) => {
       </div>
     </Card>
 
-  </AuthenticatedLayout>
+  <ConfirmDialog :open="confirmDeleteOpen" title="Hapus Distribusi" description="Yakin ingin menghapus data distribusi daging ini?" confirm-text="Ya, Hapus" danger @update:open="confirmDeleteOpen = $event" @confirm="confirmDestroy" />
+</AuthenticatedLayout>
 </template>

@@ -133,6 +133,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     });
     Route::middleware('permission:announcement.manage')->group(function (): void {
         Route::post('/admin/pengumuman', [AnnouncementController::class, 'store'])->name('announcements.store');
+        Route::put('/admin/pengumuman/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
         Route::patch('/admin/pengumuman/{announcement}/status', [AnnouncementController::class, 'updateStatus'])->name('announcements.update-status');
     });
 
@@ -153,6 +154,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
 
     Route::middleware('permission:notification.manage')->group(function (): void {
         Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('/notifikasi/generate', [NotificationController::class, 'generate'])->name('notifications.generate');
     });
 
     Route::middleware('permission:zakat.view')->group(function (): void {
@@ -160,7 +162,9 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     });
     Route::middleware('permission:zakat.manage')->group(function (): void {
         Route::post('/zakat/muzakki', [ZakatController::class, 'storeMuzakki'])->name('zakat.muzakki.store');
-        Route::post('/zakat/distribusi', [ZakatController::class, 'storeDistribusi'])->name('zakat.distribusi.store');
+        Route::patch('/zakat/muzakki/{muzakki}/status', [ZakatController::class, 'updateMuzakkiStatus'])->name('zakat.muzakki.status');
+        Route::post('/zakat/mustahik', [ZakatController::class, 'storeMustahik'])->name('zakat.mustahik.store');
+        Route::post('/zakat/distribusi', [ZakatController::class, 'storeDistribution'])->name('zakat.distribusi.store');
     });
 
     Route::middleware('permission:wakaf.view')->group(function (): void {
@@ -170,6 +174,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         Route::post('/wakaf', [WakafController::class, 'storeRecord'])->name('wakaf.store');
         Route::post('/wakaf/wakif', [WakafController::class, 'storeWakif'])->name('wakaf.wakif.store');
         Route::post('/wakaf/penggunaan', [WakafController::class, 'storeUsage'])->name('wakaf.usage.store');
+        Route::patch('/wakaf/{record}/status', [WakafController::class, 'updateRecordStatus'])->name('wakaf.status');
         Route::put('/wakaf/{record}', [WakafController::class, 'updateRecord'])->name('wakaf.update');
         Route::delete('/wakaf/{record}', [WakafController::class, 'destroyRecord'])->name('wakaf.destroy');
     });

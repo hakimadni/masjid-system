@@ -31,6 +31,7 @@ const slots = useSlots()
 const page = usePage()
 const mobileOpen = ref(false)
 const searchOpen = ref(false)
+const searchQuery = ref("")
 const { openGuideBook, startTour } = useGuide()
 
 const auth = computed(() => page.props.auth ?? {})
@@ -53,6 +54,36 @@ const breadcrumbs = computed(() =>
 const isActive = (item) => isNavItemOrChildActive(item, currentRouteName.value, currentPath.value)
 const isChildActive = (child) => isNavItemActive(child, currentRouteName.value, currentPath.value)
 const childHref = (child) => route(child.route, child.tab ? { tab: child.tab } : undefined)
+const searchableNavItems = computed(() => {
+  const flat = []
+  navigation.value.forEach((item) => {
+    if (item.children?.length) {
+      item.children.forEach((child) => {
+        flat.push({
+          key: `${item.route}-${child.route}-${child.tab ?? ""}`,
+          label: `${item.label} — ${child.label}`,
+          group: item.group || item.label,
+          icon: child.icon || item.icon,
+          href: childHref(child),
+        })
+      })
+    } else {
+      flat.push({
+        key: item.route,
+        label: item.label,
+        group: item.group || "Menu",
+        icon: item.icon,
+        href: route(item.route),
+      })
+    }
+  })
+  const q = searchQuery.value.trim().toLowerCase()
+  if (!q) return flat
+  return flat.filter(
+    (entry) =>
+      entry.label.toLowerCase().includes(q) || entry.group.toLowerCase().includes(q)
+  )
+})
 const expandedGroups = ref(new Set())
 
 const syncExpandedGroups = () => {
@@ -234,10 +265,14 @@ watch([navigation, currentRouteName, currentPath], syncExpandedGroups, { immedia
                   <Menu class="h-4 w-4" />
                 </Button>
 
-                <div class="hidden min-w-0 flex-1 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 lg:flex dark:border-slate-700 dark:bg-slate-800/70">
+                <button
+                  type="button"
+                  @click="searchOpen = true"
+                  class="hidden min-w-0 flex-1 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-left transition hover:border-emerald-200 hover:bg-emerald-50/50 lg:flex dark:border-slate-700 dark:bg-slate-800/70 dark:hover:border-emerald-700"
+                >
                   <Search class="h-4 w-4 text-slate-400" />
-                  <span class="truncate text-sm text-slate-400">Pencarian modul, data peserta, atau transaksi</span>
-                </div>
+                  <span class="truncate text-sm text-slate-400">Cari menu atau modul...</span>
+                </button>
 
                 <div class="min-w-0 flex-1 lg:hidden">
                   <p class="truncate text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">MasjidOS</p>
@@ -329,6 +364,7 @@ watch([navigation, currentRouteName, currentPath], syncExpandedGroups, { immedia
         <div class="relative">
           <Search class="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <input
+            v-model="searchQuery"
             type="text"
             placeholder="Cari menu atau modul..."
             class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-500 dark:focus:bg-slate-800"
@@ -337,17 +373,22 @@ watch([navigation, currentRouteName, currentPath], syncExpandedGroups, { immedia
         <div class="space-y-1">
           <p class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider px-2">Menu Cepat</p>
           <div class="grid grid-cols-1 gap-1">
-            <template v-for="item in navigation" :key="item.route">
-              <Link
-                v-if="!item.children"
-                :href="route(item.route)"
-                @click="searchOpen = false"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-emerald-400"
-              >
-                <component :is="item.icon" class="h-4 w-4 text-slate-400 dark:text-slate-500" />
-                <span>{{ item.label }}</span>
-              </Link>
-            </template>
+            <Link
+              v-for="entry in searchableNavItems"
+              :key="entry.key"
+              :href="entry.href"
+              @click="searchOpen = false; searchQuery = ''"
+              class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-emerald-400"
+            >
+              <component :is="entry.icon" class="h-4 w-4 text-slate-400 dark:text-slate-500" />
+              <div class="min-w-0 flex-1">
+                <p class="truncate font-medium">{{ entry.label }}</p>
+                <p class="truncate text-[11px] text-slate-400 dark:text-slate-500">{{ entry.group }}</p>
+              </div>
+            </Link>
+            <p v-if="!searchableNavItems.length" class="px-3 py-6 text-center text-sm text-slate-500 dark:text-slate-400">
+              Menu "{{ searchQuery }}" tidak ditemukan.
+            </p>
           </div>
         </div>
       </div>

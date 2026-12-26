@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from "vue"
+import ConfirmDialog from "@/Components/ui/dialog/ConfirmDialog.vue"
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue"
 import DataTable from "@/Components/ui/table/DataTable.vue"
 import Card from "@/Components/ui/card/Card.vue"
@@ -30,10 +31,12 @@ const form = useForm({
 })
 const submit = () => form.post(route("distributions.store"))
 
-const deleteItem = (id) => {
-  if (confirm("Hapus distribusi ini?")) {
-    useForm({}).delete(route("distributions.destroy", id), { preserveScroll: true })
-  }
+const deleteConfirm = ref({ open: false, id: null })
+const deleteItem = (id) => { deleteConfirm.value = { open: true, id } }
+const confirmDelete = () => {
+  const id = deleteConfirm.value.id
+  deleteConfirm.value.open = false
+  if (id) useForm({}).delete(route("distributions.destroy", id), { preserveScroll: true })
 }
 
 const markDelivered = (id) => {
@@ -153,5 +156,6 @@ const slaughteringLabel = (s) => {
         </div>
       </div>
     </Dialog>
-  </AuthenticatedLayout>
+  <ConfirmDialog :open="deleteConfirm.open" title="Hapus Distribusi" description="Yakin ingin menghapus data distribusi daging ini?" confirm-text="Ya, Hapus" danger @update:open="deleteConfirm.open = $event" @confirm="confirmDelete" />
+</AuthenticatedLayout>
 </template>

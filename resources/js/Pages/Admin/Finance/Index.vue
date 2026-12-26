@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from "vue"
+import { computed, onMounted, ref } from "vue"
 import { Head, router, useForm, usePage } from "@inertiajs/vue3"
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue"
 import StatCard from "@/Components/qurban/StatCard.vue"
@@ -62,6 +62,16 @@ const rejectionForm = useForm({
 
 const createDialogOpen = ref(false)
 const detailDialog = ref({ open: false, item: null })
+
+onMounted(() => {
+  const params = new URLSearchParams(window.location.search)
+  const createType = params.get("create")
+  if (createType === "income" || createType === "expense") {
+    createForm.entry_type = createType
+    createForm.finance_category_id = ""
+    createDialogOpen.value = true
+  }
+})
 
 const openDetailDialog = (item) => {
   detailDialog.value.item = item

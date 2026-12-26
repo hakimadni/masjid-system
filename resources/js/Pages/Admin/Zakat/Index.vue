@@ -1,8 +1,9 @@
 <script setup>
-import { computed, ref } from "vue"
-import { Head, useForm, usePage, Link } from "@inertiajs/vue3"
+import { ref } from "vue"
+import { Head, useForm } from "@inertiajs/vue3"
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue"
 import StatCard from "@/Components/qurban/StatCard.vue"
+import PageHeader from "@/Components/ui/page/PageHeader.vue"
 import Card from "@/Components/ui/card/Card.vue"
 import CardHeader from "@/Components/ui/card/CardHeader.vue"
 import CardTitle from "@/Components/ui/card/CardTitle.vue"
@@ -10,6 +11,10 @@ import CardContent from "@/Components/ui/card/CardContent.vue"
 import Button from "@/Components/ui/button/Button.vue"
 import Dialog from "@/Components/ui/dialog/Dialog.vue"
 import Input from "@/Components/ui/input/Input.vue"
+import Select from "@/Components/ui/select/Select.vue"
+import Textarea from "@/Components/ui/textarea/Textarea.vue"
+import EmptyState from "@/Components/ui/empty/EmptyState.vue"
+import StatusBadge from "@/Components/ui/status/StatusBadge.vue"
 import { statusLabel } from "@/lib/labels"
 
 const props = defineProps({
@@ -34,7 +39,7 @@ const mustahikForm = useForm({
   name: "",
   phone: "",
   address: "",
-  category: "",
+  category: "fakir",
   notes: "",
 })
 
@@ -44,7 +49,7 @@ const distributionForm = useForm({
   money_amount: "",
   rice_amount: "",
   distribution_date: new Date().toISOString().slice(0, 10),
-  received: false,
+  received: true,
   notes: "",
 })
 
@@ -61,144 +66,313 @@ const formatCurrency = (value) =>
 
 const submitMuzakki = () => {
   muzakkiForm.post(route("zakat.muzakki.store"), {
+    preserveScroll: true,
     onSuccess: () => {
       showMuzakkiDialog.value = false
       muzakkiForm.reset()
-    }
+    },
   })
 }
 
 const submitMustahik = () => {
   mustahikForm.post(route("zakat.mustahik.store"), {
+    preserveScroll: true,
     onSuccess: () => {
       showMustahikDialog.value = false
       mustahikForm.reset()
-    }
+    },
   })
 }
 
 const submitDistribution = () => {
-  distributionForm.post(route("zakat.distribution.store"), {
+  distributionForm.post(route("zakat.distribusi.store"), {
+    preserveScroll: true,
     onSuccess: () => {
       showDistributionDialog.value = false
       distributionForm.reset()
-    }
+    },
   })
+}
+
+const updateMuzakkiStatus = (id, status) => {
+  useForm({ status }).patch(route("zakat.muzakki.status", id), { preserveScroll: true })
 }
 </script>
 
 <template>
   <Head title="Zakat" />
 
-  <AuthenticatedLayout>
-    <template #header>
-      <h2 class="text-xl font-semibold leading-tight text-slate-900">Zakat</h2>
-    </template>
+  <AuthenticatedLayout title="Zakat">
+    <div class="space-y-6">
+      <PageHeader
+        title="Pengelolaan Zakat"
+        description="Catat pembayar zakat (Muzakki), penerima yang berhak (Mustahik), dan penyalurannya dalam satu tempat."
+      >
+        <template #actions>
+          <Button @click="showMuzakkiDialog = true">Tambah Muzakki</Button>
+        </template>
+      </PageHeader>
 
-    <div class="py-6 space-y-6">
-      <!-- Summary Stats -->
-      <div class="grid md:grid-cols-4 gap-4">
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard title="Total Zakat Fitrah" :value="formatCurrency(summary.total_fitrah)" />
         <StatCard title="Total Zakat Mal" :value="formatCurrency(summary.total_mal)" />
         <StatCard title="Total Beras" :value="`${summary.total_rice || 0} kg`" />
-        <StatCard title="Dialihkan (Uang)" :value="formatCurrency(summary.distributed_money)" />
+        <StatCard title="Disalurkan (Uang)" :value="formatCurrency(summary.distributed_money)" />
       </div>
 
-      <!-- Muzakki List -->
-      
-
-      <!-- Mustahik & Distribution -->
-      <div class="grid md:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader class="flex flex-row items-center justify-between">
-            <CardTitle>Mustahik (Penerima Zakat)</CardTitle>
-            <Button @click="showMustahikDialog = true" size="sm">Tambah</Button>
-          </CardHeader>
-          <CardContent>
-            <ul class="space-y-2">
-              <li v-for="item in mustahik" :key="item.id" class="text-sm">
-                <strong>{{ item.name }}</strong> - {{ item.category }}
-              </li>
-              <li v-if="!mustahik.length" class="text-slate-500 text-center py-4">Belum ada mustahik</li>
-            </ul>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader class="flex flex-row items-center justify-between">
-            <CardTitle>Distribusi</CardTitle>
-            <Button @click="showDistributionDialog = true" size="sm">Tambah</Button>
-          </CardHeader>
-          <CardContent>
-            <ul class="space-y-2">
-              <li v-for="item in distributions" :key="item.id" class="text-sm">
-                <strong>{{ item.mustahik?.name ?? '-' }}</strong> - {{ formatCurrency(item.money_amount) }}
-              </li>
-              <li v-if="!distributions.length" class="text-slate-500 text-center py-4">Belum ada distribusi</li>
-            </ul>
-          </CardContent>
-        </Card>
-      </div>
-
-      <!-- Muzakki Dialog -->
-      <Dialog v-model:open="showMuzakkiDialog">
-        <form @submit.prevent="submitMuzakki" class="p-6">
-          <h3 class="text-lg font-semibold mb-4">Tambah Muzakki</h3>
-          <div class="space-y-3">
-            <Input v-model="muzakkiForm.name" placeholder="Nama muzakki" required />
-            <Input v-model="muzakkiForm.phone" placeholder="Telepon" />
-            <select v-model="muzakkiForm.zakat_type" class="w-full border rounded px-3 py-2">
-              <option value="fitrah">Fitrah</option>
-              <option value="mal">Mal</option>
-            </select>
-            <Input v-model="muzakkiForm.money_amount" type="number" step="1000" placeholder="Jumlah (Rp)" />
-            <Input v-model="muzakkiForm.rice_amount" type="number" step="0.1" placeholder="Beras (kg)" />
-            <Input v-model="muzakkiForm.payment_date" type="date" />
-            <Input v-model="muzakkiForm.notes" placeholder="Catatan" />
-            <Button type="submit" :disabled="muzakkiForm.processing">Simpan</Button>
+      <Card>
+        <CardHeader class="flex flex-row items-center justify-between gap-3">
+          <div>
+            <CardTitle>Daftar Muzakki (Pembayar Zakat)</CardTitle>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Konfirmasi pembayaran agar nominal uang otomatis tercatat di Kas Masuk.
+            </p>
           </div>
-        </form>
-      </Dialog>
-    </div>
-  
-    <MobileFab @click="createDialogOpen = true" />
-    <Dialog :open="createDialogOpen" @close="createDialogOpen = false">
-      <div class="p-5 max-h-[85vh] overflow-y-auto">
-        <CardHeader class="flex flex-row items-center justify-between">
-          <CardTitle>Muzakki (Pembayar Zakat)</CardTitle>
-          <Button @click="showMuzakkiDialog = true" size="sm">Tambah Muzakki</Button>
+          <Button size="sm" @click="showMuzakkiDialog = true">Tambah</Button>
         </CardHeader>
         <CardContent>
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-              <thead>
-                <tr class="border-b">
-                  <th class="text-left py-2">Nama</th>
-                  <th class="text-left py-2">Tipe</th>
-                  <th class="text-right py-2">Jumlah (Rp)</th>
-                  <th class="text-right py-2">Beras (kg)</th>
-                  <th class="text-center py-2">Status</th>
-                  <th class="text-center py-2">Tanggal</th>
+          <div v-if="muzakki.length" class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-700">
+              <thead class="text-xs uppercase text-slate-500">
+                <tr>
+                  <th class="px-3 py-2 text-left">Nama</th>
+                  <th class="px-3 py-2 text-left">Jenis</th>
+                  <th class="px-3 py-2 text-right">Uang</th>
+                  <th class="px-3 py-2 text-right">Beras</th>
+                  <th class="px-3 py-2 text-center">Status</th>
+                  <th class="px-3 py-2 text-center">Tanggal</th>
+                  <th class="px-3 py-2 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr v-for="item in muzakki" :key="item.id" class="border-b">
-                  <td class="py-2">{{ item.name }}</td>
-                  <td class="py-2 capitalize">{{ item.zakat_type }}</td>
-                  <td class="py-2 text-right">{{ formatCurrency(item.money_amount) }}</td>
-                  <td class="py-2 text-right">{{ item.rice_amount }}</td>
-                  <td class="py-2 text-center capitalize">{{ statusLabel(item.status) }}</td>
-                  <td class="py-2 text-center">{{ item.payment_date }}</td>
-                </tr>
-                <tr v-if="!muzakki.length">
-                  <td colspan="6" class="py-8 text-center text-slate-500">Belum ada data muzakki</td>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                <tr v-for="item in muzakki" :key="item.id">
+                  <td class="px-3 py-2.5">
+                    <p class="font-medium text-slate-900 dark:text-slate-100">{{ item.name }}</p>
+                    <p v-if="item.phone" class="text-xs text-slate-500">{{ item.phone }}</p>
+                  </td>
+                  <td class="px-3 py-2.5 capitalize">{{ item.zakat_type }}</td>
+                  <td class="px-3 py-2.5 text-right">{{ formatCurrency(item.money_amount) }}</td>
+                  <td class="px-3 py-2.5 text-right">{{ item.rice_amount || 0 }} kg</td>
+                  <td class="px-3 py-2.5 text-center">
+                    <StatusBadge :status="item.status || 'pending'" />
+                  </td>
+                  <td class="px-3 py-2.5 text-center text-slate-600 dark:text-slate-400">{{ item.payment_date }}</td>
+                  <td class="px-3 py-2.5 text-right">
+                    <Button
+                      v-if="item.status !== 'confirmed'"
+                      size="sm"
+                      variant="outline"
+                      @click="updateMuzakkiStatus(item.id, 'confirmed')"
+                    >
+                      Konfirmasi
+                    </Button>
+                    <span v-else class="text-xs text-slate-400">{{ statusLabel(item.status) }}</span>
+                  </td>
                 </tr>
               </tbody>
             </table>
           </div>
+          <EmptyState
+            v-else
+            title="Belum ada data muzakki"
+            description="Tambahkan pembayar zakat fitrah atau zakat mal pertama untuk mulai mencatat."
+          />
         </CardContent>
+      </Card>
+
+      <div class="grid gap-6 md:grid-cols-2">
+        <Card>
+          <CardHeader class="flex flex-row items-center justify-between gap-3">
+            <CardTitle>Mustahik (Penerima Zakat)</CardTitle>
+            <Button size="sm" @click="showMustahikDialog = true">Tambah</Button>
+          </CardHeader>
+          <CardContent>
+            <ul v-if="mustahik.length" class="divide-y divide-slate-100 dark:divide-slate-800">
+              <li v-for="item in mustahik" :key="item.id" class="py-2.5 text-sm">
+                <p class="font-medium text-slate-900 dark:text-slate-100">{{ item.name }}</p>
+                <p class="text-xs text-slate-500 capitalize">{{ item.category }} <span v-if="item.address">• {{ item.address }}</span></p>
+              </li>
+            </ul>
+            <EmptyState
+              v-else
+              title="Belum ada mustahik"
+              description="Daftarkan penerima yang berhak menerima zakat terlebih dahulu."
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader class="flex flex-row items-center justify-between gap-3">
+            <CardTitle>Riwayat Penyaluran</CardTitle>
+            <Button size="sm" :disabled="!mustahik.length" @click="showDistributionDialog = true">Salurkan</Button>
+          </CardHeader>
+          <CardContent>
+            <ul v-if="distributions.length" class="divide-y divide-slate-100 dark:divide-slate-800">
+              <li v-for="item in distributions" :key="item.id" class="py-2.5 text-sm flex items-start justify-between gap-3">
+                <div>
+                  <p class="font-medium text-slate-900 dark:text-slate-100">{{ item.mustahik?.name ?? '-' }}</p>
+                  <p class="text-xs text-slate-500 capitalize">{{ item.zakat_type }} • {{ item.distribution_date }}</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-medium text-slate-900 dark:text-slate-100">{{ formatCurrency(item.money_amount) }}</p>
+                  <p v-if="Number(item.rice_amount) > 0" class="text-xs text-slate-500">{{ item.rice_amount }} kg beras</p>
+                </div>
+              </li>
+            </ul>
+            <EmptyState
+              v-else
+              title="Belum ada penyaluran"
+              description="Penyaluran zakat ke mustahik akan tercatat di sini."
+            />
+          </CardContent>
+        </Card>
       </div>
+    </div>
+
+    <Dialog :open="showMuzakkiDialog" @close="showMuzakkiDialog = false">
+      <form @submit.prevent="submitMuzakki" class="space-y-4 p-6">
+        <h3 class="text-lg font-semibold">Tambah Muzakki</h3>
+        <div class="space-y-3">
+          <div>
+            <label class="mb-1 block text-sm font-medium">Nama Lengkap</label>
+            <Input v-model="muzakkiForm.name" placeholder="Nama pembayar zakat" required />
+            <p v-if="muzakkiForm.errors.name" class="mt-1 text-xs text-rose-600">{{ muzakkiForm.errors.name }}</p>
+          </div>
+          <div>
+            <label class="mb-1 block text-sm font-medium">Nomor HP (Opsional)</label>
+            <Input v-model="muzakkiForm.phone" placeholder="08..." />
+          </div>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label class="mb-1 block text-sm font-medium">Jenis Zakat</label>
+              <Select v-model="muzakkiForm.zakat_type">
+                <option value="fitrah">Zakat Fitrah</option>
+                <option value="mal">Zakat Mal</option>
+              </Select>
+            </div>
+            <div>
+              <label class="mb-1 block text-sm font-medium">Bentuk Pembayaran</label>
+              <Select v-model="muzakkiForm.payment_form">
+                <option value="uang">Uang</option>
+                <option value="beras">Beras</option>
+              </Select>
+            </div>
+          </div>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label class="mb-1 block text-sm font-medium">Jumlah Uang (Rp)</label>
+              <Input v-model="muzakkiForm.money_amount" type="number" min="0" step="1000" placeholder="0" />
+            </div>
+            <div>
+              <label class="mb-1 block text-sm font-medium">Jumlah Beras (kg)</label>
+              <Input v-model="muzakkiForm.rice_amount" type="number" min="0" step="0.1" placeholder="0" />
+            </div>
+          </div>
+          <div>
+            <label class="mb-1 block text-sm font-medium">Tanggal Bayar</label>
+            <Input v-model="muzakkiForm.payment_date" type="date" required />
+          </div>
+          <div>
+            <label class="mb-1 block text-sm font-medium">Catatan</label>
+            <Textarea v-model="muzakkiForm.notes" :rows="2" placeholder="Opsional" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <Button type="button" variant="outline" @click="showMuzakkiDialog = false">Batal</Button>
+          <Button type="submit" :disabled="muzakkiForm.processing">
+            {{ muzakkiForm.processing ? "Menyimpan..." : "Simpan" }}
+          </Button>
+        </div>
+      </form>
+    </Dialog>
+
+    <Dialog :open="showMustahikDialog" @close="showMustahikDialog = false">
+      <form @submit.prevent="submitMustahik" class="space-y-4 p-6">
+        <h3 class="text-lg font-semibold">Tambah Mustahik</h3>
+        <div class="space-y-3">
+          <div>
+            <label class="mb-1 block text-sm font-medium">Nama Penerima</label>
+            <Input v-model="mustahikForm.name" placeholder="Nama lengkap" required />
+            <p v-if="mustahikForm.errors.name" class="mt-1 text-xs text-rose-600">{{ mustahikForm.errors.name }}</p>
+          </div>
+          <div>
+            <label class="mb-1 block text-sm font-medium">Golongan (Asnaf)</label>
+            <Select v-model="mustahikForm.category">
+              <option value="fakir">Fakir</option>
+              <option value="miskin">Miskin</option>
+              <option value="amil">Amil</option>
+              <option value="mualaf">Mualaf</option>
+              <option value="riqab">Riqab</option>
+              <option value="gharim">Gharim</option>
+              <option value="fisabilillah">Fisabilillah</option>
+              <option value="ibnu_sabil">Ibnu Sabil</option>
+            </Select>
+          </div>
+          <div>
+            <label class="mb-1 block text-sm font-medium">Nomor HP (Opsional)</label>
+            <Input v-model="mustahikForm.phone" placeholder="08..." />
+          </div>
+          <div>
+            <label class="mb-1 block text-sm font-medium">Alamat</label>
+            <Textarea v-model="mustahikForm.address" :rows="2" placeholder="RT/RW atau alamat singkat" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <Button type="button" variant="outline" @click="showMustahikDialog = false">Batal</Button>
+          <Button type="submit" :disabled="mustahikForm.processing">
+            {{ mustahikForm.processing ? "Menyimpan..." : "Simpan" }}
+          </Button>
+        </div>
+      </form>
+    </Dialog>
+
+    <Dialog :open="showDistributionDialog" @close="showDistributionDialog = false">
+      <form @submit.prevent="submitDistribution" class="space-y-4 p-6">
+        <h3 class="text-lg font-semibold">Salurkan Zakat</h3>
+        <div class="space-y-3">
+          <div>
+            <label class="mb-1 block text-sm font-medium">Penerima (Mustahik)</label>
+            <Select v-model="distributionForm.mustahik_id" required>
+              <option value="">Pilih Penerima</option>
+              <option v-for="person in mustahik" :key="person.id" :value="person.id">
+                {{ person.name }} ({{ person.category }})
+              </option>
+            </Select>
+            <p v-if="distributionForm.errors.mustahik_id" class="mt-1 text-xs text-rose-600">{{ distributionForm.errors.mustahik_id }}</p>
+          </div>
+          <div>
+            <label class="mb-1 block text-sm font-medium">Jenis Zakat</label>
+            <Select v-model="distributionForm.zakat_type">
+              <option value="fitrah">Zakat Fitrah</option>
+              <option value="mal">Zakat Mal</option>
+            </Select>
+          </div>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label class="mb-1 block text-sm font-medium">Uang (Rp)</label>
+              <Input v-model="distributionForm.money_amount" type="number" min="0" step="1000" placeholder="0" />
+            </div>
+            <div>
+              <label class="mb-1 block text-sm font-medium">Beras (kg)</label>
+              <Input v-model="distributionForm.rice_amount" type="number" min="0" step="0.1" placeholder="0" />
+            </div>
+          </div>
+          <div>
+            <label class="mb-1 block text-sm font-medium">Tanggal Penyaluran</label>
+            <Input v-model="distributionForm.distribution_date" type="date" required />
+          </div>
+          <div>
+            <label class="mb-1 block text-sm font-medium">Catatan</label>
+            <Textarea v-model="distributionForm.notes" :rows="2" placeholder="Opsional" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <Button type="button" variant="outline" @click="showDistributionDialog = false">Batal</Button>
+          <Button type="submit" :disabled="distributionForm.processing">
+            {{ distributionForm.processing ? "Menyimpan..." : "Simpan" }}
+          </Button>
+        </div>
+      </form>
     </Dialog>
   </AuthenticatedLayout>
-
 </template>

@@ -99,7 +99,7 @@ const donationChartData = computed(() => {
         <div class="grid grid-cols-6 md:grid-cols-12 gap-3 sm:gap-4 w-full min-w-0">
           
           <!-- Primary Actions (Half width each on mobile, Half width on desktop) -->
-          <Link :href="route('finance.index')" data-tour="income-card" class="col-span-3 md:col-span-6 min-w-0 group relative flex flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-500 to-emerald-700 p-4 sm:p-6 text-white shadow-xl shadow-emerald-900/10 active:scale-[0.98] transition-all border border-emerald-400/30 hover:shadow-emerald-900/20">
+          <Link :href="route('finance.index', { create: 'income' })" data-tour="income-card" class="col-span-3 md:col-span-6 min-w-0 group relative flex flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-500 to-emerald-700 p-4 sm:p-6 text-white shadow-xl shadow-emerald-900/10 active:scale-[0.98] transition-all border border-emerald-400/30 hover:shadow-emerald-900/20">
             <div class="flex justify-between items-start mb-4 sm:mb-6">
               <div class="rounded-2xl bg-white/20 p-3 backdrop-blur-md">
                 <svg class="h-6 w-6 sm:h-8 sm:w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
@@ -112,7 +112,7 @@ const donationChartData = computed(() => {
             </div>
           </Link>
 
-          <Link :href="route('finance.index')" data-tour="expense-card" class="col-span-3 md:col-span-6 min-w-0 group relative flex flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-rose-500 to-rose-700 p-4 sm:p-6 text-white shadow-xl shadow-rose-900/10 active:scale-[0.98] transition-all border border-rose-400/30 hover:shadow-rose-900/20">
+          <Link :href="route('finance.index', { create: 'expense' })" data-tour="expense-card" class="col-span-3 md:col-span-6 min-w-0 group relative flex flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-rose-500 to-rose-700 p-4 sm:p-6 text-white shadow-xl shadow-rose-900/10 active:scale-[0.98] transition-all border border-rose-400/30 hover:shadow-rose-900/20">
             <div class="flex justify-between items-start mb-4 sm:mb-6">
               <div class="rounded-2xl bg-white/20 p-3 backdrop-blur-md">
                 <svg class="h-6 w-6 sm:h-8 sm:w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" /></svg>
@@ -209,13 +209,25 @@ const donationChartData = computed(() => {
 
 
 
-      <div class="hidden md:grid gap-6 xl:grid-cols-2">
+      <div class="grid gap-6 xl:grid-cols-2">
         <Card class="p-0">
-          <div class="border-b border-slate-200 px-5 py-4">
-            <p class="text-sm font-semibold text-slate-900">Transaksi Terbaru</p>
+          <div class="border-b border-slate-200 dark:border-slate-800 px-5 py-4">
+            <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">Transaksi Terbaru</p>
           </div>
           <div class="p-5">
-            <DataTable v-if="recentFinance.length">
+            <DataTable v-if="recentFinance.length" :data="recentFinance">
+              <template #mobile-card="{ item }">
+                <div class="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-700 dark:bg-slate-800/70">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="font-semibold text-slate-900 dark:text-slate-100 truncate">{{ item.title }}</p>
+                      <p class="text-xs text-slate-500 dark:text-slate-400">{{ item.category || "-" }}</p>
+                    </div>
+                    <StatusBadge :status="item.status" />
+                  </div>
+                  <p class="mt-2 text-sm font-medium text-slate-700 dark:text-slate-200">{{ formatCurrency(item.amount) }}</p>
+                </div>
+              </template>
               <thead class="bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
                   <th class="px-4 py-3 text-left">Judul</th>
@@ -262,10 +274,10 @@ const donationChartData = computed(() => {
         </Card>
       </div>
 
-      <div class="hidden md:grid gap-6 xl:grid-cols-2">
+      <div class="grid gap-6 xl:grid-cols-2">
         <Card class="p-0">
-          <div class="border-b border-slate-200 px-5 py-4">
-            <p class="text-sm font-semibold text-slate-900">Jadwal Terdekat</p>
+          <div class="border-b border-slate-200 dark:border-slate-800 px-5 py-4">
+            <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">Jadwal Terdekat</p>
           </div>
           <div class="space-y-3 p-5">
             <div v-if="upcomingSchedules.length === 0">

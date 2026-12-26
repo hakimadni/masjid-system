@@ -143,7 +143,16 @@ const updateStatus = (savingId, status) => {
 
       
 
-      <DataTable>
+      <DataTable :data="savings.data">
+        <template #mobile-card="{ item }">
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/70">
+            <div class="flex items-start justify-between gap-2">
+              <p class="font-semibold text-slate-900 dark:text-slate-100 truncate">{{ item.user?.name ?? `User #${item.user_id}` }}</p>
+              <span class="text-xs font-medium text-emerald-700 dark:text-emerald-400">{{ formatCurrency(item.current_balance) }}</span>
+            </div>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Target: {{ formatCurrency(item.target_amount) }} • Sisa: {{ formatCurrency(item.remaining_amount) }}</p>
+          </div>
+        </template>
         <thead class="bg-slate-50 text-xs uppercase text-slate-500">
           <tr>
             <th class="px-4 py-3 text-left">Pengguna</th>

@@ -38,7 +38,22 @@ const props = defineProps({
       <Card class="p-0">
         <div class="border-b border-slate-200 px-5 py-4"><p class="text-sm font-semibold text-slate-900">Daftar Menunggu Persetujuan</p></div>
         <div class="p-5">
-          <DataTable v-if="financeEntries.data.length">
+          <DataTable v-if="financeEntries.data.length" :data="financeEntries.data">
+            <template #mobile-card="{ item }">
+              <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/70">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="font-semibold text-slate-900 dark:text-slate-100 truncate">{{ item.title }}</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">{{ item.category }} • {{ item.transaction_date }}</p>
+                  </div>
+                  <StatusBadge :status="item.status" />
+                </div>
+                <div class="mt-3 flex items-center justify-between gap-2">
+                  <span class="text-sm font-semibold text-slate-900 dark:text-slate-100"><MoneyDisplay :value="item.amount" /></span>
+                  <Link :href="route('finance.show', item.id)"><Button size="sm" variant="outline">Rincian</Button></Link>
+                </div>
+              </div>
+            </template>
             <thead class="bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
                 <th class="px-4 py-3 text-left">Transaksi</th>

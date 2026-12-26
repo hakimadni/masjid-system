@@ -187,7 +187,7 @@ const submitReject = () => {
             <option value="">Semua status</option>
             <option value="draft">Draf</option>
             <option value="pending">Menunggu</option>
-            <option value="confirmed">Confirmed</option>
+            <option value="confirmed">Dikonfirmasi</option>
             <option value="rejected">Ditolak</option>
           </Select>
           <Select v-model="filterForm.method">
@@ -367,7 +367,7 @@ const submitReject = () => {
             <Select v-model="createForm.status">
               <option value="draft">Draf</option>
               <option value="pending">Menunggu</option>
-              <option value="confirmed">Confirmed</option>
+              <option value="confirmed">Dikonfirmasi</option>
             </Select>
             <p v-if="errorFor('status')" class="mt-1 text-xs text-rose-600">{{ errorFor("status") }}</p>
           </div>

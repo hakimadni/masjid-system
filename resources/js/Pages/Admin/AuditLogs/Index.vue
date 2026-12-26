@@ -24,7 +24,17 @@ defineProps({
             </CardHeader>
             <CardContent>
                 <div class="overflow-x-auto">
-                    <Table>
+                    <Table :data="logs.data">
+                        <template #mobile-card="{ item }">
+                            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/70">
+                                <div class="flex items-start justify-between gap-2">
+                                    <p class="font-semibold text-slate-900 dark:text-slate-100">{{ item.action }}</p>
+                                    <span class="text-xs text-slate-500 dark:text-slate-400">{{ item.created_at }}</span>
+                                </div>
+                                <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">{{ item.entity_type }} #{{ item.entity_id }}</p>
+                                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ item.user_name }} • IP: {{ item.ip_address ?? '-' }}</p>
+                            </div>
+                        </template>
                         <thead>
                             <tr>
                                 <th class="px-4 py-2 text-left">Waktu</th>
