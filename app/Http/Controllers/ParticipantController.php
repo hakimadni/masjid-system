@@ -24,7 +24,7 @@ class ParticipantController extends Controller
     public function show(Request $request, Participant $participant): InertiaResponse
     {
         abort_unless($participant->mosque_id === $request->user()->mosque_id, 404);
-        $participant->load(['animal', 'qurbanSaving']);
+        $participant->load(['animal', 'qurbanSaving.user:id,name']);
 
         return Inertia::render('Participants/Show', [
             'participant' => (new ParticipantResource($participant))->resolve(),
@@ -37,7 +37,7 @@ class ParticipantController extends Controller
     {
         $participants = Participant::query()
             ->where('mosque_id', $request->user()->mosque_id)
-            ->with(['animal', 'qurbanSaving'])
+            ->with(['animal', 'qurbanSaving.user:id,name'])
             ->latest()
             ->paginate(15);
 

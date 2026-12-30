@@ -31,7 +31,10 @@ const form = useForm({
 const submitCreate = () => {
   form.post(route("donation-categories.store"), {
     preserveScroll: true,
-    onSuccess: () => form.reset(),
+    onSuccess: () => {
+      createDialogOpen.value = false
+      form.reset()
+    },
   })
 }
 
@@ -59,7 +62,11 @@ const submitDelete = () => {
       <PageHeader
         title="Kategori Donasi"
         description="Kelola daftar program donasi yang tersedia di form pencatatan."
-      />
+      >
+        <template #actions>
+          <Button class="hidden md:inline-flex" @click="createDialogOpen = true">Tambah Kategori</Button>
+        </template>
+      </PageHeader>
 
       
 
@@ -112,7 +119,7 @@ const submitDelete = () => {
             <p v-if="$page.props.errors.description" class="mt-1 text-xs text-rose-600">{{ $page.props.errors.description }}</p>
           </div>
           <div class="md:col-span-2 flex justify-end">
-            <Button :disabled="form.processing">
+            <Button type="submit" :disabled="form.processing">
               {{ form.processing ? "Menyimpan..." : "Simpan Kategori" }}
             </Button>
           </div>

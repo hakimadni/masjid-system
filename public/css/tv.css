@@ -1,4 +1,4 @@
-/* TV Display Fixed-Canvas Scaling and Defect Fixes */
+/* TV Display Fixed-Canvas — Matured for 32-inch TV Mounted ~2.5m High */
 html, body {
     margin: 0;
     padding: 0;
@@ -7,6 +7,7 @@ html, body {
     height: 100%;
     background-color: #f8ffe9;
     font-family: "Poppins", sans-serif;
+    -webkit-font-smoothing: antialiased;
 }
 
 #tvCanvas {
@@ -20,41 +21,86 @@ html, body {
     background-color: #f8ffe9;
 }
 
+.is-hidden {
+    display: none !important;
+}
+
 .tv-wrapper {
     width: 1920px;
     height: 1080px;
-    padding: 25px 35px;
+    padding: 0;
     display: flex;
     flex-direction: row;
     justify-content: space-between;
     box-sizing: border-box;
-    gap: 30px;
+    gap: 26px;
 }
 
-/* Left Sidebar Panel (~25% width) */
+/* =====================================================================
+ * LEFT SIDEBAR (360px wide — readable from 6m at 2.5m viewing angle)
+ * ===================================================================== */
 .tv-sidebar {
-    width: 440px;
-    flex: 0 0 440px;
+    width: 360px;
+    flex: 0 0 360px;
+    height: 100%;
+    padding: 16px 0 16px 18px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-prayers-view {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     height: 100%;
+    gap: 10px;
 }
 
+.sidebar-spotlight-view {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    gap: 14px;
+}
+
+/* Switch Sidebar & Floating Card cleanly in Spotlight Modes */
+#tvCanvas[data-effective-mode="kajian"] .sidebar-prayers-view,
+#tvCanvas[data-effective-mode="jumat"] .sidebar-prayers-view {
+    display: none;
+}
+
+#tvCanvas[data-effective-mode="kajian"] .sidebar-spotlight-view,
+#tvCanvas[data-effective-mode="jumat"] .sidebar-spotlight-view {
+    display: flex;
+}
+
+/* Hide floating right card in Spotlight & Full-Width Finance slides */
+#tvCanvas[data-effective-mode="kajian"] .floating-card,
+#tvCanvas[data-effective-mode="jumat"] .floating-card,
+#tvCanvas[data-effective-mode="laporan"] .floating-card,
+.carousel-slide-container:has(.finance-slide.active) .floating-card {
+    display: none !important;
+}
+
+/* Standard 6 Prayer Cards */
 .card-prayer {
-    background-color: #596843 !important;
+    background-color: #7c8767 !important;
     color: #f8ffe9 !important;
     border-radius: 20px !important;
     border: none !important;
-    height: 142px !important;
-    margin-bottom: 6px !important;
-    transition: all 0.4s ease-in-out;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto !important;
+    margin-bottom: 0 !important;
+    transition: all 0.35s ease-in-out;
+    box-shadow: none !important;
     overflow: hidden;
 }
 
 .card-prayer .card-body {
-    padding: 12px 18px !important;
+    padding: 14px 20px !important;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -62,56 +108,226 @@ html, body {
     box-sizing: border-box;
 }
 
+.prayer-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.prayer-row-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    width: 100%;
+    gap: 8px;
+}
+
 .card-prayer .prayer {
-    font-size: 20px;
-    font-weight: 500;
+    font-size: 26px;
+    font-weight: 600;
     color: #f8ffe9;
     margin: 0 !important;
-    line-height: 1.2;
+    line-height: 1.15;
 }
 
 .card-prayer .prayer-time-text {
-    font-size: 56px;
+    font-size: 58px;
     font-weight: 700;
-    line-height: 1;
+    line-height: 0.96;
     font-family: "Poppins", sans-serif;
     font-variant-numeric: tabular-nums;
     color: #f8ffe9;
     margin: 0 !important;
+    letter-spacing: -0.02em;
+}
+
+.iqomah-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 11px;
+    border-radius: 10px;
+    background-color: rgba(248, 255, 233, 0.2);
+    color: #f8ffe9;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.1;
+    white-space: nowrap;
+    margin-bottom: 4px;
+    font-variant-numeric: tabular-nums;
 }
 
 .prayer-icon {
     width: auto;
-    height: 38px;
-    max-width: 42px;
+    height: 44px;
+    max-width: 48px;
     object-fit: contain;
 }
 
-/* Active Prayer Highlight */
+/* Active Prayer Highlight — Deeper Olive, Taller, High Contrast Border */
 .card-prayer.active-prayer {
-    background-color: #6B7D57 !important;
-    height: 172px !important;
-    box-shadow: inset 0 0 0 2px rgba(248, 255, 233, 0.9), 0 8px 24px rgba(0,0,0,0.25) !important;
+    background-color: #4f603b !important;
+    flex: 1.48 1 0;
+    box-shadow: inset 0 0 0 3px rgba(248, 255, 233, 0.9) !important;
     z-index: 10;
 }
 
 .card-prayer.active-prayer .prayer {
-    font-size: 24px;
+    font-size: 32px;
     font-weight: 700;
 }
 
 .card-prayer.active-prayer .prayer-time-text {
-    font-size: 74px;
-    font-weight: 700;
+    font-size: 76px;
+    font-weight: 800;
 }
 
 .card-prayer.active-prayer .prayer-icon {
-    height: 46px;
+    height: 58px;
+    max-width: 64px;
 }
 
-/* Right Main Area (~75% width) */
+.card-prayer.active-prayer .iqomah-badge {
+    background-color: #d6eaad;
+    color: #2c381f;
+    font-weight: 700;
+    font-size: 20px;
+}
+
+/* Spotlight Sidebar Stack (Kajian & Jumat Modes) */
+.spotlight-portrait-card {
+    flex: 1.55 1 0;
+    min-height: 0;
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+    background-color: #3f4e2f;
+    border: 3px solid rgba(84, 100, 63, 0.35);
+    box-shadow: 0 8px 22px rgba(22, 30, 15, 0.14);
+}
+
+.spotlight-portrait-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+}
+
+.spotlight-portrait-fallback {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    background: linear-gradient(180deg, #4e6138 0%, #2c3820 100%);
+}
+
+.portrait-svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.portrait-placeholder-tag {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(22, 30, 15, 0.72);
+    color: #f8ffe9;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: 18px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.spotlight-speaker-card {
+    flex: 0.62 1 0;
+    min-height: 0;
+    background-color: #7c8767;
+    color: #f8ffe9;
+    border-radius: 22px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.spotlight-role-label {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #e4f2c7;
+    margin-bottom: 6px;
+}
+
+.spotlight-speaker-name {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #f8ffe9;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.spotlight-countdown-card {
+    flex: 0.72 1 0;
+    min-height: 0;
+    background-color: #4f603b;
+    color: #f8ffe9;
+    border-radius: 22px;
+    border: 3px solid rgba(248, 255, 233, 0.85);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.spotlight-countdown-kicker {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #dcecb9;
+}
+
+.spotlight-countdown-name {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: #f8ffe9;
+    margin: 2px 0 4px 0;
+}
+
+.spotlight-countdown-timer {
+    font-size: 62px;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: #f8ffe9;
+    letter-spacing: -0.01em;
+}
+
+/* =====================================================================
+ * RIGHT MAIN AREA
+ * ===================================================================== */
 .tv-main-content {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -119,233 +335,1368 @@ html, body {
     position: relative;
 }
 
-/* Top Marquee Header */
+/* Top Marquee Bar — Taller & Bolder for 2.5m Height */
 .tv-header-bar {
-    background-color: #B6C18D;
-    border-radius: 20px;
-    height: 60px;
+    background-color: #b7c296;
+    border-radius: 0;
+    height: 62px;
+    flex: 0 0 62px;
     display: flex;
     align-items: center;
-    padding: 0 30px;
-    margin-bottom: 25px;
+    padding: 0 34px;
+    margin-bottom: 16px;
 }
 
-/* Carousel / Hero Photo Container */
+.marquee-container {
+    overflow: hidden;
+    white-space: nowrap;
+    width: 100%;
+}
+
+.marquee-text {
+    font-size: 28px;
+    font-weight: 600;
+    color: #1f2715;
+    margin: 0;
+    display: inline-block;
+    line-height: 1.2;
+}
+
+.marquee-text.is-scrolling {
+    animation-name: tvMarquee;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+@keyframes tvMarquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+/* Hero Container */
 .carousel-slide-container {
     flex: 1;
+    min-height: 0;
     position: relative;
-    border-radius: 35px;
+    border-radius: 30px;
     overflow: hidden;
     background-color: #1a2310;
-    margin-bottom: 25px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    margin: 0 20px 20px 0;
+    border: 3px solid #161d10;
+    box-shadow: none;
 }
 
 .fade-slide {
     opacity: 0;
-    transition: opacity 1s ease-in-out;
+    transition: opacity 0.9s ease-in-out;
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    pointer-events: none;
 }
 
 .fade-slide.active {
     opacity: 1;
+    pointer-events: auto;
 }
 
-/* Floating Card / Countdown Overlay on Hero */
+.png-slide {
+    background-color: #1a2310;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hero-media-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Floating Card / Countdown Overlay (Normal / Laporan / Media) */
 .floating-card {
     position: absolute;
-    top: 420px;
-    right: 0;
-    width: 480px;
-    height: 190px;
+    top: 46%;
+    right: -2px;
+    width: 490px;
+    min-height: 224px;
     z-index: 1050;
-    background-color: #596843;
+    background-color: #4f603b;
     color: #f8ffe9;
-    border-radius: 25px 0 0 25px;
-    box-shadow: -5px 10px 25px rgba(0, 0, 0, 0.3);
-    padding: 20px 30px;
+    border-radius: 28px 0 0 28px;
+    border: 2px solid rgba(248, 255, 233, 0.45);
+    border-right: none;
+    box-shadow: -8px 12px 28px rgba(0, 0, 0, 0.24);
+    padding: 24px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+.floating-kicker {
+    font-size: 20px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #dcecb9;
+    margin-bottom: 2px;
+}
+
+.floating-card #prayerName {
+    font-family: "Poppins", sans-serif !important;
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1.05;
+    color: #f8ffe9;
+    margin: 2px 0 4px 0;
+}
+
+.floating-card #countdown {
+    font-family: "Poppins", sans-serif !important;
+    font-size: 86px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    color: #f8ffe9;
+    margin: 0;
+}
+
+/* =====================================================================
+ * SPOTLIGHT HERO STAGE (Kajian & Jumat Modes)
+ * ===================================================================== */
+.spotlight-slide {
+    background-size: cover;
+    background-position: center;
+}
+
+.spotlight-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        98deg,
+        rgba(20, 29, 13, 0.94) 0%,
+        rgba(33, 46, 22, 0.84) 56%,
+        rgba(20, 29, 13, 0.52) 100%
+    );
+}
+
+.spotlight-stage {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    padding: 46px 58px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.spotlight-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.spotlight-mode-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 12px 24px;
+    border-radius: 999px;
+    background-color: #d6eaad;
+    color: #202b14;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+
+.spotlight-contact-pills {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.contact-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    background: rgba(248, 255, 233, 0.16);
+    border: 1.5px solid rgba(248, 255, 233, 0.35);
+    color: #f8ffe9;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.spotlight-hero-body {
+    display: flex;
+    align-items: center;
+    gap: 44px;
+    margin: auto 0;
+}
+
+.spotlight-poster-frame {
+    flex: 0 0 270px;
+    width: 270px;
+    height: 365px;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 4px solid rgba(248, 255, 233, 0.85);
+    background-color: #161d10;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+}
+
+.spotlight-poster-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.spotlight-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.spotlight-title {
+    font-size: 64px;
+    font-weight: 800;
+    line-height: 1.12;
+    color: #f8ffe9;
+    margin: 0 0 20px 0;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.spotlight-subtitle {
+    font-size: 36px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #e4f2c7;
+    margin: 0 0 30px 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.spotlight-meta-bar {
+    display: inline-flex;
+    align-items: center;
+    padding: 16px 28px;
+    border-radius: 18px;
+    background: rgba(79, 96, 59, 0.9);
+    border: 2px solid rgba(214, 234, 173, 0.45);
+}
+
+.spotlight-meta-item {
+    font-size: 28px;
+    font-weight: 600;
+    color: #f8ffe9;
+}
+
+.spotlight-jumat-officers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 12px;
+}
+
+.officer-chip {
+    background: rgba(79, 96, 59, 0.92);
+    border: 2px solid rgba(214, 234, 173, 0.45);
+    border-radius: 20px;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.officer-chip-role {
+    font-size: 20px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #d6eaad;
+}
+
+.officer-chip-name {
+    font-size: 28px;
+    font-weight: 700;
+    color: #f8ffe9;
+    line-height: 1.2;
+}
+
+/* =====================================================================
+ * INFO SLIDES (Agenda & Officers) — Reserve 520px Right for Floating Card
+ * ===================================================================== */
+.info-slide-content {
+    background: linear-gradient(145deg, #6b7a57 0%, #5b6948 100%);
+    color: #f8ffe9;
+    border-radius: 26px;
+    padding: 40px 525px 40px 52px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+.slide-kicker {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(214, 234, 173, 0.22);
+    color: #e4f2c7;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.info-slide-content h2 {
+    font-family: "Poppins", sans-serif;
+    font-weight: 800;
+    font-size: 46px;
+    color: #f8ffe9;
+    margin: 0 0 26px 0;
+    line-height: 1.15;
+}
+
+.agenda-list,
+.officers-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.agenda-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: rgba(34, 46, 23, 0.42);
+    border: 2px solid rgba(248, 255, 233, 0.18);
+    border-radius: 20px;
+    padding: 18px 22px;
+}
+
+.agenda-date-box {
+    flex: 0 0 92px;
+    height: 92px;
+    border-radius: 16px;
+    background: #d6eaad;
+    color: #202b14;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.agenda-day {
+    font-size: 38px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.agenda-month {
+    font-size: 20px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-top: 4px;
+}
+
+.agenda-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.agenda-title {
+    font-size: 30px;
+    font-weight: 700;
+    color: #f8ffe9;
+    line-height: 1.22;
+    margin-bottom: 6px;
+}
+
+.agenda-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 22px;
+    font-weight: 500;
+    color: #e4f2c7;
+}
+
+.officer-row-card {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    background: rgba(34, 46, 23, 0.42);
+    border: 2px solid rgba(248, 255, 233, 0.18);
+    border-radius: 20px;
+    padding: 18px 24px;
+}
+
+.officer-prayer-badge {
+    flex: 0 0 140px;
+    text-align: center;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #d6eaad;
+    color: #202b14;
+    font-size: 26px;
+    font-weight: 800;
+}
+
+.officer-cols {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+}
+
+.officer-col-label {
+    display: block;
+    font-size: 18px;
+    font-weight: 600;
+    color: #d6eaad;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.officer-col-val {
+    display: block;
+    font-size: 27px;
+    font-weight: 700;
+    color: #f8ffe9;
+    line-height: 1.2;
+}
+
+/* =====================================================================
+ * FINANCE ANALYTICS DASHBOARD — Full-Width 2-Slide Board for 32" @ 2.5m
+ * ===================================================================== */
+.finance-board {
+    background: linear-gradient(155deg, #5d6c4a 0%, #455235 100%);
+    color: #f8ffe9;
+    height: 100%;
+    padding: 30px 42px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    box-sizing: border-box;
+}
+
+.finance-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.finance-header h2 {
+    font-size: 44px;
+    font-weight: 800;
+    margin: 0;
+    line-height: 1.1;
+    color: #f8ffe9;
+}
+
+.finance-countdown-pill {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding: 10px 24px;
+    border-radius: 18px;
+    background: rgba(24, 33, 16, 0.56);
+    border: 2px solid rgba(214, 234, 173, 0.45);
+    flex-shrink: 0;
+}
+
+.fc-kicker {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #d6eaad;
+    text-transform: uppercase;
+}
+
+.finance-countdown-pill strong {
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+    color: #f8ffe9;
+}
+
+.finance-top-kpis {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr 1fr;
+    gap: 18px;
+}
+
+.finance-hero-card {
+    background: #f8ffe9;
+    color: #202b14;
+    border-radius: 22px;
+    padding: 20px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.finance-hero-label {
+    display: block;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #4e6039;
+    margin-bottom: 4px;
+}
+
+.finance-hero-value {
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+    color: #1f2a14;
+}
+
+.finance-net-pill {
+    padding: 10px 16px;
+    border-radius: 14px;
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    white-space: nowrap;
+}
+
+.finance-net-pill span {
+    font-size: 15px;
+    font-weight: 600;
+    opacity: 0.85;
+}
+
+.finance-net-pill strong {
+    font-size: 24px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.finance-net-pill.is-positive {
+    background: #dcf2c0;
+    color: #1d4a1b;
+}
+
+.finance-net-pill.is-negative {
+    background: #fae2cf;
+    color: #7c2d12;
+}
+
+.finance-kpi-card {
+    border-radius: 22px;
+    padding: 18px 24px;
+    background: rgba(24, 33, 16, 0.48);
+    border: 2px solid rgba(248, 255, 233, 0.18);
     display: flex;
     flex-direction: column;
     justify-content: center;
 }
 
-.floating-card #prayerName {
-    font-family: "Poppins", sans-serif !important;
-    font-size: 42px;
-    font-weight: 600;
-    line-height: 1.1;
-    color: #f8ffe9;
-    margin: 0;
-}
+.kpi-income { border-left: 8px solid #b9e37c; }
+.kpi-expense { border-left: 8px solid #f2b866; }
 
-.floating-card #countdown {
-    font-family: "Poppins", sans-serif !important;
-    font-size: 64px;
+.kpi-label {
+    font-size: 18px;
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
-    line-height: 1.1;
-    color: #f8ffe9;
-    margin: 0;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
 }
 
-/* Bottom Metadata Cards */
+.kpi-income .kpi-label { color: #cbf098; }
+.kpi-expense .kpi-label { color: #f9cfa0; }
+
+.kpi-value {
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+    color: #f8ffe9;
+}
+
+.kpi-sub {
+    font-size: 17px;
+    font-weight: 500;
+    color: #d6e4bc;
+    margin-top: 6px;
+}
+
+.finance-detail-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1.15fr 0.92fr;
+    gap: 18px;
+    flex: 1;
+    min-height: 0;
+}
+
+.finance-widget {
+    border-radius: 22px;
+    padding: 20px 24px;
+    background: rgba(24, 33, 16, 0.46);
+    border: 2px solid rgba(248, 255, 233, 0.18);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.widget-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.widget-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #f8ffe9;
+    margin-bottom: 12px;
+    line-height: 1.15;
+}
+
+.widget-head .widget-title {
+    margin-bottom: 0;
+}
+
+.widget-title.is-exp { color: #f9cfa0; }
+.widget-title.is-inc { color: #cbf098; }
+
+.widget-badge {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(248, 255, 233, 0.14);
+    color: #e4f2c7;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Category Bars inside TV Finance Board */
+.cat-bar-list {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    flex: 1;
+}
+
+.cat-bar-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cat-bar-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.cat-name {
+    font-size: 22px;
+    font-weight: 600;
+    color: #f8ffe9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cat-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.cat-right strong {
+    font-size: 22px;
+    font-weight: 800;
+    color: #f8ffe9;
+}
+
+.cat-pct {
+    font-style: normal;
+    font-size: 17px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+}
+
+.cat-pct.is-exp {
+    background: rgba(242, 184, 102, 0.22);
+    color: #ffd791;
+}
+
+.cat-pct.is-inc {
+    background: rgba(185, 227, 124, 0.22);
+    color: #d6f5a3;
+}
+
+.cat-track {
+    width: 100%;
+    height: 14px;
+    border-radius: 999px;
+    background: rgba(248, 255, 233, 0.14);
+    overflow: hidden;
+}
+
+.cat-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.5s ease;
+}
+
+.cat-fill.is-exp { background-color: #f2b866; }
+.cat-fill.is-inc { background-color: #b9e37c; }
+
+.ratio-bar {
+    height: 26px;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    background: rgba(248, 255, 233, 0.12);
+    gap: 3px;
+}
+
+.ratio-seg {
+    height: 100%;
+    transition: width 0.6s ease;
+}
+
+.ratio-inc { background-color: #b9e37c; }
+.ratio-exp { background-color: #f2b866; }
+
+.ratio-legend {
+    display: flex;
+    justify-content: space-between;
+    font-size: 19px;
+    font-weight: 700;
+    margin: 10px 0 12px;
+}
+
+.legend-inc { color: #cbf098; }
+.legend-exp { color: #f9cfa0; }
+
+.donation-chip {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(214, 234, 173, 0.15);
+    border: 1.5px solid rgba(214, 234, 173, 0.35);
+    font-size: 18px;
+    font-weight: 600;
+    color: #f8ffe9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.weekly-chart {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    gap: 12px;
+    padding-top: 10px;
+    min-height: 120px;
+}
+
+.weekly-col {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.weekly-bars-pair {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 6px;
+    border-bottom: 2px solid rgba(248, 255, 233, 0.25);
+    padding-bottom: 4px;
+}
+
+.wbar {
+    width: 22px;
+    border-radius: 7px 7px 0 0;
+    transition: height 0.5s ease;
+}
+
+.wbar-inc { background-color: #b9e37c; }
+.wbar-exp { background-color: #f2b866; }
+
+.weekly-label {
+    font-size: 19px;
+    font-weight: 700;
+    color: #e4f2c7;
+}
+
+.weekly-empty {
+    font-size: 20px;
+    color: #d6eaad;
+    opacity: 0.85;
+    margin: auto;
+    text-align: center;
+}
+
+/* Slide Keuangan 2: Deep Dive Recent Expenses & Account Balances */
+.finance-deep-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 20px;
+    flex: 1;
+    min-height: 0;
+}
+
+.recent-exp-list {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    flex: 1;
+}
+
+.recent-exp-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 16px 20px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1.5px solid rgba(248, 255, 233, 0.14);
+}
+
+.recent-exp-date {
+    flex: 0 0 88px;
+    text-align: center;
+    padding: 10px 8px;
+    border-radius: 14px;
+    background: rgba(242, 184, 102, 0.22);
+    color: #ffd791;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.recent-exp-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.recent-exp-title {
+    font-size: 25px;
+    font-weight: 700;
+    color: #f8ffe9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+}
+
+.recent-exp-cat {
+    display: inline-block;
+    font-size: 18px;
+    font-weight: 600;
+    color: #d6e4bc;
+}
+
+.recent-exp-amt {
+    flex-shrink: 0;
+    font-size: 27px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #ffd791;
+}
+
+.finance-side-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-height: 0;
+}
+
+.finance-side-stack .finance-widget {
+    flex: 1;
+}
+
+.acc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.acc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 18px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1.5px solid rgba(248, 255, 233, 0.14);
+}
+
+.acc-name {
+    font-size: 22px;
+    font-weight: 700;
+    color: #f8ffe9;
+}
+
+.acc-type {
+    font-size: 17px;
+    font-weight: 500;
+    color: #d6eaad;
+}
+
+.acc-bal {
+    font-size: 27px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #cbf098;
+    white-space: nowrap;
+}
+
+.finance-infaq-box {
+    border-radius: 22px;
+    padding: 24px 28px;
+    background: #f8ffe9;
+    color: #202b14;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.infaq-kicker {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: #4e6039;
+}
+
+.infaq-bank {
+    font-size: 26px;
+    font-weight: 800;
+    color: #1f2a14;
+}
+
+.infaq-acc {
+    font-size: 38px;
+    font-weight: 800;
+    font-family: monospace;
+    letter-spacing: 0.04em;
+    color: #2d4c1e;
+}
+
+.infaq-holder {
+    font-size: 20px;
+    font-weight: 600;
+    color: #4e6039;
+}
+
+/* =====================================================================
+ * BOTTOM METADATA CARDS — Bold & Legible from 7m @ 2.5m
+ * ===================================================================== */
 .tv-bottom-bar {
     display: flex;
-    gap: 20px;
-    height: 110px;
+    gap: 22px;
+    height: 162px;
+    flex: 0 0 162px;
 }
 
 .card-bottom {
-    background-color: #596843 !important;
+    background-color: #7c8767 !important;
     color: #f8ffe9 !important;
     border: none !important;
     height: 100% !important;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: inset 0 -4px 14px rgba(248, 255, 233, 0.12), 0 4px 12px rgba(0,0,0,0.15) !important;
+    box-shadow: none !important;
 }
 
 .tv-bottom-bar .card-bottom:nth-child(1) {
-    border-radius: 14px 14px 14px 34px !important;
-    transform-origin: bottom left;
+    border-radius: 26px 26px 0 0 !important;
 }
 
 .tv-bottom-bar .card-bottom:nth-child(2) {
-    border-radius: 14px 14px 30px 30px !important;
-    transform-origin: bottom center;
+    border-radius: 26px 26px 0 0 !important;
 }
 
 .tv-bottom-bar .card-bottom:nth-child(3) {
-    border-radius: 14px 14px 34px 14px !important;
-    transform-origin: bottom right;
+    border-radius: 26px 0 0 0 !important;
+    background-color: #637050 !important;
 }
 
 .card-bottom .card-body {
-    padding: 15px 20px !important;
+    padding: 18px 24px !important;
     width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    text-align: center;
 }
 
 .mosque-title {
-    font-size: 24px;
+    font-size: 36px;
     font-weight: 700;
     color: #f8ffe9;
-    margin: 0 0 4px 0;
+    margin: 0 0 6px 0;
+    line-height: 1.15;
 }
 
 .mosque-subtitle {
-    font-size: 16px;
-    font-weight: 400;
-    color: #f8ffe9;
-    opacity: 0.9;
+    font-size: 25px;
+    font-weight: 500;
+    color: #eaf5d1;
     margin: 0;
+    line-height: 1.2;
 }
 
 .date-text-greg {
-    font-size: 20px;
+    font-size: 32px;
     font-weight: 600;
     color: #f8ffe9;
-    margin: 0 0 2px 0;
+    margin: 0 0 8px 0;
     text-align: center;
+    line-height: 1.15;
 }
 
 .date-text-hijri {
-    font-size: 16px;
-    font-weight: 400;
-    color: #f8ffe9;
-    opacity: 0.85;
+    font-size: 27px;
+    font-weight: 500;
+    color: #e4f2c7;
     margin: 0;
     text-align: center;
+    line-height: 1.15;
 }
 
 .live-clock-text {
-    font-size: 48px;
+    font-size: 76px;
     font-weight: 700;
     color: #f8ffe9;
     font-variant-numeric: tabular-nums;
     margin: 0;
     letter-spacing: 1px;
+    line-height: 1;
 }
 
-/* Info Slides Styling */
-.info-slide-content {
-    background-color: #596843;
-    color: #f8ffe9;
-    border-radius: 35px;
-    padding: 50px 60px;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    box-sizing: border-box;
-}
-
-.info-slide-content h2 {
-    font-family: "Poppins", sans-serif;
-    font-weight: 700;
-    font-size: 38px;
-    color: #f8ffe9;
-    margin-bottom: 25px;
-}
-
-.info-item {
-    font-size: 24px;
-    margin-bottom: 16px;
-    font-weight: 400;
-}
-
-/* Fullscreen Overlay inside 1920x1080 canvas */
+/* =====================================================================
+ * POSTER MODE HENING (Adzan → Iqomah → Shalat / Khutbah Selesai)
+ * Designed for 32-inch TV @ 2.5m — Calm, Zero-Glare, Readable from 8m
+ * ===================================================================== */
 #fullscreenOverlay {
     position: absolute;
     inset: 0;
     z-index: 9999;
-    background: rgba(0, 0, 0, 0.85);
-    color: white;
     display: none;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     width: 1920px;
     height: 1080px;
+    background: #11180c;
+    color: #f8ffe9;
+    padding: 40px 70px;
+    box-sizing: border-box;
 }
 
-/* Offline Indicator */
+#fullscreenOverlay[data-overlay-state="adzan"] {
+    background: radial-gradient(circle at top center, #2c3820 0%, #11180c 72%);
+}
+
+#fullscreenOverlay[data-overlay-state="iqomah"] {
+    background: radial-gradient(circle at top center, #333c20 0%, #10160b 74%);
+}
+
+#fullscreenOverlay[data-overlay-state="sholat"],
+#fullscreenOverlay[data-overlay-state="khutbah"] {
+    background: #090d06;
+}
+
+.hening-poster {
+    width: 100%;
+    max-width: 1680px;
+    text-align: center;
+    padding: 48px 68px 42px;
+    border-radius: 36px;
+    border: 2.5px solid rgba(214, 234, 173, 0.22);
+    background: rgba(255, 255, 255, 0.025);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+#fullscreenOverlay[data-overlay-state="iqomah"] .hening-poster {
+    border-color: rgba(242, 184, 102, 0.55);
+    background: rgba(242, 184, 102, 0.035);
+}
+
+#fullscreenOverlay[data-overlay-state="sholat"] .hening-poster,
+#fullscreenOverlay[data-overlay-state="khutbah"] .hening-poster {
+    border-color: rgba(248, 255, 233, 0.14);
+    background: rgba(255, 255, 255, 0.015);
+}
+
+.hening-top-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 30px;
+    border-radius: 999px;
+    background: rgba(248, 113, 113, 0.16);
+    border: 2px solid rgba(248, 113, 113, 0.55);
+    color: #fecaca;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    margin-bottom: 30px;
+}
+
+.hening-icons-row {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 36px;
+    margin-bottom: 32px;
+}
+
+.hening-icon-card {
+    width: 240px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    color: #eef7da;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.hening-icon-circle {
+    width: 118px;
+    height: 118px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    box-sizing: border-box;
+    border: 3px solid currentColor;
+}
+
+.hening-icon-circle svg {
+    width: 100%;
+    height: 100%;
+}
+
+.hening-icon-circle.is-quiet {
+    color: #fca5a5;
+    background: rgba(248, 113, 113, 0.12);
+}
+
+.hening-icon-circle.is-phone {
+    color: #fcd34d;
+    background: rgba(251, 191, 36, 0.12);
+}
+
+.hening-icon-circle.is-saf {
+    color: #cbf098;
+    background: rgba(185, 227, 124, 0.12);
+}
+
+#fullscreenOverlay[data-overlay-state="sholat"] .hening-icon-circle,
+#fullscreenOverlay[data-overlay-state="khutbah"] .hening-icon-circle {
+    opacity: 0.85;
+}
+
+.hening-headline {
+    font-size: 64px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #f8ffe9;
+    margin: 0 0 12px 0;
+    line-height: 1.1;
+}
+
+#fullscreenOverlay[data-overlay-state="sholat"] .hening-headline,
+#fullscreenOverlay[data-overlay-state="khutbah"] .hening-headline {
+    color: #e4f0ca;
+}
+
+.hening-subcopy {
+    font-size: 30px;
+    font-weight: 500;
+    color: #d6e4bc;
+    margin: 0 0 34px 0;
+    max-width: 1200px;
+    line-height: 1.3;
+}
+
+.hening-phase-box {
+    width: 100%;
+    max-width: 1180px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    padding: 28px 46px;
+    border-radius: 26px;
+    background: rgba(79, 96, 59, 0.38);
+    border: 2px solid rgba(214, 234, 173, 0.32);
+    box-sizing: border-box;
+    margin-bottom: 26px;
+}
+
+#fullscreenOverlay[data-overlay-state="iqomah"] .hening-phase-box {
+    background: rgba(242, 184, 102, 0.1);
+    border-color: rgba(242, 184, 102, 0.65);
+}
+
+#fullscreenOverlay[data-overlay-state="sholat"] .hening-phase-box,
+#fullscreenOverlay[data-overlay-state="khutbah"] .hening-phase-box {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(248, 255, 233, 0.15);
+}
+
+.hening-phase-meta {
+    text-align: left;
+    flex: 1;
+    min-width: 0;
+}
+
+.overlay-pill {
+    display: inline-block;
+    padding: 8px 22px;
+    border-radius: 999px;
+    background: #d6eaad;
+    color: #202b14;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    margin-bottom: 10px;
+}
+
+#fullscreenOverlay[data-overlay-state="iqomah"] .overlay-pill {
+    background: #f2b866;
+    color: #2d1b06;
+}
+
+#fullscreenOverlay[data-overlay-state="sholat"] .overlay-pill,
+#fullscreenOverlay[data-overlay-state="khutbah"] .overlay-pill {
+    background: rgba(248, 255, 233, 0.14);
+    color: #dcecb9;
+}
+
+.overlay-title {
+    font-size: 46px;
+    font-weight: 800;
+    margin: 0;
+    color: #f8ffe9;
+    line-height: 1.15;
+}
+
+#fullscreenOverlay[data-overlay-state="sholat"] .overlay-title,
+#fullscreenOverlay[data-overlay-state="khutbah"] .overlay-title {
+    font-size: 42px;
+    color: #d8e5be;
+}
+
+.overlay-timer {
+    font-size: 126px;
+    font-family: "Poppins", sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    margin: 0;
+    color: #f8ffe9;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+#fullscreenOverlay[data-overlay-state="iqomah"] .overlay-timer {
+    color: #ffd791;
+    font-size: 136px;
+}
+
+#fullscreenOverlay[data-overlay-state="sholat"] .overlay-timer,
+#fullscreenOverlay[data-overlay-state="khutbah"] .overlay-timer {
+    font-size: 104px;
+    color: rgba(220, 236, 185, 0.72);
+}
+
+.overlay-notice {
+    display: inline-block;
+    padding: 10px 24px;
+    border-radius: 14px;
+    background: rgba(248, 255, 233, 0.07);
+    color: #d6e4bc;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+/* Offline Indicator & Unmute Hint */
 #offlineIndicator {
     position: absolute;
-    bottom: 25px;
-    left: 35px;
+    bottom: 24px;
+    left: 24px;
     z-index: 1060;
-    background-color: rgba(220, 53, 69, 0.9);
-    color: white;
-    padding: 6px 16px;
-    border-radius: 50rem;
-    font-size: 14px;
-    font-weight: 500;
+    background-color: rgba(185, 28, 28, 0.94);
+    color: #ffffff;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 18px;
+    font-weight: 600;
     display: none;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
 }
 
 #unmuteHint {
     position: absolute;
-    bottom: 25px;
-    right: 35px;
+    bottom: 24px;
+    right: 24px;
     z-index: 1070;
-    background: rgba(89,104,67,0.95);
+    background: rgba(79, 96, 59, 0.96);
     color: #f8ffe9;
-    padding: 10px 20px;
-    border-radius: 8px;
-    font-size: 15px;
-    font-weight: 500;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    padding: 12px 22px;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
     cursor: pointer;
     display: none;
 }

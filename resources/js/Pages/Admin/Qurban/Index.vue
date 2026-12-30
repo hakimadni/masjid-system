@@ -6,6 +6,7 @@ import MobileFab from "@/Components/MobileFab.vue"
 import Dialog from "@/Components/ui/dialog/Dialog.vue"
 import Card from "@/Components/ui/card/Card.vue"
 import Button from "@/Components/ui/button/Button.vue"
+import PageHeader from "@/Components/ui/page/PageHeader.vue"
 import Input from "@/Components/ui/input/Input.vue"
 import Select from "@/Components/ui/select/Select.vue"
 import Badge from "@/Components/ui/badge/Badge.vue"
@@ -28,7 +29,11 @@ const statusVariant = (status) => status === "completed" ? "success" : status ==
   <Head title="Qurban" />
   <AuthenticatedLayout title="Qurban">
     <div class="min-w-0 space-y-6">
-      <div v-if="flash.success" class="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">{{ flash.success }}</div>
+      <PageHeader title="Tabungan Qurban" description="Kelola rekening tabungan qurban jamaah, progres target, dan kelayakan hewan.">
+        <template #actions>
+          <Button class="hidden md:inline-flex" @click="createDialogOpen = true">Buat Tabungan</Button>
+        </template>
+      </PageHeader>
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard title="Total Rekening" :value="summary.total_accounts ?? 0" />
         <StatCard title="Total Saldo" :value="formatCurrency(summary.total_balance)" />

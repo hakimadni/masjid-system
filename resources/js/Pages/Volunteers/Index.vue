@@ -2,6 +2,8 @@
 import { ref } from "vue"
 import Dialog from "@/Components/ui/dialog/Dialog.vue"
 import MobileFab from "@/Components/MobileFab.vue"
+import PageHeader from "@/Components/ui/page/PageHeader.vue"
+import EmptyState from "@/Components/ui/empty/EmptyState.vue"
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue"
 import DataTable from "@/Components/ui/table/DataTable.vue"
 import QrCard from "@/Components/qurban/QrCard.vue"
@@ -15,7 +17,14 @@ defineProps({ volunteers: Object })
 
 const createDialogOpen = ref(false)
 const form = useForm({ name: "", phone: "", role_type: "administrasi" })
-const submit = () => form.post(route("volunteers.store"))
+const submit = () => form.post(route("volunteers.store"), {
+  preserveScroll: true,
+  onSuccess: () => {
+    createDialogOpen.value = false
+    form.reset()
+    form.role_type = "administrasi"
+  },
+})
 </script>
 
 <template>
@@ -23,9 +32,16 @@ const submit = () => form.post(route("volunteers.store"))
   <AuthenticatedLayout title="Relawan Qurban">
 
     <div class="space-y-6">
-      
+      <PageHeader title="Relawan Qurban" description="Kelola tim panitia qurban, penugasan peran, dan pencetakan kartu identitas QR.">
+        <template #actions>
+          <div class="hidden md:flex gap-2">
+            <a :href="route('volunteers.id-card-batch-pdf')"><Button variant="outline">Cetak Kartu ID Massal</Button></a>
+            <Button @click="createDialogOpen = true">Tambah Relawan</Button>
+          </div>
+        </template>
+      </PageHeader>
 
-      <DataTable :data="volunteers.data">
+      <DataTable v-if="volunteers.data.length" :data="volunteers.data">
         <template #mobile-card="{ item }">
           <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/70">
             <div class="flex items-start justify-between gap-2">
@@ -65,6 +81,7 @@ const submit = () => form.post(route("volunteers.store"))
           </tr>
         </tbody>
       </DataTable>
+      <EmptyState v-else title="Belum ada relawan" description="Tambahkan relawan qurban untuk mengatur jadwal pemotongan dan distribusi." />
     </div>
   
     <MobileFab @click="createDialogOpen = true" />

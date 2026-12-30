@@ -113,6 +113,8 @@ class AdminSecondaryModulesTest extends TestCase
         $response->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Admin/Reports/Index')
             ->has('summary')
+            ->has('expenseByCategory')
+            ->has('incomeByCategory')
             ->has('recentFinance')
             ->has('campaignBreakdown')
             ->has('upcomingEvents')

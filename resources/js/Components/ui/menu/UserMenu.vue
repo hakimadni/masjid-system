@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import { Link } from "@inertiajs/vue3";
-import { ChevronDown, LogOut, Settings, User2, Sun, Moon, Sunrise, BookOpen, Sparkles } from "lucide-vue-next";
+import { Link, usePage } from "@inertiajs/vue3";
+import { ChevronDown, LogOut, User2, Sun, Moon, Sunrise, BookOpen, Sparkles } from "lucide-vue-next";
 import { useTheme } from "@/lib/theme";
 import { useGuide } from "@/lib/guide";
 
@@ -12,11 +12,31 @@ const props = defineProps({
   },
 });
 
+const page = usePage();
 const { theme, setTheme } = useTheme();
 const { openGuideBook, startTour } = useGuide();
 
 const open = ref(false);
 const root = ref(null);
+
+const roleLabels = {
+  "super-admin": "Super Admin",
+  admin: "Administrator",
+  "ketua-dkm": "Ketua DKM",
+  bendahara: "Bendahara",
+  sekretaris: "Sekretaris",
+  panitia: "Panitia Qurban",
+  marbot: "Marbot",
+  jamaah: "Jamaah",
+  donatur: "Donatur",
+  relawan: "Relawan",
+};
+
+const roleLabel = computed(() => {
+  const slug = page.props.auth?.role_slugs?.[0] ?? props.user?.role;
+  if (!slug) return "Pengurus";
+  return roleLabels[String(slug).toLowerCase()] ?? String(slug);
+});
 
 const initials = computed(() => {
   const name = String(props.user?.name ?? "A").trim();
@@ -45,7 +65,7 @@ onBeforeUnmount(() => window.removeEventListener("click", closeOnOutside));
       </div>
       <div class="hidden min-w-0 sm:block">
         <p class="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{{ user?.name ?? "Pengguna" }}</p>
-        <p class="truncate text-xs text-slate-500 dark:text-slate-400">{{ user?.role ?? "Administrator" }}</p>
+        <p class="truncate text-xs text-slate-500 dark:text-slate-400">{{ roleLabel }}</p>
       </div>
       <ChevronDown class="hidden sm:block h-4 w-4 text-slate-400" />
     </button>
@@ -74,15 +94,7 @@ onBeforeUnmount(() => window.removeEventListener("click", closeOnOutside));
             @click="open = false"
           >
             <User2 class="h-4 w-4" />
-            Profil Saya
-          </Link>
-          <Link
-            :href="route('profile.edit')"
-            class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-emerald-400"
-            @click="open = false"
-          >
-            <Settings class="h-4 w-4" />
-            Pengaturan Akun
+            Profil &amp; Akun
           </Link>
           <button
             type="button"

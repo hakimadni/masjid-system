@@ -18,18 +18,21 @@ import { statusLabel } from "@/lib/labels"
 const props = defineProps({ distributions: Object, slaughterings: Array })
 
 const mobileFormOpen = ref(false)
-const submitMobile = () => {
-    submit()
-    mobileFormOpen.value = false
-}
-
 const form = useForm({
   recipient_name: "",
   recipient_type: "mustahik",
   slaughtering_id: "",
   package_count: 1,
 })
-const submit = () => form.post(route("distributions.store"))
+const submit = () => form.post(route("distributions.store"), {
+  preserveScroll: true,
+  onSuccess: () => {
+    mobileFormOpen.value = false
+    form.reset("recipient_name", "slaughtering_id")
+    form.package_count = 1
+  },
+})
+const submitMobile = () => submit()
 
 const deleteConfirm = ref({ open: false, id: null })
 const deleteItem = (id) => { deleteConfirm.value = { open: true, id } }
@@ -88,7 +91,7 @@ const slaughteringLabel = (s) => {
               </div>
             </div>
             <div v-if="item.status === 'pending'" class="mt-3">
-               <Button variant="primary" class="w-full justify-center bg-emerald-600 hover:bg-emerald-700" @click="markDelivered(item.id)">
+               <Button variant="default" class="w-full justify-center bg-emerald-600 hover:bg-emerald-700" @click="markDelivered(item.id)">
                   Tandai Selesai (Disalurkan)
                </Button>
             </div>

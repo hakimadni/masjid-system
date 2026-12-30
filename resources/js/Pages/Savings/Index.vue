@@ -131,7 +131,7 @@ const updateStatus = (savingId, status) => {
     <template #header>Tabungan Qurban</template>
 
     <div class="space-y-6">
-      <ToastMessage :message="flash.success" />
+      <ToastMessage :message="flash?.success" />
 
       <div class="grid gap-4 md:grid-cols-5">
         <StatCard title="Total Rekening" :value="summary.total_accounts" />

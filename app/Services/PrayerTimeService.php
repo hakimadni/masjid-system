@@ -29,11 +29,22 @@ class PrayerTimeService
         $dateStr = $now->format('Y-m-d');
         $cacheKey = "prayer_times_today_{$cityId}_{$dateStr}";
 
-        return Cache::remember($cacheKey, 86400, function () use ($cityId, $now, $dateStr) {
-            return $this->fetchFromMyQuran($cityId, $now)
-                ?? $this->fetchFromAladhan($now)
-                ?? $this->getDefaultTimes($dateStr);
-        });
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $live = $this->fetchFromMyQuran($cityId, $now) ?? $this->fetchFromAladhan($now);
+        if ($live !== null) {
+            Cache::put($cacheKey, $live, 86400);
+
+            return $live;
+        }
+
+        $fallback = $this->getDefaultTimes($dateStr);
+        Cache::put($cacheKey, $fallback, 900);
+
+        return $fallback;
     }
 
     /**

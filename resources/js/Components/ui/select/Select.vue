@@ -8,7 +8,7 @@ const model = defineModel({ type: [String, Number], default: "" })
 <template>
   <select
     v-model="model"
-    :class="cn('h-10 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/20 focus-visible:border-emerald-500 transition-colors dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus-visible:ring-emerald-500/30', $props.class)"
+    :class="cn('h-10 w-full rounded-xl border border-stone-300/90 bg-white px-3.5 py-2 text-sm text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/15 focus-visible:border-emerald-600 transition-colors dark:border-slate-700 dark:bg-slate-800/90 dark:text-stone-100', $props.class)"
   >
     <slot />
   </select>

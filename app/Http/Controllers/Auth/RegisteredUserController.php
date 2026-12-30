@@ -37,11 +37,19 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        $defaultMosqueId = \App\Models\Mosque::query()->where('is_active', true)->value('id');
+
         $user = User::create([
+            'mosque_id' => $defaultMosqueId,
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
+
+        $jamaahRoleId = \App\Models\Role::query()->where('slug', 'jamaah')->value('id');
+        if ($jamaahRoleId) {
+            $user->roles()->syncWithoutDetaching([$jamaahRoleId]);
+        }
 
         event(new Registered($user));
 

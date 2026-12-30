@@ -67,7 +67,7 @@ class DonationController extends Controller
 
         $donations = $query->latest('donation_date')->paginate(10)->withQueryString();
 
-        $canSeeSensitive = $request->user()->hasPermissionTo('jamaah.sensitive.view');
+        $canSeeSensitive = $request->user()->hasPermissionTo('donation.sensitive.view');
 
         return Inertia::render('Admin/Donations/Index', [
             'filters' => $filters,
@@ -98,14 +98,16 @@ class DonationController extends Controller
 
         $donation->load(['donor', 'category', 'creator', 'confirmer']);
 
-        $canSeeSensitive = $request->user()->hasPermissionTo('jamaah.sensitive.view');
+        $canSeeSensitive = $request->user()->hasPermissionTo('donation.sensitive.view');
         
         $donorVisible = $canSeeSensitive || ! $donation->is_anonymous;
 
         return Inertia::render('Admin/Donations/Show', [
             'donation' => [
                 'id' => $donation->id,
-                'donor_name' => $donorVisible ? ($donation->donor?->name ?? 'Donatur Manual') : $donation->donor?->maskedName(),
+                'donor_name' => $donation->is_anonymous && ! $canSeeSensitive
+                    ? ($donation->donor?->maskedName() ?? 'Hamba Allah')
+                    : ($donation->donor?->name ?? ($donation->is_anonymous ? 'Hamba Allah' : 'Donatur Manual')),
                 'phone' => $donorVisible ? ($donation->donor?->phone ?? null) : ($donation->donor?->maskedPhone()),
                 'campaign' => $donation->campaign,
                 'category' => $donation->category?->name ?? '-',
@@ -133,16 +135,21 @@ class DonationController extends Controller
         $user = $request->user();
 
         DB::transaction(function () use ($validated, $user): void {
-            $donor = $this->resolveOrCreateDonor($validated);
+            $isAnonymous = (bool) ($validated['is_anonymous'] ?? false);
+            $donor = ! $isAnonymous || ! empty($validated['donor_name'])
+                ? $this->resolveOrCreateDonor($validated, $user->mosque_id)
+                : null;
 
-            $category = $validated['donation_category_id'] ? DonationCategory::query()->find($validated['donation_category_id']) : null;
+            $category = ! empty($validated['donation_category_id'])
+                ? DonationCategory::query()->where('mosque_id', $user->mosque_id)->find($validated['donation_category_id'])
+                : null;
 
             $donation = Donation::query()->create([
                 'mosque_id' => $user->mosque_id,
-                'donor_id' => ($validated['is_anonymous'] ?? false) ? null : $donor->id,
-                'donation_category_id' => $validated['donation_category_id'] ?? null,
-                'campaign' => $category?->name ?? $validated['campaign'] ?: 'Donasi Umum',
-                'is_anonymous' => (bool) ($validated['is_anonymous'] ?? false),
+                'donor_id' => $donor?->id,
+                'donation_category_id' => $category?->id,
+                'campaign' => $category?->name ?? ($validated['campaign'] ?: 'Donasi Umum'),
+                'is_anonymous' => $isAnonymous,
                 'donation_date' => $validated['donation_date'],
                 'amount' => $validated['amount'],
                 'method' => $validated['method'],
@@ -165,11 +172,13 @@ class DonationController extends Controller
 
     public function updateStatus(Request $request, Donation $donation): RedirectResponse
     {
+        $user = $request->user();
+        abort_unless($donation->mosque_id === $user->mosque_id, 404);
+
         $validated = $request->validate([
             'status' => ['required', 'in:draft,pending,confirmed,rejected'],
         ]);
 
-        $user = $request->user();
         abort_if(
             ($validated['status'] === 'confirmed' && ! $user->hasPermissionTo('donation.confirm')) ||
             ($validated['status'] === 'rejected' && ! $user->hasPermissionTo('donation.reject')),
@@ -177,33 +186,38 @@ class DonationController extends Controller
             'Anda tidak memiliki izin untuk mengubah status ini.'
         );
 
-        $previousStatus = $donation->status;
-        $previousTransactionId = $donation->finance_transaction_id;
+        DB::transaction(function () use ($donation, $validated, $user): void {
+            $before = $donation->toArray();
+            $previousTransactionId = $donation->finance_transaction_id;
 
-        $donation->update([
-            'status' => $validated['status'],
-            'confirmed_by' => $validated['status'] === 'confirmed' ? $request->user()->id : null,
-            'confirmed_at' => $validated['status'] === 'confirmed' ? now() : null,
-        ]);
+            $donation->update([
+                'status' => $validated['status'],
+                'confirmed_by' => $validated['status'] === 'confirmed' ? $user->id : null,
+                'confirmed_at' => $validated['status'] === 'confirmed' ? now() : null,
+            ]);
 
-        if ($validated['status'] === 'confirmed') {
-            $this->syncFinanceTransaction($donation->fresh(), $request->user()->id);
-        } elseif ($validated['status'] === 'rejected' && $previousTransactionId) {
-            FinanceTransaction::where('id', $previousTransactionId)->delete();
-            $donation->updateQuietly(['finance_transaction_id' => null]);
-        }
+            if ($validated['status'] === 'confirmed') {
+                $this->syncFinanceTransaction($donation->fresh(), $user->id);
+            } elseif ($previousTransactionId) {
+                FinanceTransaction::query()
+                    ->where('mosque_id', $donation->mosque_id)
+                    ->where('id', $previousTransactionId)
+                    ->delete();
+                $donation->updateQuietly(['finance_transaction_id' => null]);
+            }
 
-        $this->auditLogService->log('donation.status-updated', $donation, $validated, $donation->fresh()?->toArray());
+            $this->auditLogService->log('donation.status-updated', $donation, $before, $donation->fresh()?->toArray());
+        });
 
         return back()->with('success', 'Status donasi berhasil diperbarui.');
     }
 
-    private function resolveOrCreateDonor(array $validated): Donor
+    private function resolveOrCreateDonor(array $validated, int $mosqueId): Donor
     {
-        if ($validated['donor_name'] ?? null) {
-            $donor = Donor::query()->firstOrCreate(
+        if (! empty($validated['donor_name'])) {
+            return Donor::query()->firstOrCreate(
                 [
-                    'mosque_id' => $this->mosqueId(),
+                    'mosque_id' => $mosqueId,
                     'name' => $validated['donor_name'],
                 ],
                 [
@@ -213,19 +227,12 @@ class DonationController extends Controller
                     'notes' => null,
                 ]
             );
-        } else {
-            $donor = Donor::query()->create([
-                'mosque_id' => $this->mosqueId(),
-                'name' => 'Hamba Allah',
-            ]);
         }
 
-        return $donor;
-    }
-
-    private function mosqueId(): int
-    {
-        return request()->user()?->mosque_id ?? 0;
+        return Donor::query()->firstOrCreate([
+            'mosque_id' => $mosqueId,
+            'name' => 'Hamba Allah',
+        ]);
     }
 
     private function serializeDonation(Donation $donation, bool $canSeeSensitive): array
@@ -234,7 +241,9 @@ class DonationController extends Controller
 
         return [
             'id' => $donation->id,
-            'donor_name' => $donorVisible ? ($donation->donor?->name ?? 'Donatur Manual') : $donation->donor?->maskedName(),
+            'donor_name' => $donation->is_anonymous && ! $canSeeSensitive
+                ? ($donation->donor?->maskedName() ?? 'Hamba Allah')
+                : ($donation->donor?->name ?? ($donation->is_anonymous ? 'Hamba Allah' : 'Donatur Manual')),
             'phone' => $donorVisible ? ($donation->donor?->phone ?? null) : ($donation->donor?->maskedPhone()),
             'campaign' => $donation->campaign,
             'amount' => (int) round($donation->amount),

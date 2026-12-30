@@ -166,6 +166,9 @@ class AssetController extends Controller
     {
         abort_unless($asset->mosque_id === $request->user()->mosque_id, 404);
 
+        if ($asset->photo_path) {
+            Storage::disk('public')->delete($asset->photo_path);
+        }
         $asset->delete();
 
         return back()->with('success', 'Inventaris berhasil dihapus.');

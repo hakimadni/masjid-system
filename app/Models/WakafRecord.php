@@ -37,7 +37,6 @@ class WakafRecord extends Model
         'received_date' => 'date',
         'allocated_date' => 'date',
         'completed_date' => 'date',
-        'display_publicly' => 'boolean',
     ];
 
     public function mosque(): BelongsTo

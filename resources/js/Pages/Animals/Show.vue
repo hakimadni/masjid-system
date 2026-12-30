@@ -11,6 +11,7 @@ import Select from "@/Components/ui/select/Select.vue"
 import Badge from "@/Components/ui/badge/Badge.vue"
 import Dialog from "@/Components/ui/dialog/Dialog.vue"
 import { Head, Link, useForm } from "@inertiajs/vue3"
+import { statusLabel } from "@/lib/labels"
 
 const props = defineProps({ animal: Object })
 
@@ -117,7 +118,8 @@ const formatCurrency = (v) => new Intl.NumberFormat("id-ID", { style: "currency"
         </div>
 
         <p v-if="!participants.length" class="py-4 text-sm text-slate-500">Belum ada peserta pada hewan ini.</p>
-        <table v-else class="w-full text-left text-sm">
+        <div v-else class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
           <thead class="border-b text-xs uppercase text-slate-500">
             <tr>
               <th class="py-2 pr-4">Slot</th>
@@ -143,6 +145,7 @@ const formatCurrency = (v) => new Intl.NumberFormat("id-ID", { style: "currency"
             </tr>
           </tbody>
         </table>
+        </div>
       </div>
 
       <!-- Penyembelihan -->
@@ -152,7 +155,7 @@ const formatCurrency = (v) => new Intl.NumberFormat("id-ID", { style: "currency"
           <p>Tanggal: <span class="font-medium">{{ animal.slaughtering.date }}</span></p>
           <p>Lokasi: <span class="font-medium">{{ animal.slaughtering.location }}</span></p>
           <p>Daging: <span class="font-medium">{{ animal.slaughtering.meat_total_kg ?? "—" }} kg</span></p>
-          <p>Distribusi: <Badge size="sm">{{ animal.slaughtering.distribution_status }}</Badge></p>
+          <p>Distribusi: <Badge size="sm">{{ statusLabel(animal.slaughtering.distribution_status) }}</Badge></p>
         </div>
       </div>
     </Card>

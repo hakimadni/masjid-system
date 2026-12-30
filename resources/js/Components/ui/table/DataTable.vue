@@ -6,9 +6,9 @@
     </div>
 
     <!-- Desktop table -->
-    <div class="hidden md:block overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-xl shadow-emerald-900/5 ring-1 ring-slate-100/50 dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-slate-950/40 dark:ring-slate-800">
-      <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-slate-200 text-sm text-slate-700 dark:divide-slate-800 dark:text-slate-300">
+    <div class="hidden md:block rounded-2xl border border-stone-200/90 bg-white shadow-sm dark:border-slate-800 dark:bg-[#171E26]">
+      <div class="overflow-x-auto rounded-2xl">
+        <table class="min-w-full divide-y divide-stone-200/80 text-sm text-stone-700 dark:divide-slate-800 dark:text-stone-200">
           <slot />
         </table>
       </div>

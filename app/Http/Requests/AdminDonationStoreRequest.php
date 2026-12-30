@@ -30,7 +30,7 @@ class AdminDonationStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'donor_name' => ['required', 'string', 'max:150'],
+            'donor_name' => ['required_unless:is_anonymous,1,true', 'nullable', 'string', 'max:150'],
             'donation_category_id' => ['nullable', 'integer', 'exists:donation_categories,id'],
             'campaign' => ['nullable', 'string', 'max:150'],
             'amount' => ['required', 'numeric', 'min:1'],

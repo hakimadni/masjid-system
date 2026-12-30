@@ -110,7 +110,10 @@ const visitTable = (url, target = "all") => {
 const applyFilters = () => visitTable(route("schedules.index"))
 
 const resetFilters = () => {
-  filterForm.reset()
+  filterForm.search = ""
+  filterForm.status = ""
+  filterForm.start_date = ""
+  filterForm.end_date = ""
   applyFilters()
 }
 
@@ -143,14 +146,14 @@ const destroySelected = () => {
 }
 
 const prayerActionItems = (item) => [
-  { key: "publish", label: "Publish", disabled: item.status === "published" || item.status === "completed" },
+  { key: "publish", label: "Publikasikan", disabled: item.status === "published" || item.status === "completed" },
   { key: "complete", label: "Selesai", disabled: item.status === "completed" },
   { key: "archive", label: "Arsipkan", tone: "danger", disabled: item.status === "archived" },
   { key: "delete", label: "Hapus", tone: "danger" },
 ]
 
 const serviceActionItems = (item) => [
-  { key: "publish", label: "Publish", disabled: item.status === "published" || item.status === "completed" },
+  { key: "publish", label: "Publikasikan", disabled: item.status === "published" || item.status === "completed" },
   { key: "complete", label: "Selesai", disabled: item.status === "completed" },
   { key: "archive", label: "Arsipkan", tone: "danger", disabled: item.status === "archived" },
   { key: "delete", label: "Hapus", tone: "danger" },
@@ -178,7 +181,14 @@ const handleServiceAction = (item, key) => {
     <div class="space-y-6">
       
 
-      <PageHeader title="Jadwal" description="Kelola jadwal shalat, khatib, dan petugas operasional masjid." />
+      <PageHeader title="Jadwal" description="Kelola jadwal shalat, khatib, dan petugas operasional masjid.">
+        <template #actions>
+          <div class="hidden md:flex gap-2">
+            <Button variant="outline" @click="openForm('service')">Tambah Petugas</Button>
+            <Button @click="openForm('prayer')">Tambah Jadwal Shalat</Button>
+          </div>
+        </template>
+      </PageHeader>
       <div class="flex gap-2 mb-4">
         <Button
           :class="[
@@ -243,6 +253,7 @@ const handleServiceAction = (item, key) => {
       </div>
 
       <div class="grid gap-6 xl:grid-cols-2">
+        <div ref="prayerSection">
         <Card class="p-0">
           <div class="border-b border-slate-200 px-5 py-4">
             <p class="text-sm font-semibold text-slate-900">Daftar Jadwal Shalat</p>
@@ -305,7 +316,9 @@ const handleServiceAction = (item, key) => {
             </div>
           </div>
         </Card>
+        </div>
 
+        <div ref="serviceSection">
         <Card class="p-0">
           <div class="border-b border-slate-200 px-5 py-4">
             <p class="text-sm font-semibold text-slate-900">Daftar Jadwal Petugas</p>
@@ -368,6 +381,7 @@ const handleServiceAction = (item, key) => {
             </div>
           </div>
         </Card>
+        </div>
       </div>
 
       <ConfirmDialog
@@ -395,6 +409,7 @@ const handleServiceAction = (item, key) => {
       <div class="p-5 max-h-[85vh] overflow-y-auto">
         <h2 class="text-xl font-bold mb-4">{{ activeFormType === "prayer" ? "Tambah Jadwal Shalat" : "Tambah Jadwal Petugas" }}</h2>
         
+          <template v-if="activeFormType === 'prayer'">
           <div class="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-2">
             <div>
               <label class="mb-1.5 block text-sm font-medium text-slate-900">Tanggal</label>
@@ -452,6 +467,8 @@ const handleServiceAction = (item, key) => {
           <div class="mt-3">
             <Button class="w-full" :disabled="prayerForm.processing" @click="submitPrayer">{{ prayerForm.processing ? "Menyimpan..." : "Simpan Jadwal Shalat" }}</Button>
           </div>
+          </template>
+          <template v-else>
           <div class="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-2">
             <div>
               <label class="mb-1.5 block text-sm font-medium text-slate-900">Judul tugas / agenda</label>
@@ -503,6 +520,7 @@ const handleServiceAction = (item, key) => {
           <div class="mt-3">
             <Button class="w-full" :disabled="serviceForm.processing" @click="submitService">{{ serviceForm.processing ? "Menyimpan..." : "Simpan Jadwal Petugas" }}</Button>
           </div>
+          </template>
       </div>
     </Dialog>
   </AuthenticatedLayout>

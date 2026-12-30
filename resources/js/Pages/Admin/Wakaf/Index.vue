@@ -9,6 +9,7 @@ import CardHeader from "@/Components/ui/card/CardHeader.vue"
 import CardTitle from "@/Components/ui/card/CardTitle.vue"
 import CardContent from "@/Components/ui/card/CardContent.vue"
 import Button from "@/Components/ui/button/Button.vue"
+import ConfirmDialog from "@/Components/ui/dialog/ConfirmDialog.vue"
 import Dialog from "@/Components/ui/dialog/Dialog.vue"
 import Input from "@/Components/ui/input/Input.vue"
 import Select from "@/Components/ui/select/Select.vue"
@@ -92,8 +93,32 @@ const submitUsage = () => {
   })
 }
 
-const updateRecordStatus = (id, status) => {
-  useForm({ status }).patch(route("wakaf.status", id), { preserveScroll: true })
+const confirmReceive = ref({ open: false, id: null, label: "" })
+const confirmDelete = ref({ open: false, id: null, label: "" })
+const statusForm = useForm({ status: "received" })
+const deleteForm = useForm({})
+
+const promptReceiveRecord = (item) => {
+  confirmReceive.value = { open: true, id: item.id, label: item.wakif?.name ?? "Umum" }
+}
+const executeReceiveRecord = () => {
+  if (!confirmReceive.value.id) return
+  statusForm.status = "received"
+  statusForm.patch(route("wakaf.status", confirmReceive.value.id), {
+    preserveScroll: true,
+    onSuccess: () => { confirmReceive.value = { open: false, id: null, label: "" } },
+  })
+}
+
+const promptDeleteRecord = (item) => {
+  confirmDelete.value = { open: true, id: item.id, label: item.purpose || item.wakaf_type }
+}
+const executeDeleteRecord = () => {
+  if (!confirmDelete.value.id) return
+  deleteForm.delete(route("wakaf.destroy", confirmDelete.value.id), {
+    preserveScroll: true,
+    onSuccess: () => { confirmDelete.value = { open: false, id: null, label: "" } },
+  })
 }
 </script>
 
@@ -127,7 +152,25 @@ const updateRecordStatus = (id, status) => {
           <Button size="sm" @click="showRecordDialog = true">Tambah Wakaf</Button>
         </CardHeader>
         <CardContent>
-          <div v-if="records.length" class="overflow-x-auto">
+          <div v-if="records.length" class="space-y-3 md:hidden">
+            <div v-for="item in records" :key="`m-${item.id}`" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/70">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="font-semibold text-slate-900 dark:text-slate-100">{{ item.wakif?.name ?? "Umum" }}</p>
+                  <p class="text-xs text-slate-500 capitalize">{{ item.wakaf_type }} • {{ item.purpose || item.asset_description || "-" }}</p>
+                </div>
+                <StatusBadge :status="item.status || 'pledged'" />
+              </div>
+              <div class="mt-3 flex items-center justify-between gap-2">
+                <span class="text-sm font-medium text-slate-800 dark:text-slate-200">{{ formatCurrency(item.amount) }}</span>
+                <div class="flex gap-1.5">
+                  <Button v-if="item.status === 'pledged'" size="sm" variant="outline" @click="promptReceiveRecord(item)">Terima</Button>
+                  <Button v-if="item.status === 'pledged' || item.status === 'cancelled'" size="sm" variant="destructive" @click="promptDeleteRecord(item)">Hapus</Button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div v-if="records.length" class="hidden md:block overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-700">
               <thead class="text-xs uppercase text-slate-500">
                 <tr>
@@ -151,15 +194,25 @@ const updateRecordStatus = (id, status) => {
                   </td>
                   <td class="px-3 py-2.5 text-center text-slate-600 dark:text-slate-400">{{ item.pledged_date || "-" }}</td>
                   <td class="px-3 py-2.5 text-right">
-                    <Button
-                      v-if="item.status === 'pledged'"
-                      size="sm"
-                      variant="outline"
-                      @click="updateRecordStatus(item.id, 'received')"
-                    >
-                      Terima
-                    </Button>
-                    <span v-else class="text-xs text-slate-400">{{ statusLabel(item.status) }}</span>
+                    <div class="flex justify-end gap-1.5">
+                      <Button
+                        v-if="item.status === 'pledged'"
+                        size="sm"
+                        variant="outline"
+                        @click="promptReceiveRecord(item)"
+                      >
+                        Terima
+                      </Button>
+                      <Button
+                        v-if="item.status === 'pledged' || item.status === 'cancelled'"
+                        size="sm"
+                        variant="destructive"
+                        @click="promptDeleteRecord(item)"
+                      >
+                        Hapus
+                      </Button>
+                      <span v-if="item.status !== 'pledged' && item.status !== 'cancelled'" class="text-xs text-slate-400">{{ statusLabel(item.status) }}</span>
+                    </div>
                   </td>
                 </tr>
               </tbody>
@@ -336,5 +389,24 @@ const updateRecordStatus = (id, status) => {
         </div>
       </form>
     </Dialog>
+
+    <ConfirmDialog
+      v-model:open="confirmReceive.open"
+      title="Terima Wakaf"
+      :description="`Tandai komitmen wakaf dari ${confirmReceive.label} sebagai Diterima? Wakaf uang akan otomatis masuk ke pencatatan Kas Masuk masjid.`"
+      confirm-text="Ya, Terima"
+      :processing="statusForm.processing"
+      @confirm="executeReceiveRecord"
+    />
+
+    <ConfirmDialog
+      v-model:open="confirmDelete.open"
+      title="Hapus Catatan Wakaf"
+      :description="`Hapus catatan wakaf (${confirmDelete.label})? Tindakan ini tidak dapat dibatalkan.`"
+      confirm-text="Hapus"
+      :danger="true"
+      :processing="deleteForm.processing"
+      @confirm="executeDeleteRecord"
+    />
   </AuthenticatedLayout>
 </template>

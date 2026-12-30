@@ -42,7 +42,7 @@ const detailRows = [
           <div v-for="row in detailRows" :key="row[0]" class="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
             <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ row[0] }}</p>
             <p v-if="row[0] === 'Status'" class="mt-2"><StatusBadge :status="row[1]" /></p>
-            <p v-else class="mt-2 text-sm text-slate-900 capitalize">{{ row[1] }}</p>
+            <p v-else class="mt-2 text-sm text-slate-900" :class="row[0] === 'Email' ? '' : 'capitalize'">{{ row[1] }}</p>
           </div>
         </div>
       </Card>

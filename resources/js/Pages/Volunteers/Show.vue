@@ -32,7 +32,7 @@ const confirmDestroy = () => { confirmDeleteOpen.value = false; useForm({}).dele
       <Link :href="route('volunteers.index')"><Button variant="ghost">&larr; Kembali</Button></Link>
       <Button v-if="!editing" size="sm" @click="editing = true">Ubah</Button>
       <Button v-else size="sm" variant="outline" @click="editing = false">Batal</Button>
-      <Button size="sm" variant="danger" @click="destroy">Hapus</Button>
+      <Button size="sm" variant="destructive" @click="destroy">Hapus</Button>
       <a :href="route('volunteers.id-card-pdf', volunteer.id)"><Button size="sm" variant="outline">Cetak Kartu ID</Button></a>
     </div>
 

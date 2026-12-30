@@ -12,22 +12,31 @@ class DistributionService
 {
     public function markDelivered(Distribution $distribution): Distribution
     {
-        $distribution->update([
-            'status' => 'delivered',
-            'delivered_at' => now(),
-            'handled_by' => Auth::id(),
-        ]);
+        return DB::transaction(function () use ($distribution): Distribution {
+            $distribution->update([
+                'status' => 'delivered',
+                'delivered_at' => now(),
+                'handled_by' => Auth::id(),
+            ]);
 
-        if ($distribution->animal_id !== null) {
-            Animal::query()->whereKey($distribution->animal_id)->update(['status' => 'distributed']);
-        }
+            $this->syncSlaughteringStatus($distribution);
 
-        $this->syncSlaughteringStatus($distribution);
+            if ($distribution->animal_id !== null) {
+                $hasUndelivered = Distribution::query()
+                    ->where('animal_id', $distribution->animal_id)
+                    ->where('status', '!=', 'delivered')
+                    ->exists();
 
-        return $distribution->refresh();
+                if (! $hasUndelivered) {
+                    Animal::query()->whereKey($distribution->animal_id)->update(['status' => 'distributed']);
+                }
+            }
+
+            return $distribution->refresh();
+        });
     }
 
-    protected function syncSlaughteringStatus(Distribution $distribution): void
+    public function syncSlaughteringStatus(Distribution $distribution): void
     {
         $slaughteringId = $distribution->slaughtering_id;
 

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class SlaughteringStoreRequest extends FormRequest
 {
@@ -22,8 +23,19 @@ class SlaughteringStoreRequest extends FormRequest
      */
     public function rules(): array
     {
+        $mosqueId = $this->user()?->mosque_id;
+        $currentSlaughtering = $this->route('slaughtering');
+        $existsRule = Rule::exists('animals', 'id');
+        if ($mosqueId) {
+            $existsRule->where(fn ($query) => $query->where('mosque_id', $mosqueId));
+        }
+
         return [
-            'animal_id' => ['required', 'exists:animals,id'],
+            'animal_id' => [
+                'required',
+                $existsRule,
+                Rule::unique('slaughterings', 'animal_id')->ignore($currentSlaughtering),
+            ],
             'date' => ['required', 'date'],
             'location' => ['required', 'string', 'max:255'],
             'cut_time' => ['nullable', 'date'],

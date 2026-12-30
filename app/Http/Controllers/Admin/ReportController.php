@@ -50,7 +50,7 @@ class ReportController extends Controller
         $expenseTotals = [];
         
         for ($i = 5; $i >= 0; $i--) {
-            $month = Carbon::now()->subMonths($i);
+            $month = Carbon::now()->subMonthsNoOverflow($i);
             $months[] = $month->translatedFormat('M Y');
             
             $incomeTotals[] = (float) FinanceTransaction::where('mosque_id', $mosqueId)
@@ -69,6 +69,7 @@ class ReportController extends Controller
         }
 
         $campaignBreakdownRaw = (clone $donationQuery)
+            ->where('status', 'confirmed')
             ->selectRaw('campaign, count(*) as total_records, sum(amount) as total_amount')
             ->groupBy('campaign')
             ->orderByDesc('total_amount')
@@ -120,12 +121,63 @@ class ReportController extends Controller
             ]
         ];
 
+        $approvedInPeriod = (clone $financeQuery)
+            ->with('category:id,name')
+            ->where('status', 'approved')
+            ->get(['finance_category_id', 'entry_type', 'amount']);
+
+        $expenseSumPeriod = (float) $approvedInPeriod->where('entry_type', 'expense')->sum('amount');
+        $incomeSumPeriod = (float) $approvedInPeriod->where('entry_type', 'income')->sum('amount');
+
+        $expenseByCategory = $approvedInPeriod->where('entry_type', 'expense')
+            ->groupBy(fn (FinanceTransaction $tx) => $tx->category?->name ?? 'Tanpa Kategori')
+            ->map(function ($group, $name) use ($expenseSumPeriod): array {
+                $total = (float) $group->sum('amount');
+                return [
+                    'category' => (string) $name,
+                    'count' => (int) $group->count(),
+                    'total' => $total,
+                    'percentage' => $expenseSumPeriod > 0 ? (int) round(($total / $expenseSumPeriod) * 100) : 0,
+                ];
+            })
+            ->sortByDesc('total')
+            ->values()
+            ->all();
+
+        $incomeByCategory = $approvedInPeriod->where('entry_type', 'income')
+            ->groupBy(fn (FinanceTransaction $tx) => $tx->category?->name ?? 'Tanpa Kategori')
+            ->map(function ($group, $name) use ($incomeSumPeriod): array {
+                $total = (float) $group->sum('amount');
+                return [
+                    'category' => (string) $name,
+                    'count' => (int) $group->count(),
+                    'total' => $total,
+                    'percentage' => $incomeSumPeriod > 0 ? (int) round(($total / $incomeSumPeriod) * 100) : 0,
+                ];
+            })
+            ->sortByDesc('total')
+            ->values()
+            ->all();
+
+        $chartData['pengeluaran_kategori'] = [
+            'labels' => array_column($expenseByCategory, 'category'),
+            'datasets' => [
+                [
+                    'label' => 'Pengeluaran',
+                    'backgroundColor' => ['#e11d48', '#f59e0b', '#0d9488', '#6366f1', '#8b5cf6', '#78716c'],
+                    'data' => array_column($expenseByCategory, 'total'),
+                ],
+            ],
+        ];
+
         return Inertia::render('Admin/Reports/Index', [
             'filters' => [
                 'start_date' => $startDate,
                 'end_date' => $endDate,
             ],
             'chartData' => $chartData,
+            'expenseByCategory' => $expenseByCategory,
+            'incomeByCategory' => $incomeByCategory,
             'summary' => [
                 'income_total' => (float) (clone $financeQuery)
                     ->where('entry_type', 'income')
@@ -165,6 +217,7 @@ class ReportController extends Controller
                     'transaction_date' => optional($transaction->transaction_date)?->toDateString(),
                 ]),
             'campaignBreakdown' => (clone $donationQuery)
+                ->where('status', 'confirmed')
                 ->selectRaw('campaign, count(*) as total_records, sum(amount) as total_amount')
                 ->groupBy('campaign')
                 ->orderByDesc('total_amount')
@@ -204,36 +257,51 @@ class ReportController extends Controller
     public function export(Request $request): \Symfony\Component\HttpFoundation\StreamedResponse
     {
         $mosqueId = $request->user()->mosque_id;
-        $type = $request->get('type', 'keuangan');
-        $fileName = "laporan-{$type}-{$request->start_date}-{$request->end_date}.csv";
+        $validated = $request->validate([
+            'type' => ['nullable', 'in:keuangan,donasi,aset'],
+            'start_date' => ['nullable', 'date'],
+            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+        ]);
+
+        $type = $validated['type'] ?? 'keuangan';
+        $startDate = $validated['start_date'] ?? now()->startOfMonth()->toDateString();
+        $endDate = $validated['end_date'] ?? now()->endOfMonth()->toDateString();
+        $fileName = "laporan-{$type}-{$startDate}-{$endDate}.csv";
 
         $headers = [
-            'Content-Type' => 'text/csv',
-            'Content-Disposition' => "attachment; filename={$fileName}",
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="'.$fileName.'"',
         ];
+
+        $safeCell = static function (mixed $value): string {
+            $str = (string) ($value ?? '-');
+
+            return preg_match('/^[=+\-@]/', $str) ? "'".$str : $str;
+        };
 
         if ($type === 'donasi') {
             $donations = Donation::query()
                 ->where('mosque_id', $mosqueId)
                 ->where('status', 'confirmed')
-                ->whereDate('donation_date', '>=', $request->start_date)
-                ->whereDate('donation_date', '<=', $request->end_date)
+                ->whereDate('donation_date', '>=', $startDate)
+                ->whereDate('donation_date', '<=', $endDate)
                 ->orderBy('donation_date', 'desc')
                 ->get();
 
-            $callback = function () use ($donations) {
+            $callback = function () use ($donations, $safeCell) {
                 $file = fopen('php://output', 'w');
-                fputcsv($file, ['Tanggal', 'Campaign', 'Jumlah', 'Metode']);
+                fputcsv($file, ['Tanggal', 'Program', 'Jumlah', 'Metode']);
                 foreach ($donations as $row) {
                     fputcsv($file, [
-                        optional($row->donation_date)->toDateString(),
-                        $row->campaign,
+                        optional($row->donation_date)->toDateString() ?? '-',
+                        $safeCell($row->campaign),
                         number_format((float) $row->amount, 0, ',', '.'),
-                        $row->payment_method ?? '-',
+                        $safeCell($row->method ?? '-'),
                     ]);
                 }
                 fclose($file);
             };
+
             return response()->stream($callback, 200, $headers);
         }
 
@@ -243,42 +311,44 @@ class ReportController extends Controller
                 ->orderBy('name', 'asc')
                 ->get();
 
-            $callback = function () use ($assets) {
+            $callback = function () use ($assets, $safeCell) {
                 $file = fopen('php://output', 'w');
-                fputcsv($file, ['Nama Aset', 'Kategori', 'Kondisi', 'Tanggal Perolehan']);
+                fputcsv($file, ['Nama Aset', 'Kategori', 'Lokasi', 'Jumlah', 'Kondisi', 'Status']);
                 foreach ($assets as $row) {
                     fputcsv($file, [
-                        $row->name,
-                        $row->category ?? '-',
-                        $row->condition,
-                        optional($row->acquisition_date)->toDateString() ?? '-',
+                        $safeCell($row->name),
+                        $safeCell($row->category ?? '-'),
+                        $safeCell($row->location ?? '-'),
+                        (string) ($row->quantity ?? 1),
+                        $safeCell($row->condition ?? '-'),
+                        $safeCell($row->status ?? '-'),
                     ]);
                 }
                 fclose($file);
             };
+
             return response()->stream($callback, 200, $headers);
         }
 
-        // Default: Keuangan
         $finance = FinanceTransaction::query()
             ->with('category:id,name')
             ->where('mosque_id', $mosqueId)
             ->where('status', 'approved')
-            ->whereDate('transaction_date', '>=', $request->start_date)
-            ->whereDate('transaction_date', '<=', $request->end_date)
+            ->whereDate('transaction_date', '>=', $startDate)
+            ->whereDate('transaction_date', '<=', $endDate)
             ->orderBy('transaction_date', 'desc')
             ->get(['transaction_date', 'title', 'entry_type', 'amount', 'finance_category_id']);
 
-        $callback = function () use ($finance) {
+        $callback = function () use ($finance, $safeCell) {
             $file = fopen('php://output', 'w');
             fputcsv($file, ['Tanggal', 'Judul', 'Tipe', 'Jumlah', 'Kategori']);
             foreach ($finance as $row) {
                 fputcsv($file, [
-                    optional($row->transaction_date)?->toDateString(),
-                    $row->title,
+                    optional($row->transaction_date)->toDateString() ?? '-',
+                    $safeCell($row->title),
                     $row->entry_type === 'income' ? 'Pemasukan' : 'Pengeluaran',
                     number_format((float) $row->amount, 0, ',', '.'),
-                    $row->category?->name ?? '-',
+                    $safeCell($row->category?->name ?? '-'),
                 ]);
             }
             fclose($file);

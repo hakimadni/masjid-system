@@ -10,34 +10,44 @@ use App\Models\Distribution;
 use App\Models\Participant;
 use App\Models\QurbanSaving;
 use App\Models\Slaughtering;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): Response
+    public function __invoke(Request $request): Response
     {
-        $totalAnimals = Animal::query()->count();
-        $totalParticipants = Participant::query()->count();
-        $totalSavings = QurbanSaving::query()->count();
-        $activeSavings = QurbanSaving::query()->where('status', 'active')->count();
-        $completedSavings = QurbanSaving::query()->where('status', 'completed')->count();
-        $slaughtered = Animal::query()->where('status', 'slaughtered')->count();
-        $distributed = Animal::query()->where('status', 'distributed')->count();
-        $totalMeatKg = Slaughtering::query()->sum('meat_total_kg');
+        $mosqueId = $request->user()?->mosque_id;
 
-        $totalCollection = QurbanSaving::query()->sum('current_balance');
+        $animalQuery = Animal::query()->when($mosqueId, fn ($q) => $q->where('mosque_id', $mosqueId));
+        $participantQuery = Participant::query()->when($mosqueId, fn ($q) => $q->where('mosque_id', $mosqueId));
+        $savingQuery = QurbanSaving::query()->when($mosqueId, fn ($q) => $q->where('mosque_id', $mosqueId));
+        $slaughteringQuery = Slaughtering::query()->when($mosqueId, fn ($q) => $q->where('mosque_id', $mosqueId));
+        $distributionQuery = Distribution::query()->when($mosqueId, fn ($q) => $q->where('mosque_id', $mosqueId));
+
+        $totalAnimals = (clone $animalQuery)->count();
+        $totalParticipants = (clone $participantQuery)->count();
+        $totalSavings = (clone $savingQuery)->count();
+        $activeSavings = (clone $savingQuery)->where('status', 'active')->count();
+        $completedSavings = (clone $savingQuery)->where('status', 'completed')->count();
+        $slaughtered = (clone $animalQuery)->where('status', 'slaughtered')->count();
+        $distributed = (clone $animalQuery)->where('status', 'distributed')->count();
+        $totalMeatKg = (clone $slaughteringQuery)->sum('meat_total_kg');
+
+        $totalCollection = (clone $savingQuery)->sum('current_balance');
 
         $recentSavings = QurbanSavingResource::collection(
-            QurbanSaving::with('user')->latest()->limit(5)->get()
+            (clone $savingQuery)->with('user')->latest()->limit(5)->get()
         );
 
         $recentAnimals = AnimalResource::collection(
-            Animal::withCount('participants')->latest()->limit(5)->get()
+            (clone $animalQuery)->withCount('participants')->latest()->limit(5)->get()
         );
 
         $recentSlaughterings = SlaughteringResource::collection(
-            Slaughtering::with('animal:id,animal_number,animal_year,animal_sequence,type,weight')
+            (clone $slaughteringQuery)
+                ->with('animal:id,animal_number,animal_year,animal_sequence,type,weight')
                 ->withCount('volunteers')
                 ->latest()
                 ->limit(5)
@@ -54,9 +64,9 @@ class DashboardController extends Controller
                 'total_collection' => $totalCollection,
                 'slaughter_progress' => $totalAnimals > 0 ? round(($slaughtered / $totalAnimals) * 100, 2) : 0,
                 'distribution_progress' => $totalAnimals > 0 ? round(($distributed / $totalAnimals) * 100, 2) : 0,
-                'distribution_pending' => Distribution::query()->where('status', 'pending')->count(),
-                'distribution_delivered' => Distribution::query()->where('status', 'delivered')->count(),
-                'slaughtering_total' => Slaughtering::query()->count(),
+                'distribution_pending' => (clone $distributionQuery)->where('status', 'pending')->count(),
+                'distribution_delivered' => (clone $distributionQuery)->where('status', 'delivered')->count(),
+                'slaughtering_total' => (clone $slaughteringQuery)->count(),
                 'total_meat_kg' => $totalMeatKg,
             ],
             'recent_savings' => $recentSavings,

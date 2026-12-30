@@ -13,6 +13,9 @@ class PaymentController extends Controller
 
     public function recordParticipantPayment(Request $request, Participant $participant): JsonResponse
     {
+        $user = $request->user();
+        abort_unless($user && $participant->mosque_id === $user->mosque_id, 404);
+
         $validated = $request->validate([
             'amount' => ['required', 'numeric', 'min:1'],
             'reference_no' => ['nullable', 'string', 'max:255'],

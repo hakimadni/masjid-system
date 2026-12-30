@@ -51,7 +51,27 @@ class DonorController extends Controller
             });
         }
 
-        $donors = $query->paginate(15)->withQueryString();
+        if (($filters['status'] ?? null) === 'active') {
+            $query->havingRaw('COUNT(donations.id) > 0');
+        } elseif (($filters['status'] ?? null) === 'inactive') {
+            $query->havingRaw('COUNT(donations.id) = 0');
+        }
+
+        $canSeeSensitive = $request->user()->hasPermissionTo('donation.sensitive.view');
+        $donors = $query->paginate(15)->withQueryString()->through(function (Donor $donor) use ($canSeeSensitive): array {
+            return [
+                'id' => $donor->id,
+                'name' => $donor->name,
+                'phone' => $canSeeSensitive ? $donor->phone : $donor->maskedPhone(),
+                'email' => $canSeeSensitive ? $donor->email : ($donor->email ? '***@***' : null),
+                'address' => $canSeeSensitive ? $donor->address : ($donor->address ? 'Alamat Terlindungi' : null),
+                'notes' => $donor->notes,
+                'donation_count' => (int) ($donor->donation_count ?? 0),
+                'total_amount' => (float) ($donor->total_amount ?? 0),
+                'last_donation_date' => $donor->last_donation_date,
+                'created_at' => $donor->created_at,
+            ];
+        });
 
         // Donors with at least one donation = active
         $activeCount = Donor::query()

@@ -41,6 +41,8 @@ class DonationCategoryController extends Controller
 
     public function update(Request $request, DonationCategory $donationCategory): RedirectResponse
     {
+        abort_unless($donationCategory->mosque_id === $request->user()->mosque_id, 404);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:255'],
@@ -52,8 +54,10 @@ class DonationCategoryController extends Controller
         return back()->with('success', 'Kategori donasi berhasil diperbarui.');
     }
 
-    public function destroy(DonationCategory $donationCategory): RedirectResponse
+    public function destroy(Request $request, DonationCategory $donationCategory): RedirectResponse
     {
+        abort_unless($donationCategory->mosque_id === $request->user()->mosque_id, 404);
+
         $donationCategory->delete();
         return back()->with('success', 'Kategori donasi berhasil dihapus.');
     }

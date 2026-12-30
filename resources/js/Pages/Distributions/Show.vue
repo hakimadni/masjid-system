@@ -42,8 +42,8 @@ const slaughteringLabel = (s) => {
       <Link :href="route('distributions.index')"><Button variant="ghost">&larr; Kembali</Button></Link>
       <Button v-if="!editing" size="sm" @click="editing = true">Ubah</Button>
       <Button v-else size="sm" variant="outline" @click="editing = false">Batal</Button>
-      <Button size="sm" variant="danger" @click="destroy">Hapus</Button>
-      <Button v-if="distribution.status === 'pending'" size="sm" variant="success" @click="markDelivered">Tandai Terkirim</Button>
+      <Button size="sm" variant="destructive" @click="destroy">Hapus</Button>
+      <Button v-if="distribution.status === 'pending'" size="sm" variant="default" class="bg-emerald-600 hover:bg-emerald-700" @click="markDelivered">Tandai Terkirim</Button>
     </div>
 
     <Card v-if="!editing" class="p-6">
@@ -96,7 +96,7 @@ const slaughteringLabel = (s) => {
           <label class="mb-1 block text-xs font-medium text-slate-600">Status</label>
           <Select v-model="form.status">
             <option value="pending">Menunggu</option>
-            <option value="delivered">Delivered</option>
+            <option value="delivered">Terkirim</option>
           </Select>
         </div>
       </div>

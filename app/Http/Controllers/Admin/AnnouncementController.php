@@ -105,6 +105,8 @@ class AnnouncementController extends Controller
 
     public function updateStatus(Request $request, Announcement $announcement): RedirectResponse
     {
+        abort_unless($announcement->mosque_id === $request->user()->mosque_id, 404);
+
         $validated = $request->validate([
             'status' => ['required', 'in:draft,published,archived'],
         ]);

@@ -35,7 +35,10 @@ const visitTable = (url, data = filterForm.data()) => {
 }
 
 const applyFilters = () => visitTable(route("donors.index"))
-const resetFilters = () => { filterForm.reset(); applyFilters() }
+const resetFilters = () => {
+  filterForm.search = ""
+  applyFilters()
+}
 
 const formatCurrency = (val) => {
   if (!val) return "Rp0"

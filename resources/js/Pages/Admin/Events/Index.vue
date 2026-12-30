@@ -67,11 +67,21 @@ const visitTable = (url, data = filterForm.data()) => {
 const applyFilters = () => visitTable(route("events.index"))
 
 const resetFilters = () => {
-  filterForm.reset()
+  filterForm.search = ""
+  filterForm.status = ""
+  filterForm.start_date = ""
+  filterForm.end_date = ""
   applyFilters()
 }
 
-const submitCreate = () => createForm.post(route("events.store"), { preserveScroll: true })
+const submitCreate = () =>
+  createForm.post(route("events.store"), {
+    preserveScroll: true,
+    onSuccess: () => {
+      createDialogOpen.value = false
+      createForm.reset()
+    },
+  })
 const updateStatus = (id, status) =>
   useForm({ status }).patch(route("events.update-status", id), { preserveScroll: true })
 
@@ -95,7 +105,7 @@ const destroyEvent = () => {
 
 const actionItems = (item) => [
   { key: "detail", label: "Rincian" },
-  { key: "publish", label: "Publish", disabled: item.status === "published" || item.status === "completed" },
+  { key: "publish", label: "Publikasikan", disabled: item.status === "published" || item.status === "completed" },
   { key: "complete", label: "Selesai", disabled: item.status === "completed" },
   { key: "archive", label: "Arsipkan", tone: "danger", disabled: item.status === "archived" },
   { key: "delete", label: "Hapus", tone: "danger" },
@@ -117,7 +127,11 @@ const handleAction = (item, key) => {
     <div class="space-y-6">
       
 
-      <PageHeader title="Kegiatan" description="Kelola agenda masjid, status publikasi, dan PIC kegiatan." />
+      <PageHeader title="Kegiatan" description="Kelola agenda masjid, status publikasi, dan PIC kegiatan.">
+        <template #actions>
+          <Button class="hidden md:inline-flex" @click="createDialogOpen = true">Tambah Kegiatan</Button>
+        </template>
+      </PageHeader>
 
       <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <StatCard title="Agenda Mendatang" :value="summary.upcoming_total" />

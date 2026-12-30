@@ -110,6 +110,7 @@ class FinanceController extends Controller
                 'payment_method' => $transaction->payment_method,
                 'transaction_date' => optional($transaction->transaction_date)->toDateString(),
                 'notes' => $transaction->notes,
+                'attachment_url' => $transaction->attachment_url,
                 'rejected_reason' => $transaction->rejected_reason,
                 'category' => $transaction->category?->name,
                 'account' => $transaction->account?->name,
@@ -200,6 +201,13 @@ class FinanceController extends Controller
             'notes' => $validated['notes'] ?? null,
         ];
 
+        if ($request->hasFile('attachment')) {
+            if ($transaction->attachment) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($transaction->attachment);
+            }
+            $updateData['attachment'] = $request->file('attachment')->store('finance_proofs', 'public');
+        }
+
         if ($validated['status'] === 'approved') {
             $updateData['approved_by'] = $request->user()->id;
             $updateData['approved_at'] = now();
@@ -271,6 +279,9 @@ class FinanceController extends Controller
 
         $before = $transaction->toArray();
         $referenceNo = $transaction->reference_no;
+        if ($transaction->attachment) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($transaction->attachment);
+        }
         $transaction->delete();
 
         $this->auditLogService->log('finance.deleted', $transaction, $before, null);

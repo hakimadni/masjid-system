@@ -13,11 +13,15 @@ class AdminScheduleStoreRequest extends FormRequest
 
     public function rules(): array
     {
-        $kind = $this->input('kind', 'service');
+        $routeIsPrayer = $this->routeIs('schedules.store-prayer');
+        $routeIsService = $this->routeIs('schedules.store-service');
+        $kind = $routeIsPrayer
+            ? 'prayer'
+            : ($routeIsService ? 'service' : $this->input('kind', 'service'));
 
         if ($kind === 'prayer') {
             return [
-                'kind' => ['required', 'in:prayer'],
+                'kind' => ['nullable', 'in:prayer'],
                 'schedule_date' => ['required', 'date'],
                 'prayer_name' => ['required', 'string', 'max:50'],
                 'prayer_time' => ['nullable', 'date_format:H:i'],
@@ -26,13 +30,12 @@ class AdminScheduleStoreRequest extends FormRequest
                 'khatib_name' => ['nullable', 'string', 'max:150'],
                 'status' => ['required', 'in:draft,published,completed,archived'],
                 'notes' => ['nullable', 'string', 'max:1000'],
-            'recurrence' => ['nullable', 'in:none,daily,weekly,monthly'],
                 'recurrence' => ['nullable', 'in:none,daily,weekly,monthly'],
             ];
         }
 
         return [
-            'kind' => ['required', 'in:service'],
+            'kind' => ['nullable', 'in:service'],
             'title' => ['required', 'string', 'max:150'],
             'role_type' => ['required', 'in:imam,muadzin,khatib,petugas,kegiatan'],
             'person_name' => ['required', 'string', 'max:150'],
@@ -41,7 +44,6 @@ class AdminScheduleStoreRequest extends FormRequest
             'status' => ['required', 'in:draft,published,completed,archived'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'recurrence' => ['nullable', 'in:none,daily,weekly,monthly'],
-                'recurrence' => ['nullable', 'in:none,daily,weekly,monthly'],
         ];
     }
 }

@@ -42,7 +42,12 @@ const categoryForm = useForm({
 })
 
 const applyFilters = () => filterForm.get(route("finance-categories.index"), { preserveState: true, replace: true, preserveScroll: true })
-const resetFilters = () => { filterForm.reset(); applyFilters() }
+const resetFilters = () => {
+  filterForm.search = ""
+  filterForm.entry_type = ""
+  filterForm.is_active = ""
+  applyFilters()
+}
 
 const submitForm = () => {
   if (editingId.value) {
@@ -88,7 +93,11 @@ const errorFor = (key) => errors.value[key] ?? ""
 
   <AuthenticatedLayout title="Kategori Keuangan">
     <div class="space-y-6">
-      <PageHeader title="Kategori Keuangan" description="Kelola kategori pemasukan dan pengeluaran agar pencatatan keuangan lebih konsisten." />
+      <PageHeader title="Kategori Keuangan" description="Kelola kategori pemasukan dan pengeluaran agar pencatatan keuangan lebih konsisten.">
+        <template #actions>
+          <Button class="hidden md:inline-flex" @click="openCreate">Tambah Kategori</Button>
+        </template>
+      </PageHeader>
 
       
 

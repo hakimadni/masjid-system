@@ -32,34 +32,35 @@ export const adminNavigation = [
     route: "dashboard",
     icon: LayoutDashboard,
     match: ["dashboard"],
-    group: "Ikhtisar",
+    group: "Utama",
     permissions: ["dashboard.view"],
   },
   {
     label: "Keuangan",
     route: "finance.index",
     icon: Wallet,
-    match: ["finance.*"],
-    group: "Manajemen",
+    match: ["finance.*", "finance-categories.*"],
+    group: "Keuangan & ZISWAF",
     roles: ["admin", "super-admin", "ketua-dkm", "bendahara"],
     permissions: ["finance.view"],
     children: [
-      { label: "Transaksi", route: "finance.index", icon: List, match: ["finance.index"] },
-      { label: "Kategori", route: "finance-categories.index", icon: BookOpen, match: ["finance-categories.*"] },
+      { label: "Transaksi Kas", route: "finance.index", icon: List, match: ["finance.index", "finance.show", "finance.edit"] },
+      { label: "Menunggu Persetujuan", route: "finance.pending", icon: ShieldCheck, match: ["finance.pending"] },
+      { label: "Kategori Kas", route: "finance-categories.index", icon: BookOpen, match: ["finance-categories.*"] },
     ],
   },
   {
     label: "Donasi",
     route: "donations.index",
     icon: HandCoins,
-    match: ["donations.*"],
-    group: "Manajemen",
+    match: ["donations.*", "donation-categories.*", "donors.*"],
+    group: "Keuangan & ZISWAF",
     roles: ["admin", "super-admin", "ketua-dkm", "bendahara"],
     permissions: ["donation.view"],
     children: [
-      { label: "Daftar Donasi", route: "donations.index", icon: List, match: ["donations.index"] },
-      { label: "Kategori", route: "donation-categories.index", icon: Archive, match: ["donation-categories.*"] },
-      { label: "Donatur", route: "donors.index", icon: UserPlus, match: ["donors.*"] },
+      { label: "Daftar Donasi", route: "donations.index", icon: List, match: ["donations.index", "donations.show"] },
+      { label: "Program / Kategori", route: "donation-categories.index", icon: Archive, match: ["donation-categories.*"] },
+      { label: "Data Donatur", route: "donors.index", icon: UserPlus, match: ["donors.*"] },
     ],
   },
   {
@@ -67,7 +68,7 @@ export const adminNavigation = [
     route: "zakat.index",
     icon: Coins,
     match: ["zakat.*"],
-    group: "Manajemen",
+    group: "Keuangan & ZISWAF",
     roles: ["admin", "super-admin", "ketua-dkm", "bendahara"],
     permissions: ["zakat.view"],
   },
@@ -76,7 +77,7 @@ export const adminNavigation = [
     route: "wakaf.index",
     icon: ShieldCheck,
     match: ["wakaf.*"],
-    group: "Manajemen",
+    group: "Keuangan & ZISWAF",
     roles: ["admin", "super-admin", "ketua-dkm", "bendahara"],
     permissions: ["wakaf.view"],
   },
@@ -85,7 +86,7 @@ export const adminNavigation = [
     route: "schedules.index",
     icon: CalendarDays,
     match: ["schedules.*"],
-    group: "Manajemen",
+    group: "Operasional & Jamaah",
     roles: ["admin", "super-admin", "ketua-dkm", "sekretaris", "marbot", "panitia"],
     permissions: ["schedule.view"],
     children: [
@@ -98,7 +99,7 @@ export const adminNavigation = [
     route: "events.index",
     icon: Home,
     match: ["events.*"],
-    group: "Manajemen",
+    group: "Operasional & Jamaah",
     roles: ["admin", "super-admin", "ketua-dkm", "sekretaris"],
     permissions: ["event.view"],
   },
@@ -107,16 +108,25 @@ export const adminNavigation = [
     route: "jamaahs.index",
     icon: Users,
     match: ["jamaahs.*"],
-    group: "Manajemen",
+    group: "Operasional & Jamaah",
     roles: ["admin", "super-admin", "ketua-dkm", "sekretaris"],
     permissions: ["jamaah.view"],
+  },
+  {
+    label: "Pengumuman",
+    route: "announcements.index",
+    icon: Megaphone,
+    match: ["announcements.*"],
+    group: "Operasional & Jamaah",
+    roles: ["admin", "super-admin", "ketua-dkm", "sekretaris"],
+    permissions: ["announcement.view"],
   },
   {
     label: "Inventaris",
     route: "assets.index",
     icon: Package,
     match: ["assets.*"],
-    group: "Manajemen",
+    group: "Operasional & Jamaah",
     roles: ["admin", "super-admin", "ketua-dkm", "marbot"],
     permissions: ["asset.view"],
   },
@@ -125,52 +135,61 @@ export const adminNavigation = [
     route: "documents.index",
     icon: FileText,
     match: ["documents.*"],
-    group: "Manajemen",
+    group: "Operasional & Jamaah",
     roles: ["admin", "super-admin", "ketua-dkm", "sekretaris"],
     permissions: ["document.view"],
   },
   {
-    label: "Pengumuman",
-    route: "announcements.index",
-    icon: Megaphone,
-    match: ["announcements.*"],
-    group: "Manajemen",
-    roles: ["admin", "super-admin", "ketua-dkm", "sekretaris"],
-    permissions: ["announcement.view"],
-  },
-  {
-    label: "Notifikasi",
-    route: "notifications.index",
-    icon: Bell,
-    match: ["notifications.*"],
-    group: "Manajemen",
-    roles: ["admin", "super-admin", "ketua-dkm", "sekretaris"],
-    permissions: ["notification.manage"],
-  },
-  {
-    label: "Layar TV",
-    route: "admin.tv-display.index",
-    icon: Monitor,
-    match: ["admin.tv-display.*"],
-    group: "Manajemen",
-    roles: ["admin", "super-admin", "ketua-dkm", "sekretaris", "marbot"],
-    permissions: ["setting.view", "setting.manage"],
+    label: "Qurban",
+    route: "qurban.group",
+    icon: Beef,
+    match: ["qurban.*", "savings.*", "animals.*", "participants.*", "slaughterings.*", "volunteers.*", "distributions.*"],
+    group: "Operasional & Jamaah",
+    roles: ["admin", "super-admin", "panitia"],
+    permissions: ["qurban.manage"],
+    children: [
+      { label: "Dasbor Qurban", route: "qurban.dashboard", icon: LayoutDashboard, match: ["qurban.dashboard"] },
+      { label: "Tabungan", route: "savings.index", icon: PiggyBank, match: ["savings.*"] },
+      { label: "Hewan", route: "animals.index", icon: Beef, match: ["animals.*"] },
+      { label: "Peserta", route: "participants.index", icon: Users, match: ["participants.*"] },
+      { label: "Penyembelihan", route: "slaughterings.index", icon: Scissors, match: ["slaughterings.*"] },
+      { label: "Relawan", route: "volunteers.index", icon: UserCog, match: ["volunteers.*"] },
+      { label: "Distribusi", route: "distributions.index", icon: Gift, match: ["distributions.*"] },
+    ],
   },
   {
     label: "Laporan",
     route: "reports.index",
     icon: Coins,
     match: ["reports.*"],
-    group: "Manajemen",
+    group: "Laporan & Sistem",
     roles: ["admin", "super-admin", "ketua-dkm", "sekretaris", "bendahara"],
     permissions: ["report.view", "reports.view"],
+  },
+  {
+    label: "Layar TV",
+    route: "admin.tv-display.index",
+    icon: Monitor,
+    match: ["admin.tv-display.*"],
+    group: "Laporan & Sistem",
+    roles: ["admin", "super-admin", "ketua-dkm", "sekretaris"],
+    permissions: ["setting.manage"],
+  },
+  {
+    label: "Notifikasi",
+    route: "notifications.index",
+    icon: Bell,
+    match: ["notifications.*"],
+    group: "Laporan & Sistem",
+    roles: ["admin", "super-admin", "ketua-dkm", "sekretaris"],
+    permissions: ["notification.manage"],
   },
   {
     label: "Audit Log",
     route: "audit-logs.index",
     icon: ShieldCheck,
     match: ["audit-logs.*"],
-    group: "Manajemen",
+    group: "Laporan & Sistem",
     roles: ["admin", "super-admin", "ketua-dkm"],
     permissions: ["audit_log.view"],
   },
@@ -179,27 +198,9 @@ export const adminNavigation = [
     route: "settings.index",
     icon: Settings,
     match: ["settings.*"],
-    group: "Manajemen",
+    group: "Laporan & Sistem",
     roles: ["admin", "super-admin", "ketua-dkm", "sekretaris"],
-    permissions: ["setting.view", "setting.manage"],
-  },
-  {
-    label: "Qurban",
-    route: "qurban.group",
-    icon: Beef,
-    match: ["qurban.*", "savings.*", "animals.*", "participants.*", "slaughterings.*", "volunteers.*", "distributions.*"],
-    group: "",
-    roles: ["admin", "super-admin", "panitia"],
-    permissions: ["qurban.view"],
-    children: [
-      { label: "Dasbor", route: "qurban.dashboard", icon: LayoutDashboard, match: ["qurban.dashboard"] },
-      { label: "Tabungan", route: "savings.index", icon: PiggyBank, match: ["savings.*"] },
-      { label: "Hewan", route: "animals.index", icon: Beef, match: ["animals.*"] },
-      { label: "Peserta", route: "participants.index", icon: Users, match: ["participants.*"] },
-      { label: "Penyembelihan", route: "slaughterings.index", icon: Scissors, match: ["slaughterings.*"] },
-      { label: "Relawan", route: "volunteers.index", icon: UserCog, match: ["volunteers.*"] },
-      { label: "Distribusi", route: "distributions.index", icon: Gift, match: ["distributions.*"] },
-    ],
+    permissions: ["setting.manage"],
   },
   {
     label: "Profil",
@@ -267,6 +268,24 @@ export const canAccessNavItem = (item, auth) => {
 
 export const getVisibleNavigation = (auth) =>
   adminNavigation.filter((item) => canAccessNavItem(item, auth) && !item.hideFromSidebar)
+
+export const getGroupedNavigation = (auth) => {
+  const visible = getVisibleNavigation(auth)
+  const groups = []
+  const byName = new Map()
+
+  visible.forEach((item) => {
+    const groupName = item.group || "Menu Lainnya"
+    if (!byName.has(groupName)) {
+      const entry = { name: groupName, items: [] }
+      byName.set(groupName, entry)
+      groups.push(entry)
+    }
+    byName.get(groupName).items.push(item)
+  })
+
+  return groups
+}
 
 export const flattenNavigation = (items = adminNavigation) =>
   items.flatMap((item) => [item, ...(item.children ? flattenNavigation(item.children) : [])])
@@ -337,11 +356,11 @@ export const findParentNavItem = (auth, currentRouteName, currentPathname = "") 
 export const buildBreadcrumbs = ({ currentItem, title, parentItem }) => {
   const breadcrumbs = [{ label: "Admin", current: false }]
 
-  if (parentItem?.group && parentItem.group !== "Ikhtisar") {
+  if (parentItem?.group && parentItem.group !== "Utama") {
     breadcrumbs.push({ label: parentItem.group, current: false })
   }
 
-  if (currentItem?.group && currentItem.group !== "Ikhtisar" && currentItem.group !== parentItem?.group) {
+  if (currentItem?.group && currentItem.group !== "Utama" && currentItem.group !== parentItem?.group) {
     breadcrumbs.push({ label: currentItem.group, current: false })
   }
 

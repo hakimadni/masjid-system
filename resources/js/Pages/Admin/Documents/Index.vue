@@ -47,13 +47,16 @@ const deleteForm = useForm({})
 const submitCreate = () => {
   createForm.post(route("documents.store"), {
     preserveScroll: true,
-    onSuccess: () => createForm.reset("title", "category", "document_number", "document_date", "description", "file"),
+    onSuccess: () => {
+      createDialogOpen.value = false
+      createForm.reset("title", "category", "document_number", "document_date", "description", "file")
+    },
   })
 }
 
 const statusVariant = (status) => {
   if (status === "published") return "success"
-  if (status === "archived") return "secondary"
+  if (status === "archived") return "muted"
   return "default"
 }
 
@@ -97,7 +100,11 @@ const handleAction = (doc, key) => {
     <div class="space-y-6">
       
 
-      <PageHeader title="Dokumen" description="Kelola surat, proposal, LPJ, SK, dan arsip masjid." />
+      <PageHeader title="Dokumen" description="Kelola surat, proposal, LPJ, SK, dan arsip masjid.">
+        <template #actions>
+          <Button class="hidden md:inline-flex" @click="createDialogOpen = true">Tambah Dokumen</Button>
+        </template>
+      </PageHeader>
 
       
 
@@ -195,11 +202,18 @@ const handleAction = (doc, key) => {
             </div>
             <div class="md:col-span-2">
               <label class="text-sm font-medium">File</label>
-              <Input type="file" @change="e => createForm.file = e.target.files[0]" />
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.webp,.txt,.csv"
+                class="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                @change="e => createForm.file = e.target.files?.[0] ?? null"
+              />
+              <p v-if="createForm.errors.file" class="mt-1 text-xs text-rose-600">{{ createForm.errors.file }}</p>
             </div>
           </div>
-          <div class="mt-4">
-            <Button @click="submitCreate">Simpan</Button>
+          <div class="mt-4 flex justify-end gap-2">
+            <Button type="button" variant="outline" @click="createDialogOpen = false">Batal</Button>
+            <Button :disabled="createForm.processing" @click="submitCreate">{{ createForm.processing ? "Menyimpan..." : "Simpan" }}</Button>
           </div>
         </CardContent>
       </div>

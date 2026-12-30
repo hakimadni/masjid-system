@@ -83,7 +83,11 @@ const visitTable = (url, data = filterForm.data()) => {
 const applyFilters = () => visitTable(route("donations.index"))
 
 const resetFilters = () => {
-  filterForm.reset()
+  filterForm.search = ""
+  filterForm.status = ""
+  filterForm.method = ""
+  filterForm.start_date = ""
+  filterForm.end_date = ""
   applyFilters()
 }
 
@@ -100,7 +104,7 @@ const formatCurrency = (value) =>
 
 const confirmDialog = ref({ open: false, itemId: null })
 const rejectDialog = ref({ open: false, itemId: null })
-const statusForm = useForm({})
+const statusForm = useForm({ status: "" })
 
 const actionItems = (item) => [
   { key: "detail", label: "Rincian" },
@@ -109,40 +113,33 @@ const actionItems = (item) => [
 ]
 
 const handleAction = (item, key) => {
-  if (key === "detail") router.visit(route("donations.show", item.id)) // assuming there's a show route if needed, otherwise skip. Actually wait, let's keep original if there's none.
-  // Wait, there's no donations.show route implemented yet!
+  if (key === "detail") router.visit(route("donations.show", item.id))
   if (key === "confirm") { confirmDialog.value.itemId = item.id; confirmDialog.value.open = true; }
   if (key === "reject") { rejectDialog.value.itemId = item.id; rejectDialog.value.open = true; }
 }
 
 const submitConfirm = () => {
-  if (confirmDialog.value.itemId) {
-    statusForm.patch(route("donations.update-status", confirmDialog.value.itemId), {
-      data: { status: "confirmed" },
-      preserveScroll: true,
-      onSuccess: () => {
-        confirmDialog.value.open = false
-        confirmDialog.value.itemId = null
-      }
-    })
-  }
-}
-
-const scrollToForm = () => {
-  document.getElementById('create-form')?.scrollIntoView({ behavior: 'smooth' })
+  if (!confirmDialog.value.itemId) return
+  statusForm.status = "confirmed"
+  statusForm.patch(route("donations.update-status", confirmDialog.value.itemId), {
+    preserveScroll: true,
+    onSuccess: () => {
+      confirmDialog.value.open = false
+      confirmDialog.value.itemId = null
+    },
+  })
 }
 
 const submitReject = () => {
-  if (rejectDialog.value.itemId) {
-    statusForm.patch(route("donations.update-status", rejectDialog.value.itemId), {
-      data: { status: "rejected" },
-      preserveScroll: true,
-      onSuccess: () => {
-        rejectDialog.value.open = false
-        rejectDialog.value.itemId = null
-      }
-    })
-  }
+  if (!rejectDialog.value.itemId) return
+  statusForm.status = "rejected"
+  statusForm.patch(route("donations.update-status", rejectDialog.value.itemId), {
+    preserveScroll: true,
+    onSuccess: () => {
+      rejectDialog.value.open = false
+      rejectDialog.value.itemId = null
+    },
+  })
 }
 </script>
 
@@ -156,7 +153,7 @@ const submitReject = () => {
         description="Kelola donasi manual, status konfirmasi, dan pencatatan kas masjid."
       >
         <template #actions>
-          <Button class="hidden md:inline-flex" @click="scrollToForm">Tambah Donasi</Button>
+          <Button class="hidden md:inline-flex" @click="createDialogOpen = true">Tambah Donasi</Button>
         </template>
       </PageHeader>
 
@@ -295,8 +292,6 @@ const submitReject = () => {
       :danger="true"
       @confirm="submitReject"
     />
-    <MobileFab @click="scrollToForm" />
-  
     <MobileFab @click="createDialogOpen = true" />
     <Dialog :open="createDialogOpen" @close="createDialogOpen = false">
       <div class="p-5 max-h-[85vh] overflow-y-auto">

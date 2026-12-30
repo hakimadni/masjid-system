@@ -122,7 +122,12 @@ const visitTable = (url, data = filterForm.data()) => {
 const applyFilters = () => visitTable(route("finance.index"))
 
 const resetFilters = () => {
-  filterForm.reset()
+  filterForm.search = ""
+  filterForm.entry_type = ""
+  filterForm.status = ""
+  filterForm.category_id = ""
+  filterForm.start_date = ""
+  filterForm.end_date = ""
   applyFilters()
 }
 
@@ -422,13 +427,16 @@ const submitReject = () => {
                   <img :src="detailDialog.item.attachment_url" class="w-full h-auto rounded-xl border border-slate-200 shadow-sm" alt="Bukti Transaksi" />
                 </a>
             </div>
+            <div class="pt-3 flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
+                <Link :href="route('finance.show', detailDialog.item.id)">
+                  <Button size="sm" variant="outline">Buka Halaman Rincian</Button>
+                </Link>
+            </div>
         </div>
       
       </div>
     </DetailModal>
 
-    <MobileFab @click="scrollToForm" />
-  
     <MobileFab @click="createDialogOpen = true" />
     <Dialog :open="createDialogOpen" @close="createDialogOpen = false">
       <div class="p-5 overflow-y-auto max-h-[85vh]">

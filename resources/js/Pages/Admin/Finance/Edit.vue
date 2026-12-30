@@ -59,6 +59,7 @@ const errorFor = (key) => errors.value[key] ?? ""
               <option value="income">Pemasukan</option>
               <option value="expense">Pengeluaran</option>
             </Select>
+            <p v-if="errorFor('entry_type')" class="mt-1 text-xs text-rose-600">{{ errorFor('entry_type') }}</p>
           </div>
           <div>
             <label class="mb-1.5 block text-sm font-medium text-slate-900">Akun kas</label>
@@ -66,6 +67,7 @@ const errorFor = (key) => errors.value[key] ?? ""
               <option value="">Pilih akun kas</option>
               <option v-for="item in accounts" :key="item.id" :value="item.id">{{ item.name }}</option>
             </Select>
+            <p v-if="errorFor('finance_account_id')" class="mt-1 text-xs text-rose-600">{{ errorFor('finance_account_id') }}</p>
           </div>
           <div>
             <label class="mb-1.5 block text-sm font-medium text-slate-900">Kategori</label>
@@ -73,10 +75,12 @@ const errorFor = (key) => errors.value[key] ?? ""
               <option value="">Pilih kategori</option>
               <option v-for="item in filteredCategories" :key="item.id" :value="item.id">{{ item.name }}</option>
             </Select>
+            <p v-if="errorFor('finance_category_id')" class="mt-1 text-xs text-rose-600">{{ errorFor('finance_category_id') }}</p>
           </div>
           <div>
             <label class="mb-1.5 block text-sm font-medium text-slate-900">Nominal</label>
             <Input v-model="form.amount" inputmode="numeric" />
+            <p v-if="errorFor('amount')" class="mt-1 text-xs text-rose-600">{{ errorFor('amount') }}</p>
           </div>
           <div>
             <label class="mb-1.5 block text-sm font-medium text-slate-900">Metode</label>
@@ -86,6 +90,7 @@ const errorFor = (key) => errors.value[key] ?? ""
               <option value="qris">QRIS</option>
               <option value="other">Lainnya</option>
             </Select>
+            <p v-if="errorFor('payment_method')" class="mt-1 text-xs text-rose-600">{{ errorFor('payment_method') }}</p>
           </div>
           <div>
             <label class="mb-1.5 block text-sm font-medium text-slate-900">Status</label>
@@ -94,14 +99,17 @@ const errorFor = (key) => errors.value[key] ?? ""
               <option value="pending">Menunggu</option>
               <option value="approved">Disetujui</option>
             </Select>
+            <p v-if="errorFor('status')" class="mt-1 text-xs text-rose-600">{{ errorFor('status') }}</p>
           </div>
           <div>
             <label class="mb-1.5 block text-sm font-medium text-slate-900">Tanggal transaksi</label>
             <Input v-model="form.transaction_date" type="date" />
+            <p v-if="errorFor('transaction_date')" class="mt-1 text-xs text-rose-600">{{ errorFor('transaction_date') }}</p>
           </div>
           <div class="xl:col-span-4">
             <label class="mb-1.5 block text-sm font-medium text-slate-900">Catatan</label>
             <Textarea v-model="form.notes" :rows="4" />
+            <p v-if="errorFor('notes')" class="mt-1 text-xs text-rose-600">{{ errorFor('notes') }}</p>
           </div>
         </div>
 

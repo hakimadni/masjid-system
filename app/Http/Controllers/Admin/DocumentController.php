@@ -19,32 +19,39 @@ class DocumentController extends Controller
         private readonly AuditLogService $auditLogService
     ) {}
 
+    private function resolveMosqueId(Request $request): int
+    {
+        return (int) ($request->user()?->mosque_id ?: Mosque::query()->where('is_active', true)->value('id'));
+    }
+
     public function index(Request $request): Response
     {
-        $mosque = Mosque::where('is_active', true)->firstOrFail();
+        $mosqueId = $this->resolveMosqueId($request);
 
-        $query = Document::where('mosque_id', $mosque->id)
-            ->with('creator')
+        $query = Document::query()
+            ->where('mosque_id', $mosqueId)
+            ->with('creator:id,name')
             ->latest();
 
         if ($request->filled('category')) {
-            $query->where('category', $request->category);
+            $query->where('category', $request->string('category')->toString());
         }
 
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            $query->where('status', $request->string('status')->toString());
         }
 
         if ($request->filled('search')) {
-            $query->search($request->search);
+            $query->search($request->string('search')->toString());
         }
 
-        $documents = $query->paginate(20);
+        $documents = $query->paginate(20)->withQueryString();
 
         return Inertia::render('Admin/Documents/Index', [
             'documents' => $documents,
             'filters' => $request->only(['category', 'status', 'search']),
-            'categories' => Document::where('mosque_id', $mosque->id)
+            'categories' => Document::query()
+                ->where('mosque_id', $mosqueId)
                 ->distinct()
                 ->pluck('category'),
         ]);
@@ -58,13 +65,14 @@ class DocumentController extends Controller
             'document_number' => ['nullable', 'string', 'max:100'],
             'document_date' => ['nullable', 'date'],
             'description' => ['nullable', 'string'],
-            'file' => ['nullable', 'file', 'max:10240'],
+            'file' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,webp,txt,csv', 'max:10240'],
             'status' => ['required', 'in:draft,published,archived'],
         ]);
 
-        $mosque = Mosque::where('is_active', true)->firstOrFail();
+        unset($validated['file']);
+        $mosqueId = $this->resolveMosqueId($request);
 
-        $fileData = null;
+        $fileData = [];
         if ($request->hasFile('file')) {
             $file = $request->file('file');
             $fileData = [
@@ -75,11 +83,11 @@ class DocumentController extends Controller
             ];
         }
 
-        $document = Document::create([
-            'mosque_id' => $mosque->id,
-            'created_by' => auth()->id(),
+        $document = Document::query()->create([
+            'mosque_id' => $mosqueId,
+            'created_by' => $request->user()->id,
             ...$validated,
-            ...$fileData ?? [],
+            ...$fileData,
         ]);
 
         $this->auditLogService->log('document.created', $document, null, $document->toArray());
@@ -89,20 +97,26 @@ class DocumentController extends Controller
 
     public function update(Request $request, Document $document): RedirectResponse
     {
+        abort_unless($document->mosque_id === $this->resolveMosqueId($request), 404);
+
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'category' => ['required', 'string', 'max:100'],
             'document_number' => ['nullable', 'string', 'max:100'],
             'document_date' => ['nullable', 'date'],
             'description' => ['nullable', 'string'],
-            'file' => ['nullable', 'file', 'max:10240'],
+            'file' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,webp,txt,csv', 'max:10240'],
             'status' => ['required', 'in:draft,published,archived'],
         ]);
 
+        unset($validated['file']);
         $before = $document->toArray();
 
-        $fileData = null;
+        $fileData = [];
         if ($request->hasFile('file')) {
+            if ($document->file_path) {
+                Storage::disk('public')->delete($document->file_path);
+            }
             $file = $request->file('file');
             $fileData = [
                 'file_path' => $file->store('documents', 'public'),
@@ -114,7 +128,7 @@ class DocumentController extends Controller
 
         $document->update([
             ...$validated,
-            ...$fileData ?? [],
+            ...$fileData,
         ]);
 
         $this->auditLogService->log('document.updated', $document, $before, $document->fresh()?->toArray());
@@ -122,9 +136,30 @@ class DocumentController extends Controller
         return back()->with('success', 'Dokumen berhasil diperbarui.');
     }
 
-    public function destroy(Document $document): RedirectResponse
+    public function updateStatus(Request $request, Document $document): RedirectResponse
     {
+        abort_unless($document->mosque_id === $this->resolveMosqueId($request), 404);
+
+        $validated = $request->validate([
+            'status' => ['required', 'in:draft,published,archived'],
+        ]);
+
         $before = $document->toArray();
+        $document->update(['status' => $validated['status']]);
+
+        $this->auditLogService->log('document.status-updated', $document, $before, $document->fresh()?->toArray());
+
+        return back()->with('success', 'Status dokumen berhasil diperbarui.');
+    }
+
+    public function destroy(Request $request, Document $document): RedirectResponse
+    {
+        abort_unless($document->mosque_id === $this->resolveMosqueId($request), 404);
+
+        $before = $document->toArray();
+        if ($document->file_path) {
+            Storage::disk('public')->delete($document->file_path);
+        }
         $document->delete();
 
         $this->auditLogService->log('document.deleted', $document, $before, null);
@@ -132,10 +167,9 @@ class DocumentController extends Controller
         return back()->with('success', 'Dokumen berhasil dihapus.');
     }
 
-    public function show(Document $document): Response
+    public function show(Request $request, Document $document): Response
     {
-        $mosque = Mosque::where('is_active', true)->firstOrFail();
-        abort_if($document->mosque_id !== $mosque->id, 403);
+        abort_unless($document->mosque_id === $this->resolveMosqueId($request), 404);
 
         return Inertia::render('Admin/Documents/Show', [
             'document' => [
@@ -150,21 +184,28 @@ class DocumentController extends Controller
                 'file_size' => $document->file_size,
                 'status' => $document->status,
                 'creator' => $document->creator ? ['name' => $document->creator->name] : null,
-            ]
+            ],
         ]);
     }
 
-    public function download(Document $document): \Symfony\Component\HttpFoundation\BinaryFileResponse|RedirectResponse
+    public function download(Request $request, Document $document): \Symfony\Component\HttpFoundation\StreamedResponse|RedirectResponse
     {
-        $mosque = Mosque::where('is_active', true)->firstOrFail();
-        abort_if($document->mosque_id !== $mosque->id, 403);
+        abort_unless($document->mosque_id === $this->resolveMosqueId($request), 404);
 
-        if (!$document->file_path || !Storage::exists($document->file_path)) {
+        if (! $document->file_path) {
             return back()->with('error', 'File tidak ditemukan.');
         }
 
-        return response()->file(storage_path('app/' . $document->file_path), [
-            'Content-Disposition' => 'attachment; filename="' . $document->file_name . '"',
-        ]);
+        $safeName = preg_replace('/[^\w.\-\s]/', '_', basename((string) ($document->file_name ?: $document->file_path))) ?: 'dokumen';
+
+        if (Storage::disk('public')->exists($document->file_path)) {
+            return Storage::disk('public')->download($document->file_path, $safeName);
+        }
+
+        if (Storage::disk('local')->exists($document->file_path)) {
+            return Storage::disk('local')->download($document->file_path, $safeName);
+        }
+
+        return back()->with('error', 'File tidak ditemukan.');
     }
 }

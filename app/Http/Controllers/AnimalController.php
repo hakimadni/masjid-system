@@ -87,6 +87,9 @@ class AnimalController extends Controller
         abort_unless($animal->mosque_id === $request->user()->mosque_id, 404);
 
         $before = $animal->toArray();
+        if ($animal->photo_path) {
+            Storage::disk('public')->delete($animal->photo_path);
+        }
         $animal->delete();
         $this->auditLogService->log('animal.deleted', $animal, $before, null);
 

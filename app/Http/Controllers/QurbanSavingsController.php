@@ -22,8 +22,20 @@ class QurbanSavingsController extends Controller
         private readonly AuditLogService $auditLogService,
     ) {}
 
-    public function show(QurbanSaving $saving): InertiaResponse
+    private function resolveMosqueId(Request $request): int
     {
+        return (int) ($request->user()?->mosque_id ?: Mosque::query()->where('is_active', true)->value('id'));
+    }
+
+    private function guardTenant(Request $request, QurbanSaving $saving): void
+    {
+        $mosqueId = $request->user()?->mosque_id;
+        abort_if($mosqueId && $saving->mosque_id && $saving->mosque_id !== $mosqueId, 404);
+    }
+
+    public function show(Request $request, QurbanSaving $saving): InertiaResponse
+    {
+        $this->guardTenant($request, $saving);
         $saving->load(['user', 'participants.animal']);
 
         return Inertia::render('QurbanSavings/Show', [
@@ -31,24 +43,33 @@ class QurbanSavingsController extends Controller
         ]);
     }
 
-    public function index(): InertiaResponse
+    public function index(Request $request): InertiaResponse
     {
-        $mosque = Mosque::where('is_active', true)->firstOrFail();
+        $mosqueId = $this->resolveMosqueId($request);
 
-        $savings = QurbanSaving::where('mosque_id', $mosque->id)
-            ->with(['user', 'participants'])
+        $savings = QurbanSaving::query()
+            ->where('mosque_id', $mosqueId)
+            ->with(['user', 'participants.animal'])
             ->latest()
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
+
+        $summaryBase = QurbanSaving::query()->where('mosque_id', $mosqueId);
 
         return Inertia::render('Admin/Qurban/Index', [
             'savings' => QurbanSavingResource::collection($savings),
-            'users' => User::query()->select('id', 'name')->orderBy('name')->get(),
+            'users' => User::query()
+                ->when($mosqueId, fn ($q) => $q->where('mosque_id', $mosqueId))
+                ->select('id', 'name')
+                ->orderBy('name')
+                ->get(),
             'summary' => [
-                'total_accounts' => QurbanSaving::query()->count(),
-                'total_balance' => (float) QurbanSaving::query()->sum('current_balance'),
-                'completed_accounts' => QurbanSaving::query()->where('status', 'completed')->count(),
-                'active_accounts' => QurbanSaving::query()->where('status', 'active')->count(),
+                'total_accounts' => (clone $summaryBase)->count(),
+                'total_balance' => (float) (clone $summaryBase)->sum('current_balance'),
+                'completed_accounts' => (clone $summaryBase)->where('status', 'completed')->count(),
+                'active_accounts' => (clone $summaryBase)->where('status', 'active')->count(),
                 'avg_progress' => (float) DB::table('qurban_savings')
+                    ->where('mosque_id', $mosqueId)
                     ->selectRaw('AVG(CASE WHEN target_amount > 0 THEN CASE WHEN (current_balance * 100.0 / target_amount) > 100 THEN 100 ELSE (current_balance * 100.0 / target_amount) END ELSE 0 END) as progress')
                     ->value('progress'),
             ],
@@ -57,11 +78,11 @@ class QurbanSavingsController extends Controller
 
     public function store(QurbanSavingsStoreRequest $request): RedirectResponse
     {
-        $mosque = Mosque::where('is_active', true)->firstOrFail();
-        
+        $mosqueId = $this->resolveMosqueId($request);
+
         $data = $request->validated();
-        $data['mosque_id'] = $mosque->id;
-        
+        $data['mosque_id'] = $mosqueId;
+
         $saving = QurbanSaving::query()->create($data);
         $this->savingsService->refreshEligibility($saving);
         $this->auditLogService->log('qurban_saving.created', $saving, null, $saving->toArray());
@@ -71,6 +92,8 @@ class QurbanSavingsController extends Controller
 
     public function update(Request $request, QurbanSaving $saving): RedirectResponse
     {
+        $this->guardTenant($request, $saving);
+
         $validated = $request->validate([
             'target_amount' => ['required', 'numeric', 'min:100000'],
             'status' => ['nullable', 'in:active,completed,cancelled'],
@@ -85,8 +108,10 @@ class QurbanSavingsController extends Controller
         return back()->with('success', 'Tabungan qurban berhasil diperbarui.');
     }
 
-    public function destroy(QurbanSaving $saving): RedirectResponse
+    public function destroy(Request $request, QurbanSaving $saving): RedirectResponse
     {
+        $this->guardTenant($request, $saving);
+
         $before = $saving->toArray();
         $saving->delete();
 
@@ -97,6 +122,8 @@ class QurbanSavingsController extends Controller
 
     public function topup(Request $request, QurbanSaving $saving): RedirectResponse
     {
+        $this->guardTenant($request, $saving);
+
         $validated = $request->validate([
             'amount' => ['required', 'numeric', 'min:1'],
             'notes' => ['nullable', 'string'],
@@ -109,6 +136,8 @@ class QurbanSavingsController extends Controller
 
     public function withdraw(Request $request, QurbanSaving $saving): RedirectResponse
     {
+        $this->guardTenant($request, $saving);
+
         $validated = $request->validate([
             'amount' => ['required', 'numeric', 'min:1'],
             'notes' => ['nullable', 'string'],

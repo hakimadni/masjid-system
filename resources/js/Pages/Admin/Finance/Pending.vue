@@ -14,6 +14,13 @@ const props = defineProps({
   financeEntries: { type: Object, required: true },
   summary: { type: Object, required: true },
 })
+
+const formatCurrency = (value) =>
+  new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(Number(value || 0))
 </script>
 
 <template>
@@ -30,9 +37,7 @@ const props = defineProps({
       <div class="grid gap-4 md:grid-cols-3">
         <StatCard title="Draf" :value="summary.draft_total" />
         <StatCard title="Menunggu" :value="summary.pending_total" />
-        <StatCard title="Nominal Menunggu">
-          <template #value><MoneyDisplay :value="summary.approval_amount_total" /></template>
-        </StatCard>
+        <StatCard title="Nominal Menunggu" :value="formatCurrency(summary.approval_amount_total)" />
       </div>
 
       <Card class="p-0">

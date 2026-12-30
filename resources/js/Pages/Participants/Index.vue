@@ -2,6 +2,8 @@
 import { ref } from "vue"
 import Dialog from "@/Components/ui/dialog/Dialog.vue"
 import MobileFab from "@/Components/MobileFab.vue"
+import PageHeader from "@/Components/ui/page/PageHeader.vue"
+import EmptyState from "@/Components/ui/empty/EmptyState.vue"
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue"
 import PaymentBadge from "@/Components/qurban/PaymentBadge.vue"
 import DataTable from "@/Components/ui/table/DataTable.vue"
@@ -24,8 +26,15 @@ const form = useForm({
   amount_due: "",
   payment_status: "unpaid",
 })
-const submit = () => form.post(route("participants.store"))
-const runAutoGroup = () => useForm({}).post(route("participants.auto-group"))
+const submit = () => form.post(route("participants.store"), {
+  preserveScroll: true,
+  onSuccess: () => {
+    createDialogOpen.value = false
+    form.reset()
+  },
+})
+const autoGroupForm = useForm({})
+const runAutoGroup = () => autoGroupForm.post(route("participants.auto-group"), { preserveScroll: true })
 
 const animalLabel = (a) => `${a.animal_number ?? a.display_number ?? `#${a.id}`} — ${a.type} (${a.weight}kg) — ${a.supplier || "-"}${a.capacity ? ` [${a.participants_count ?? 0}/${a.capacity}]` : ""}`
 const savingLabel = (s) => `#${s.id} — ${s.user?.name ?? "User #" + s.user_id} — Rp ${Number(s.current_balance || 0).toLocaleString("id-ID")} (${s.status})`
@@ -42,9 +51,16 @@ const formatCurrency = (v) => new Intl.NumberFormat("id-ID", { style: "currency"
   <AuthenticatedLayout title="Peserta Qurban">
 
     <div class="space-y-6">
-      
+      <PageHeader title="Peserta Qurban" description="Kelola peserta qurban, alokasi hewan, dan status pembayaran.">
+        <template #actions>
+          <div class="hidden md:flex gap-2">
+            <Button variant="outline" :disabled="autoGroupForm.processing" @click="runAutoGroup">Kelompokkan Otomatis Sapi (7)</Button>
+            <Button @click="createDialogOpen = true">Tambah Peserta</Button>
+          </div>
+        </template>
+      </PageHeader>
 
-      <DataTable :data="participants.data">
+      <DataTable v-if="participants.data.length" :data="participants.data">
         <template #mobile-card="{ item }">
           <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/70">
             <div class="flex items-start justify-between gap-2">
@@ -107,6 +123,7 @@ const formatCurrency = (v) => new Intl.NumberFormat("id-ID", { style: "currency"
           </tr>
         </tbody>
       </DataTable>
+      <EmptyState v-else title="Belum ada peserta qurban" description="Tambahkan peserta qurban baru untuk mulai mengalokasikan slot hewan." />
     </div>
   
     <MobileFab @click="createDialogOpen = true" />

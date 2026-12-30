@@ -12,7 +12,6 @@ use App\Http\Controllers\Admin\FinanceCategoryController;
 use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\JamaahController;
 use App\Http\Controllers\Admin\NotificationController;
-use App\Http\Controllers\Admin\PlaceholderModuleController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -189,5 +188,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         Route::post('/layar-tv/slides', [\App\Http\Controllers\Admin\TvDisplaySettingsController::class, 'storeSlide'])->name('tv-display.slides.store');
         Route::patch('/layar-tv/slides/{media}', [\App\Http\Controllers\Admin\TvDisplaySettingsController::class, 'updateSlide'])->name('tv-display.slides.update');
         Route::delete('/layar-tv/slides/{media}', [\App\Http\Controllers\Admin\TvDisplaySettingsController::class, 'destroySlide'])->name('tv-display.slides.destroy');
+        Route::post('/layar-tv/spotlight-photo', [\App\Http\Controllers\Admin\TvDisplaySettingsController::class, 'uploadSpotlightPhoto'])->name('tv-display.spotlight-photo.store');
+        Route::delete('/layar-tv/spotlight-photo/{slot}', [\App\Http\Controllers\Admin\TvDisplaySettingsController::class, 'destroySpotlightPhoto'])->name('tv-display.spotlight-photo.destroy');
     });
 });

@@ -1,13 +1,43 @@
 <script setup>
 import { ref } from "vue"
-import { Link, useForm } from "@inertiajs/vue3"
+import { Head, Link, useForm } from "@inertiajs/vue3"
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue"
 import AnimalStatusBadge from "@/Components/qurban/AnimalStatusBadge.vue"
 import RecordDetailModal from "@/Components/RecordDetailModal.vue"
+import Dialog from "@/Components/ui/dialog/Dialog.vue"
+import MobileFab from "@/Components/MobileFab.vue"
+import PageHeader from "@/Components/ui/page/PageHeader.vue"
+import Button from "@/Components/ui/button/Button.vue"
 import Input from "@/Components/ui/input/Input.vue"
 import Select from "@/Components/ui/select/Select.vue"
 
 defineProps({ animals: Object })
+
+const createDialogOpen = ref(false)
+const createForm = useForm({
+  type: "sapi",
+  weight: "",
+  price: "",
+  supplier: "",
+  location: "",
+  slaughter_type: "onsite",
+  status: "available",
+})
+
+const submitCreate = () => {
+  createForm.post(route("animals.store"), {
+    preserveScroll: true,
+    onSuccess: () => {
+      createDialogOpen.value = false
+      createForm.reset()
+      createForm.type = "sapi"
+      createForm.slaughter_type = "onsite"
+      createForm.status = "available"
+    },
+  })
+}
+
+const capacityFor = (animal) => (animal?.capacity ?? (animal?.type === "sapi" ? 7 : 1))
 
 const detailOpen = ref(false)
 const detailItem = ref(null)
@@ -67,13 +97,16 @@ const deleteDetail = () => {
 </script>
 
 <template>
-<AuthenticatedLayout title="Hewan">
-  <template #header>
-    <h2 class="font-semibold text-xl text-slate-800">Daftar Hewan</h2>
-  </template>
+<Head title="Hewan Qurban" />
+<AuthenticatedLayout title="Hewan Qurban">
+  <div class="space-y-6">
+    <PageHeader title="Daftar Hewan Qurban" description="Kelola data hewan qurban, kapasitas slot peserta, dan status penyembelihan.">
+      <template #actions>
+        <Button class="hidden md:inline-flex" @click="createDialogOpen = true">Tambah Hewan</Button>
+      </template>
+    </PageHeader>
 
-  <div class="py-6">
-    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
       <div class="bg-white overflow-hidden shadow-sm sm:rounded-2xl border border-slate-200/80 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors">
         <div class="p-6">
           
@@ -124,7 +157,7 @@ const deleteDetail = () => {
                 <td class="px-4 py-3">{{ animal.supplier }}</td>
                 <td class="px-4 py-3">{{ animal.location }}</td>
                 <td class="px-4 py-3"><AnimalStatusBadge :status="animal.status" /></td>
-                <td class="px-4 py-3">{{ animal.participants_count }}/7</td>
+                <td class="px-4 py-3">{{ animal.participants_count }}/{{ capacityFor(animal) }}</td>
                 <td class="px-4 py-3" @click.stop>
                   <button type="button" class="inline-block px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700" @click="openDetail(animal)">
                     Detail
@@ -163,7 +196,7 @@ const deleteDetail = () => {
           <div><dt class="text-xs text-slate-500">Pemasok</dt><dd class="font-medium text-slate-900">{{ detailItem.supplier }}</dd></div>
           <div><dt class="text-xs text-slate-500">Lokasi</dt><dd class="font-medium text-slate-900">{{ detailItem.location }}</dd></div>
           <div><dt class="text-xs text-slate-500">Penyembelihan</dt><dd class="font-medium capitalize text-slate-900">{{ detailItem.slaughter_type }}</dd></div>
-          <div><dt class="text-xs text-slate-500">Peserta</dt><dd class="font-medium text-slate-900">{{ detailItem.participants_count ?? 0 }}/7</dd></div>
+          <div><dt class="text-xs text-slate-500">Peserta</dt><dd class="font-medium text-slate-900">{{ detailItem.participants_count ?? 0 }}/{{ capacityFor(detailItem) }}</dd></div>
           <template v-if="detailItem.slaughter_type === 'penjagalan'">
             <div><dt class="text-xs text-slate-500">Vendor</dt><dd class="font-medium text-slate-900">{{ detailItem.vendor || "-" }}</dd></div>
             <div><dt class="text-xs text-slate-500">Biaya vendor</dt><dd class="font-medium text-slate-900">{{ rupiah(detailItem.vendor_cost) }}</dd></div>
@@ -238,5 +271,52 @@ const deleteDetail = () => {
       </div>
     </template>
   </RecordDetailModal>
+
+  <MobileFab @click="createDialogOpen = true" />
+  <Dialog :open="createDialogOpen" title="Tambah Hewan Qurban" @close="createDialogOpen = false">
+    <form @submit.prevent="submitCreate" class="p-5 space-y-4">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="mb-1 block text-sm font-medium">Jenis</label>
+          <Select v-model="createForm.type">
+            <option value="sapi">Sapi (7 slot)</option>
+            <option value="kambing">Kambing (1 slot)</option>
+          </Select>
+          <p v-if="createForm.errors.type" class="mt-1 text-xs text-rose-600">{{ createForm.errors.type }}</p>
+        </div>
+        <div>
+          <label class="mb-1 block text-sm font-medium">Penyembelihan</label>
+          <Select v-model="createForm.slaughter_type">
+            <option value="onsite">Di lokasi</option>
+            <option value="penjagalan">Penjagalan (vendor)</option>
+          </Select>
+        </div>
+        <div>
+          <label class="mb-1 block text-sm font-medium">Berat (kg)</label>
+          <Input v-model="createForm.weight" type="number" min="1" step="0.1" required />
+          <p v-if="createForm.errors.weight" class="mt-1 text-xs text-rose-600">{{ createForm.errors.weight }}</p>
+        </div>
+        <div>
+          <label class="mb-1 block text-sm font-medium">Harga (Rp)</label>
+          <Input v-model="createForm.price" type="number" min="1" required />
+          <p v-if="createForm.errors.price" class="mt-1 text-xs text-rose-600">{{ createForm.errors.price }}</p>
+        </div>
+        <div>
+          <label class="mb-1 block text-sm font-medium">Pemasok</label>
+          <Input v-model="createForm.supplier" required />
+          <p v-if="createForm.errors.supplier" class="mt-1 text-xs text-rose-600">{{ createForm.errors.supplier }}</p>
+        </div>
+        <div>
+          <label class="mb-1 block text-sm font-medium">Lokasi</label>
+          <Input v-model="createForm.location" required />
+          <p v-if="createForm.errors.location" class="mt-1 text-xs text-rose-600">{{ createForm.errors.location }}</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <Button type="button" variant="outline" @click="createDialogOpen = false">Batal</Button>
+        <Button type="submit" :disabled="createForm.processing">{{ createForm.processing ? "Menyimpan..." : "Simpan Hewan" }}</Button>
+      </div>
+    </form>
+  </Dialog>
 </AuthenticatedLayout>
 </template>

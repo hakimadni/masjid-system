@@ -77,6 +77,8 @@ class JamaahController extends Controller
 
     public function update(Request $request, Jamaah $jamaah): RedirectResponse
     {
+        abort_unless($jamaah->mosque_id === $request->user()->mosque_id, 404);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'gender' => ['nullable', 'in:male,female'],
@@ -94,8 +96,10 @@ class JamaahController extends Controller
         return back()->with('success', 'Data jamaah berhasil diperbarui.');
     }
 
-    public function destroy(Jamaah $jamaah): RedirectResponse
+    public function destroy(Request $request, Jamaah $jamaah): RedirectResponse
     {
+        abort_unless($jamaah->mosque_id === $request->user()->mosque_id, 404);
+
         $jamaah->delete();
         return back()->with('success', 'Data jamaah berhasil dihapus.');
     }

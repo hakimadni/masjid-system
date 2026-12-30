@@ -102,6 +102,8 @@ class EventController extends Controller
 
     public function updateStatus(Request $request, Event $event): RedirectResponse
     {
+        abort_unless($event->mosque_id === $request->user()->mosque_id, 404);
+
         $validated = $request->validate([
             'status' => ['required', 'in:draft,published,completed,archived'],
         ]);
@@ -113,8 +115,10 @@ class EventController extends Controller
         return back()->with('success', 'Status kegiatan berhasil diperbarui.');
     }
 
-    public function show(Event $event): Response
+    public function show(Request $request, Event $event): Response
     {
+        abort_unless($event->mosque_id === $request->user()->mosque_id, 404);
+
         return Inertia::render('Admin/Events/Show', [
             'event' => [
                 'id' => $event->id,
@@ -125,13 +129,16 @@ class EventController extends Controller
                 'pic_name' => $event->pic_name,
                 'status' => $event->status,
                 'notes' => $event->notes,
-            ]
+            ],
         ]);
     }
 
-    public function destroy(Event $event): RedirectResponse
+    public function destroy(Request $request, Event $event): RedirectResponse
     {
+        abort_unless($event->mosque_id === $request->user()->mosque_id, 404);
+
         $event->delete();
+
         return back()->with('success', 'Kegiatan berhasil dihapus.');
     }
 }

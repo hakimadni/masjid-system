@@ -24,8 +24,16 @@ const STATUS_LABELS = {
   slaughtered: "Disembelih",
   distributed: "Didistribusikan",
   // distribusi daging
+  delivered: "Terkirim",
   in_progress: "Sedang berjalan",
   scheduled: "Dijadwalkan",
+  // wakaf
+  pledged: "Komitmen",
+  received: "Diterima",
+  allocated: "Dialokasikan",
+  // jamaah
+  deceased: "Wafat",
+  moved: "Pindah",
   // kondisi inventaris
   baik: "Baik",
   perlu_perbaikan: "Perlu perbaikan",

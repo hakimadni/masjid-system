@@ -173,6 +173,8 @@ class ScheduleController extends Controller
 
     public function updatePrayerStatus(Request $request, PrayerSchedule $prayerSchedule): RedirectResponse
     {
+        abort_unless($prayerSchedule->mosque_id === $request->user()->mosque_id, 404);
+
         $validated = $request->validate([
             'status' => ['required', 'in:draft,published,completed,archived'],
         ]);
@@ -184,6 +186,8 @@ class ScheduleController extends Controller
 
     public function updateServiceStatus(Request $request, ServiceSchedule $serviceSchedule): RedirectResponse
     {
+        abort_unless($serviceSchedule->mosque_id === $request->user()->mosque_id, 404);
+
         $validated = $request->validate([
             'status' => ['required', 'in:draft,published,completed,archived'],
         ]);
@@ -193,15 +197,19 @@ class ScheduleController extends Controller
         return back()->with('success', 'Status jadwal petugas berhasil diperbarui.');
     }
 
-    public function destroyPrayer(PrayerSchedule $prayerSchedule): RedirectResponse
+    public function destroyPrayer(Request $request, PrayerSchedule $prayerSchedule): RedirectResponse
     {
+        abort_unless($prayerSchedule->mosque_id === $request->user()->mosque_id, 404);
+
         $prayerSchedule->delete();
 
         return back()->with('success', 'Jadwal shalat berhasil dihapus.');
     }
 
-    public function destroyService(ServiceSchedule $serviceSchedule): RedirectResponse
+    public function destroyService(Request $request, ServiceSchedule $serviceSchedule): RedirectResponse
     {
+        abort_unless($serviceSchedule->mosque_id === $request->user()->mosque_id, 404);
+
         $serviceSchedule->delete();
 
         return back()->with('success', 'Jadwal petugas berhasil dihapus.');

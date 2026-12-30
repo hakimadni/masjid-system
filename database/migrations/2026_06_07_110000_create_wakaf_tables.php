@@ -22,7 +22,7 @@ return new class extends Migration
         Schema::create('wakaf_records', function (Blueprint $table) {
             $table->id();
             $table->foreignId('mosque_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('wakaf_wakif_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('wakaf_wakif_id')->nullable()->constrained('wakaf_wakif')->nullOnDelete();
             $table->enum('wakaf_type', ['uang', 'aset', 'fidiyah']);
             $table->decimal('amount', 15, 2)->default(0);
             $table->text('asset_description')->nullable();

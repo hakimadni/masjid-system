@@ -79,8 +79,21 @@ const visitTable = (url, data = filterForm.data()) => {
 }
 
 const applyFilters = () => visitTable(route("assets.index"))
-const resetFilters = () => { filterForm.reset(); applyFilters() }
-const submitCreate = () => createForm.post(route("assets.store"), { preserveScroll: true })
+const resetFilters = () => {
+  filterForm.search = ""
+  filterForm.category = ""
+  filterForm.condition = ""
+  filterForm.status = ""
+  applyFilters()
+}
+const submitCreate = () => createForm.post(route("assets.store"), {
+  preserveScroll: true,
+  onSuccess: () => {
+    createDialogOpen.value = false
+    createForm.reset()
+    photoPreview.value = null
+  },
+})
 const updateStatus = (id, status) => useForm({ status }).patch(route("assets.update-status", id), { preserveScroll: true })
 
 const openDeleteDialog = (item) => { selectedItem.value = item; confirmDelete.value = true }
@@ -175,7 +188,11 @@ const conditionLabel = (c) => ({ baik: "Baik", perlu_perbaikan: "Perlu Perbaikan
     <div class="space-y-6">
       
 
-      <PageHeader title="Inventaris" description="Kelola aset, perlengkapan, dan inventaris masjid." />
+      <PageHeader title="Inventaris" description="Kelola aset, perlengkapan, dan inventaris masjid.">
+        <template #actions>
+          <Button class="hidden md:inline-flex" @click="createDialogOpen = true">Tambah Inventaris</Button>
+        </template>
+      </PageHeader>
 
       <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <StatCard title="Aset Aktif" :value="summary.active_total" />

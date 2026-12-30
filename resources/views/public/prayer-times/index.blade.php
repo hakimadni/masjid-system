@@ -149,7 +149,7 @@
                             @else
                             <div class="bg-gray-50 p-4">
                                 <div class="flex items-center space-x-3">
-                                    <i class="fas fa-file text-indigo-400"></div>
+                                    <i class="fas fa-file text-indigo-400"></i>
                                     <div>
                                         <h3 class="font-medium text-indigo-800">{{ $item->title }}</h3>
                                         <p class="text-sm text-gray-500">{{ $item->type }}</p>
@@ -187,7 +187,7 @@
         <div class="max-w-7xl mx-auto px-4 py-8">
             <div class="bg-white rounded-xl shadow-md overflow-hidden">
                 <div class="px-6 py-8">
-                    <h2 class="text-xl font-semibold text-indigo-800 mb-6>
+                    <h2 class="text-xl font-semibold text-indigo-800 mb-6">
                         Laporan Keuangan (30 Hari Terakhir)
                     </h2>
                     

@@ -1,6 +1,5 @@
 <script setup>
-import { ref } from "vue"
-
+import { onBeforeUnmount, onMounted, ref } from "vue"
 import { MoreHorizontal } from "lucide-vue-next"
 
 defineProps({
@@ -12,25 +11,53 @@ defineProps({
 
 const emit = defineEmits(["select"])
 
-
-const detailsEl = ref(null)
+const open = ref(false)
+const rootEl = ref(null)
 
 const pick = (key) => {
+  open.value = false
   emit("select", key)
-  if (detailsEl.value) {
-    detailsEl.value.removeAttribute('open')
+}
+
+const handleOutsideClick = (event) => {
+  if (open.value && rootEl.value && !rootEl.value.contains(event.target)) {
+    open.value = false
   }
 }
 
+const handleKeydown = (event) => {
+  if (open.value && event.key === "Escape") {
+    open.value = false
+  }
+}
+
+onMounted(() => {
+  document.addEventListener("click", handleOutsideClick)
+  document.addEventListener("keydown", handleKeydown)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener("click", handleOutsideClick)
+  document.removeEventListener("keydown", handleKeydown)
+})
 </script>
 
 <template>
-  <details ref="detailsEl" class="group relative">
-    <summary class="list-none cursor-pointer p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors flex items-center justify-center h-10 w-10">
+  <div ref="rootEl" class="relative inline-block text-left" @click.stop>
+    <button
+      type="button"
+      aria-label="Menu aksi"
+      :aria-expanded="open"
+      class="cursor-pointer p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors flex items-center justify-center h-9 w-9"
+      @click="open = !open"
+    >
       <MoreHorizontal class="h-5 w-5 text-slate-500 dark:text-slate-400" />
-    </summary>
+    </button>
 
-    <div class="absolute right-0 z-40 mt-2 min-w-40 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-950/10 dark:border-slate-800 dark:bg-slate-900 dark:shadow-slate-950/40">
+    <div
+      v-if="open"
+      class="absolute right-0 z-50 mt-1.5 min-w-40 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-slate-950/10 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/50"
+    >
       <button
         v-for="item in items"
         :key="item.key"
@@ -43,5 +70,5 @@ const pick = (key) => {
         {{ item.label }}
       </button>
     </div>
-  </details>
+  </div>
 </template>

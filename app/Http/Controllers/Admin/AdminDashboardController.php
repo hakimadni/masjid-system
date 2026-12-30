@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use App\Models\Donation;
 use App\Models\Event;
+use App\Models\FinanceAccount;
 use App\Models\FinanceTransaction;
 use App\Models\PrayerSchedule;
 use App\Models\ServiceSchedule;
@@ -18,41 +19,70 @@ class AdminDashboardController extends Controller
 {
     public function __invoke(Request $request): Response
     {
-        $mosqueId = $request->user()?->mosque_id;
+        $user = $request->user();
+        $mosqueId = $user?->mosque_id;
 
-        $approvedIncome = FinanceTransaction::query()
-            ->where('mosque_id', $mosqueId)
-            ->where('entry_type', 'income')
-            ->where('status', 'approved');
+        $canViewFinance = (bool) $user?->hasPermissionTo('finance.view');
+        $canCreateFinance = (bool) $user?->hasPermissionTo('finance.create');
+        $canViewDonations = (bool) $user?->hasPermissionTo('donation.view');
+        $canSeeSensitiveDonation = (bool) $user?->hasPermissionTo('donation.sensitive.view');
+        $canViewSchedules = (bool) $user?->hasPermissionTo('schedule.view');
+        $canViewEvents = (bool) $user?->hasPermissionTo('event.view');
+        $canViewAnnouncements = (bool) $user?->hasPermissionTo('announcement.view');
+        $canViewJamaah = (bool) $user?->hasPermissionTo('jamaah.view');
+        $canViewQurban = (bool) $user?->hasPermissionTo('qurban.view');
 
-        $approvedExpense = FinanceTransaction::query()
-            ->where('mosque_id', $mosqueId)
-            ->where('entry_type', 'expense')
-            ->where('status', 'approved');
+        $cards = [];
 
-        $cards = [
-            [
+        if ($canViewFinance) {
+            $approvedIncome = FinanceTransaction::query()
+                ->where('mosque_id', $mosqueId)
+                ->where('entry_type', 'income')
+                ->where('status', 'approved');
+
+            $approvedExpense = FinanceTransaction::query()
+                ->where('mosque_id', $mosqueId)
+                ->where('entry_type', 'expense')
+                ->where('status', 'approved');
+
+            $openingBalance = (float) FinanceAccount::query()
+                ->where('mosque_id', $mosqueId)
+                ->where('is_active', true)
+                ->sum('opening_balance');
+
+            $cards[] = [
                 'label' => 'Saldo Kas',
-                'value' => (float) ((clone $approvedIncome)->sum('amount') - (clone $approvedExpense)->sum('amount')),
+                'value' => $openingBalance + (float) ((clone $approvedIncome)->sum('amount') - (clone $approvedExpense)->sum('amount')),
                 'type' => 'currency',
-            ],
-            [
+            ];
+            $cards[] = [
                 'label' => 'Pemasukan Bulan Ini',
                 'value' => (float) (clone $approvedIncome)
                     ->whereMonth('transaction_date', now()->month)
                     ->whereYear('transaction_date', now()->year)
                     ->sum('amount'),
                 'type' => 'currency',
-            ],
-            [
+            ];
+            $cards[] = [
                 'label' => 'Pengeluaran Bulan Ini',
                 'value' => (float) (clone $approvedExpense)
                     ->whereMonth('transaction_date', now()->month)
                     ->whereYear('transaction_date', now()->year)
                     ->sum('amount'),
                 'type' => 'currency',
-            ],
-            [
+            ];
+            $cards[] = [
+                'label' => 'Transaksi Menunggu',
+                'value' => FinanceTransaction::query()
+                    ->where('mosque_id', $mosqueId)
+                    ->whereIn('status', ['draft', 'pending'])
+                    ->count(),
+                'type' => 'number',
+            ];
+        }
+
+        if ($canViewDonations) {
+            $cards[] = [
                 'label' => 'Donasi Bulan Ini',
                 'value' => (float) Donation::query()
                     ->where('mosque_id', $mosqueId)
@@ -61,115 +91,135 @@ class AdminDashboardController extends Controller
                     ->whereYear('donation_date', now()->year)
                     ->sum('amount'),
                 'type' => 'currency',
-            ],
-            [
-                'label' => 'Transaksi Menunggu',
-                'value' => FinanceTransaction::query()
-                    ->where('mosque_id', $mosqueId)
-                    ->whereIn('status', ['draft', 'pending'])
-                    ->count(),
-                'type' => 'number',
-            ],
-            [
+            ];
+        }
+
+        if ($canViewEvents || empty($cards)) {
+            $cards[] = [
                 'label' => 'Kegiatan Terdekat',
                 'value' => Event::query()
                     ->where('mosque_id', $mosqueId)
                     ->where('start_at', '>=', now())
                     ->count(),
                 'type' => 'number',
-            ],
-        ];
+            ];
+        }
 
         $sixMonthsAgo = now()->subMonthsNoOverflow(5)->startOfMonth();
-        
-        $financeTx = FinanceTransaction::query()
-            ->where('mosque_id', $mosqueId)
-            ->where('status', 'approved')
-            ->where('transaction_date', '>=', $sixMonthsAgo)
-            ->get(['amount', 'entry_type', 'transaction_date']);
-            
+
         $financeChart = [
             'labels' => [],
             'income' => [],
             'expense' => [],
         ];
 
+        $financeTx = $canViewFinance
+            ? FinanceTransaction::query()
+                ->where('mosque_id', $mosqueId)
+                ->where('status', 'approved')
+                ->where('transaction_date', '>=', $sixMonthsAgo)
+                ->get(['amount', 'entry_type', 'transaction_date'])
+            : collect();
+
         for ($i = 5; $i >= 0; $i--) {
             $date = now()->subMonthsNoOverflow($i);
             $monthKey = $date->format('Y-m');
             $financeChart['labels'][] = $date->format('M Y');
-            
-            $monthTx = $financeTx->filter(fn($t) => optional($t->transaction_date)->format('Y-m') === $monthKey);
-            $financeChart['income'][] = $monthTx->where('entry_type', 'income')->sum('amount');
-            $financeChart['expense'][] = $monthTx->where('entry_type', 'expense')->sum('amount');
-        }
 
-        $donationsTx = Donation::query()
-            ->with('category:id,name')
-            ->where('mosque_id', $mosqueId)
-            ->where('status', 'confirmed')
-            ->where('donation_date', '>=', $sixMonthsAgo)
-            ->get(['amount', 'donation_date', 'donation_category_id']);
+            if ($canViewFinance) {
+                $monthTx = $financeTx->filter(fn ($t) => optional($t->transaction_date)->format('Y-m') === $monthKey);
+                $financeChart['income'][] = (float) $monthTx->where('entry_type', 'income')->sum('amount');
+                $financeChart['expense'][] = (float) $monthTx->where('entry_type', 'expense')->sum('amount');
+            } else {
+                $financeChart['income'][] = 0;
+                $financeChart['expense'][] = 0;
+            }
+        }
 
         $donationChart = [
             'labels' => $financeChart['labels'],
             'datasets' => [],
         ];
 
-        $categories = collect($donationsTx->pluck('category.name')->filter()->unique()->values()->all());
-        
-        foreach ($categories as $cat) {
-            $data = [];
-            for ($i = 5; $i >= 0; $i--) {
-                $date = now()->subMonthsNoOverflow($i);
-                $monthKey = $date->format('Y-m');
-                
-                $data[] = (float) $donationsTx->filter(function($d) use ($monthKey, $cat) {
-                    return optional($d->donation_date)->format('Y-m') === $monthKey && optional($d->category)->name === $cat;
-                })->sum('amount');
+        if ($canViewDonations) {
+            $donationsTx = Donation::query()
+                ->with('category:id,name')
+                ->where('mosque_id', $mosqueId)
+                ->where('status', 'confirmed')
+                ->where('donation_date', '>=', $sixMonthsAgo)
+                ->get(['amount', 'donation_date', 'donation_category_id']);
+
+            $categories = collect($donationsTx->pluck('category.name')->filter()->unique()->values()->all());
+
+            foreach ($categories as $cat) {
+                $data = [];
+                for ($i = 5; $i >= 0; $i--) {
+                    $date = now()->subMonthsNoOverflow($i);
+                    $monthKey = $date->format('Y-m');
+
+                    $data[] = (float) $donationsTx->filter(function ($d) use ($monthKey, $cat) {
+                        return optional($d->donation_date)->format('Y-m') === $monthKey && optional($d->category)->name === $cat;
+                    })->sum('amount');
+                }
+                $donationChart['datasets'][] = [
+                    'label' => $cat,
+                    'data' => $data,
+                ];
             }
-            $donationChart['datasets'][] = [
-                'label' => $cat,
-                'data' => $data,
-            ];
         }
 
         return Inertia::render('Admin/Dashboard', [
+            'can' => [
+                'finance_view' => $canViewFinance,
+                'finance_create' => $canCreateFinance,
+                'donation_view' => $canViewDonations,
+                'schedule_view' => $canViewSchedules,
+                'event_view' => $canViewEvents,
+                'announcement_view' => $canViewAnnouncements,
+                'jamaah_view' => $canViewJamaah,
+                'qurban_view' => $canViewQurban,
+            ],
             'cards' => $cards,
             'financeChart' => $financeChart,
             'donationChart' => $donationChart,
-            'recentFinance' => FinanceTransaction::query()
-                ->with(['category:id,name', 'account:id,name'])
-                ->where('mosque_id', $mosqueId)
-                ->latest('transaction_date')
-                ->limit(5)
-                ->get()
-                ->map(fn (FinanceTransaction $transaction): array => [
-                    'id' => $transaction->id,
-                    'title' => $transaction->title,
-                    'reference_no' => $transaction->reference_no,
-                    'amount' => (float) $transaction->amount,
-                    'entry_type' => $transaction->entry_type,
-                    'status' => $transaction->status,
-                    'category' => $transaction->category?->name,
-                    'transaction_date' => optional($transaction->transaction_date)->toDateString(),
-                ])
-                ->all(),
-            'recentDonations' => Donation::query()
-                ->with('donor:id,name')
-                ->where('mosque_id', $mosqueId)
-                ->latest('donation_date')
-                ->limit(5)
-                ->get()
-                ->map(fn (Donation $donation): array => [
-                    'id' => $donation->id,
-                    'donor_name' => $donation->donor?->name ?? 'Donatur Manual',
-                    'campaign' => $donation->campaign,
-                    'amount' => (float) $donation->amount,
-                    'status' => $donation->status,
-                    'donation_date' => optional($donation->donation_date)->toDateString(),
-                ])
-                ->all(),
+            'recentFinance' => $canViewFinance
+                ? FinanceTransaction::query()
+                    ->with(['category:id,name', 'account:id,name'])
+                    ->where('mosque_id', $mosqueId)
+                    ->latest('transaction_date')
+                    ->limit(5)
+                    ->get()
+                    ->map(fn (FinanceTransaction $transaction): array => [
+                        'id' => $transaction->id,
+                        'title' => $transaction->title,
+                        'reference_no' => $transaction->reference_no,
+                        'amount' => (float) $transaction->amount,
+                        'entry_type' => $transaction->entry_type,
+                        'status' => $transaction->status,
+                        'category' => $transaction->category?->name,
+                        'transaction_date' => optional($transaction->transaction_date)->toDateString(),
+                    ])
+                    ->all()
+                : [],
+            'recentDonations' => $canViewDonations
+                ? Donation::query()
+                    ->with('donor:id,name')
+                    ->where('mosque_id', $mosqueId)
+                    ->latest('donation_date')
+                    ->limit(5)
+                    ->get()
+                    ->map(fn (Donation $donation): array => [
+                        'id' => $donation->id,
+                        'donor_name' => $donation->is_anonymous && ! $canSeeSensitiveDonation
+                            ? ($donation->donor?->maskedName() ?? 'Hamba Allah')
+                            : ($donation->donor?->name ?? ($donation->is_anonymous ? 'Hamba Allah' : 'Donatur Manual')),
+                        'campaign' => $donation->campaign,
+                        'amount' => (float) $donation->amount,
+                        'status' => $donation->status,
+                        'donation_date' => optional($donation->donation_date)->toDateString(),
+                    ])
+                    ->all()
+                : [],
             'upcomingSchedules' => $this->upcomingSchedules($mosqueId),
             'activeAnnouncements' => Announcement::query()
                 ->where('mosque_id', $mosqueId)

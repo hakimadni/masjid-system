@@ -9,8 +9,11 @@ class AdminFinanceStoreRequest extends FormRequest
     public function authorize(): bool
     {
         $user = $this->user();
+        $requiredPermission = $this->isMethod('PUT') || $this->isMethod('PATCH')
+            ? 'finance.update'
+            : 'finance.create';
 
-        if (! $user || ! $user->hasPermissionTo('finance.create')) {
+        if (! $user || ! $user->hasPermissionTo($requiredPermission)) {
             return false;
         }
 
@@ -20,7 +23,7 @@ class AdminFinanceStoreRequest extends FormRequest
             return false;
         }
 
-        if ($status === 'rejected' && ! $user->hasPermissionTo('finance.approve')) {
+        if ($status === 'rejected' && ! $user->hasPermissionTo('finance.reject')) {
             return false;
         }
 

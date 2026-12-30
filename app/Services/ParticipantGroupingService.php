@@ -34,8 +34,16 @@ class ParticipantGroupingService
     public function updateParticipant(Participant $participant, array $data): Participant
     {
         return DB::transaction(function () use ($participant, $data): Participant {
-            $oldAnimal = Animal::query()->lockForUpdate()->findOrFail($participant->animal_id);
-            $newAnimal = Animal::query()->lockForUpdate()->findOrFail($data['animal_id']);
+            $oldId = (int) $participant->animal_id;
+            $newId = (int) $data['animal_id'];
+
+            if ($oldId <= $newId) {
+                $oldAnimal = Animal::query()->lockForUpdate()->findOrFail($oldId);
+                $newAnimal = $newId === $oldId ? $oldAnimal : Animal::query()->lockForUpdate()->findOrFail($newId);
+            } else {
+                $newAnimal = Animal::query()->lockForUpdate()->findOrFail($newId);
+                $oldAnimal = Animal::query()->lockForUpdate()->findOrFail($oldId);
+            }
 
             if ($oldAnimal->mosque_id !== $newAnimal->mosque_id || $newAnimal->mosque_id !== $participant->mosque_id) {
                 abort(422, 'Animal belongs to another mosque.');

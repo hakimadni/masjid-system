@@ -58,9 +58,9 @@ const formatFileSize = (bytes) => {
         </div>
 
         <div class="mt-5 flex gap-2">
-          <Link v-if="document.file_path" :href="route('documents.download', document.id)" target="_blank">
+          <a v-if="document.file_path" :href="route('documents.download', document.id)" target="_blank" rel="noopener noreferrer">
             <Button size="sm">Unduh Berkas</Button>
-          </Link>
+          </a>
           <Link :href="route('documents.index')">
             <Button variant="outline" size="sm">Kembali</Button>
           </Link>

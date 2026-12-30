@@ -4,6 +4,7 @@ import MobileFab from "@/Components/MobileFab.vue"
 import { computed, ref } from "vue"
 import { Head, router, useForm, usePage } from "@inertiajs/vue3"
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue"
+import PageHeader from "@/Components/ui/page/PageHeader.vue"
 import StatCard from "@/Components/qurban/StatCard.vue"
 import Card from "@/Components/ui/card/Card.vue"
 import Button from "@/Components/ui/button/Button.vue"
@@ -69,7 +70,8 @@ const visitTable = (url, data = filterForm.data()) => {
 const applyFilters = () => visitTable(route("announcements.index"))
 
 const resetFilters = () => {
-  filterForm.reset()
+  filterForm.search = ""
+  filterForm.status = ""
   applyFilters()
 }
 
@@ -113,7 +115,7 @@ const updateStatus = (id, status) =>
 
 const actionItems = (item) => [
   { key: "edit", label: "Ubah" },
-  { key: "publish", label: "Publish", disabled: item.status === "published" },
+  { key: "publish", label: "Publikasikan", disabled: item.status === "published" },
   { key: "draft", label: "Jadikan Draf", disabled: item.status === "draft" },
   { key: "archive", label: "Arsipkan", tone: "danger", disabled: item.status === "archived" },
 ]
@@ -131,6 +133,11 @@ const handleAction = (item, key) => {
 
   <AuthenticatedLayout title="Pengumuman">
     <div class="space-y-6">
+      <PageHeader title="Pengumuman" description="Kelola pengumuman untuk jamaah dan layar informasi masjid.">
+        <template #actions>
+          <Button class="hidden md:inline-flex" @click="createDialogOpen = true">Buat Pengumuman</Button>
+        </template>
+      </PageHeader>
       
 
       <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">

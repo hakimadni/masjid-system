@@ -289,6 +289,56 @@ class TvDisplaySettingsTest extends TestCase
         $response->assertForbidden();
     }
 
+    public function test_admin_can_upload_preserve_and_delete_spotlight_photos(): void
+    {
+        Storage::fake('public');
+        $user = $this->adminUser();
+        $mosque = Mosque::findOrFail($user->mosque_id);
+
+        // Upload Kajian Speaker photo
+        $speakerFile = UploadedFile::fake()->image('ustadz.jpg', 600, 800);
+        $this->actingAs($user)->post(route('admin.tv-display.spotlight-photo.store'), [
+            'slot' => 'kajian_speaker',
+            'image' => $speakerFile,
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $mosque->refresh();
+        $speakerUrl = $mosque->settings['tv']['kajian_spotlight']['speaker_photo_url'] ?? null;
+        $this->assertNotEmpty($speakerUrl);
+        $storedPath = ltrim(str_replace('/storage/', '', parse_url($speakerUrl, PHP_URL_PATH)), '/');
+        Storage::disk('public')->assertExists($storedPath);
+
+        // Updating general TV settings + spotlight texts MUST preserve uploaded photo URL
+        $this->actingAs($user)->patch(route('admin.tv-display.update'), [
+            'adzan_seconds' => 180,
+            'iqomah_minutes' => ['subuh' => 10, 'dzuhur' => 10, 'ashar' => 10, 'maghrib' => 7, 'isya' => 10],
+            'sholat_minutes' => 10,
+            'slide_interval_seconds' => 10,
+            'jumat_mode' => true,
+            'jumat_minutes' => 60,
+            'sound_enabled' => false,
+            'prebeep_seconds' => 300,
+            'beep_volume' => 0.5,
+            'kajian_spotlight' => [
+                'title' => 'Kajian Tauhid',
+                'speaker_name' => 'Ust. Ahmad',
+                'speaker_role' => 'Pemateri',
+            ],
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $mosque->refresh();
+        $this->assertSame($speakerUrl, $mosque->settings['tv']['kajian_spotlight']['speaker_photo_url']);
+        $this->assertSame('Kajian Tauhid', $mosque->settings['tv']['kajian_spotlight']['title']);
+
+        // Delete photo slot removes file & nulls URL
+        $this->actingAs($user)->delete(route('admin.tv-display.spotlight-photo.destroy', 'kajian_speaker'))
+            ->assertRedirect()->assertSessionHasNoErrors();
+
+        $mosque->refresh();
+        $this->assertNull($mosque->settings['tv']['kajian_spotlight']['speaker_photo_url']);
+        Storage::disk('public')->assertMissing($storedPath);
+    }
+
     private function adminUser(): User
     {
         $mosque = Mosque::query()->where('slug', 'default-masjid')->first() ?? Mosque::create([

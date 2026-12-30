@@ -66,7 +66,6 @@ class FollowController extends Controller
             ->with('mosque:id,name,slug')
             ->whereIn('mosque_id', $targetMosqueIds)
             ->where('status', 'published')
-            ->where('is_public', true)
             ->where('start_at', '>=', now()->subDays(1))
             ->orderBy('start_at')
             ->take(10)
@@ -76,7 +75,6 @@ class FollowController extends Controller
             ->with('mosque:id,name,slug')
             ->whereIn('mosque_id', $targetMosqueIds)
             ->where('status', 'published')
-            ->where('is_public', true)
             ->latest('published_at')
             ->take(15)
             ->get();

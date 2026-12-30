@@ -28,6 +28,8 @@ const selectedJamaah = ref(null)
 const showForm = ref(false)
 const isEditing = ref(false)
 
+const loadingTable = ref(false)
+
 const filterForm = useForm({
   search: props.filters.search ?? "",
   status: props.filters.status ?? "",
@@ -35,18 +37,35 @@ const filterForm = useForm({
 })
 
 const applyFilters = () => {
-  router.get(route("jamaahs.index", filterForm.data()), {
+  loadingTable.value = true
+  router.get(route("jamaahs.index"), filterForm.data(), {
     preserveState: true,
     replace: true,
     preserveScroll: true,
+    onFinish: () => {
+      loadingTable.value = false
+    },
   })
 }
 
 const resetFilters = () => {
-  filterForm.set("search", "")
-  filterForm.set("status", "")
-  filterForm.set("category", "")
+  filterForm.search = ""
+  filterForm.status = ""
+  filterForm.category = ""
   applyFilters()
+}
+
+const visitPage = (url) => {
+  if (!url) return
+  loadingTable.value = true
+  router.get(url, {}, {
+    preserveState: true,
+    replace: true,
+    preserveScroll: true,
+    onFinish: () => {
+      loadingTable.value = false
+    },
+  })
 }
 
 const openDelete = (jamaah) => {
@@ -168,7 +187,7 @@ const submitForm = () => {
           <p class="text-sm font-semibold text-slate-900">Daftar Jamaah</p>
         </div>
         <div class="p-5">
-          <TableSkeleton v-if="router.isLoading" :rows="6" :columns="8" />
+          <TableSkeleton v-if="loadingTable" :rows="6" :columns="6" />
           <template v-else>
             <DataTable v-if="props.jamaahs.data.length" :data="props.jamaahs.data">
               <template #mobile-card="{ item }">
@@ -180,9 +199,11 @@ const submitForm = () => {
                     </div>
                     <StatusBadge :status="item.status" />
                   </div>
-                  <div class="mt-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                    <span>{{ item.phone ?? item.email ?? "Tanpa kontak" }}</span>
-                    <ActionMenu :items="actionItems(item)" @select="handleAction(item, $event)" />
+                  <p class="mt-2 text-xs text-slate-500 dark:text-slate-400 truncate">{{ item.phone ?? item.email ?? "Tanpa kontak" }}</p>
+                  <div class="mt-3 flex flex-wrap justify-end gap-2">
+                    <Link :href="route('jamaahs.show', item.id)"><Button variant="outline" size="sm">Rincian</Button></Link>
+                    <Button variant="outline" size="sm" @click="openEdit(item)">Ubah</Button>
+                    <Button variant="outline" size="sm" @click="openDelete(item)">Hapus</Button>
                   </div>
                 </div>
               </template>
@@ -234,7 +255,7 @@ const submitForm = () => {
             size="sm"
             variant="outline"
             :disabled="!props.jamaahs.prev_page_url"
-            @click="router.get(props.jamaahs.prev_page_url, { preserveState: true, replace: true, preserveScroll: true })"
+            @click="visitPage(props.jamaahs.prev_page_url)"
           >
             Sebelumnya
           </Button>
@@ -242,7 +263,7 @@ const submitForm = () => {
             size="sm"
             variant="outline"
             :disabled="!props.jamaahs.next_page_url"
-            @click="router.get(props.jamaahs.next_page_url, { preserveState: true, replace: true, preserveScroll: true })"
+            @click="visitPage(props.jamaahs.next_page_url)"
           >
             Berikutnya
           </Button>

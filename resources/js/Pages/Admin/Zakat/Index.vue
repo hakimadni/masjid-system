@@ -9,6 +9,7 @@ import CardHeader from "@/Components/ui/card/CardHeader.vue"
 import CardTitle from "@/Components/ui/card/CardTitle.vue"
 import CardContent from "@/Components/ui/card/CardContent.vue"
 import Button from "@/Components/ui/button/Button.vue"
+import ConfirmDialog from "@/Components/ui/dialog/ConfirmDialog.vue"
 import Dialog from "@/Components/ui/dialog/Dialog.vue"
 import Input from "@/Components/ui/input/Input.vue"
 import Select from "@/Components/ui/select/Select.vue"
@@ -94,8 +95,18 @@ const submitDistribution = () => {
   })
 }
 
-const updateMuzakkiStatus = (id, status) => {
-  useForm({ status }).patch(route("zakat.muzakki.status", id), { preserveScroll: true })
+const confirmMuzakki = ref({ open: false, id: null, name: "" })
+const statusForm = useForm({ status: "confirmed" })
+const promptConfirmMuzakki = (item) => {
+  confirmMuzakki.value = { open: true, id: item.id, name: item.name }
+}
+const executeConfirmMuzakki = () => {
+  if (!confirmMuzakki.value.id) return
+  statusForm.status = "confirmed"
+  statusForm.patch(route("zakat.muzakki.status", confirmMuzakki.value.id), {
+    preserveScroll: true,
+    onSuccess: () => { confirmMuzakki.value = { open: false, id: null, name: "" } },
+  })
 }
 </script>
 
@@ -131,7 +142,24 @@ const updateMuzakkiStatus = (id, status) => {
           <Button size="sm" @click="showMuzakkiDialog = true">Tambah</Button>
         </CardHeader>
         <CardContent>
-          <div v-if="muzakki.length" class="overflow-x-auto">
+          <div v-if="muzakki.length" class="space-y-3 md:hidden">
+            <div v-for="item in muzakki" :key="`m-${item.id}`" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/70">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="font-semibold text-slate-900 dark:text-slate-100">{{ item.name }}</p>
+                  <p class="text-xs text-slate-500 capitalize">{{ item.zakat_type }} • {{ item.payment_date }}</p>
+                </div>
+                <StatusBadge :status="item.status || 'pending'" />
+              </div>
+              <div class="mt-3 flex items-center justify-between gap-2">
+                <p class="text-sm font-medium text-slate-800 dark:text-slate-200">
+                  {{ Number(item.money_amount) > 0 ? formatCurrency(item.money_amount) : `${item.rice_amount || 0} kg beras` }}
+                </p>
+                <Button v-if="item.status !== 'confirmed'" size="sm" variant="outline" @click="promptConfirmMuzakki(item)">Konfirmasi</Button>
+              </div>
+            </div>
+          </div>
+          <div v-if="muzakki.length" class="hidden md:block overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-700">
               <thead class="text-xs uppercase text-slate-500">
                 <tr>
@@ -162,7 +190,7 @@ const updateMuzakkiStatus = (id, status) => {
                       v-if="item.status !== 'confirmed'"
                       size="sm"
                       variant="outline"
-                      @click="updateMuzakkiStatus(item.id, 'confirmed')"
+                      @click="promptConfirmMuzakki(item)"
                     >
                       Konfirmasi
                     </Button>
@@ -374,5 +402,14 @@ const updateMuzakkiStatus = (id, status) => {
         </div>
       </form>
     </Dialog>
+
+    <ConfirmDialog
+      v-model:open="confirmMuzakki.open"
+      title="Konfirmasi Zakat Muzakki"
+      :description="`Konfirmasi penerimaan zakat dari ${confirmMuzakki.name}? Nominal uang akan otomatis dicatat ke Kas Masuk masjid.`"
+      confirm-text="Ya, Konfirmasi"
+      :processing="statusForm.processing"
+      @confirm="executeConfirmMuzakki"
+    />
   </AuthenticatedLayout>
 </template>

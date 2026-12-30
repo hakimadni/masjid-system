@@ -15,50 +15,56 @@ class QurbanSavingsService
     public function topup(QurbanSaving $saving, float $amount, ?string $notes = null): QurbanSaving
     {
         return DB::transaction(function () use ($saving, $amount, $notes): QurbanSaving {
-            if ($saving->status === 'cancelled') {
+            $locked = QurbanSaving::query()->whereKey($saving->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->status === 'cancelled') {
                 abort(422, 'Cancelled saving cannot receive top up.');
             }
 
-            $saving->increment('current_balance', $amount);
-            $saving->refresh();
+            $locked->increment('current_balance', $amount);
+            $locked->refresh();
 
-            $this->refreshEligibility($saving);
+            $this->refreshEligibility($locked);
 
-            $saving->transactions()->create([
+            $locked->transactions()->create([
+                'mosque_id' => $locked->mosque_id,
                 'type' => 'topup',
                 'amount' => $amount,
                 'notes' => $notes,
                 'created_by' => Auth::id(),
             ]);
 
-            return $saving;
+            return $locked;
         });
     }
 
     public function withdraw(QurbanSaving $saving, float $amount, ?string $notes = null): QurbanSaving
     {
         return DB::transaction(function () use ($saving, $amount, $notes): QurbanSaving {
-            if ($saving->status === 'cancelled') {
+            $locked = QurbanSaving::query()->whereKey($saving->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->status === 'cancelled') {
                 abort(422, 'Cancelled saving cannot be withdrawn.');
             }
 
-            if ((float) $saving->current_balance < $amount) {
+            if ((float) $locked->current_balance < $amount) {
                 abort(422, 'Insufficient balance.');
             }
 
-            $saving->decrement('current_balance', $amount);
-            $saving->refresh();
+            $locked->decrement('current_balance', $amount);
+            $locked->refresh();
 
-            $this->refreshEligibility($saving);
+            $this->refreshEligibility($locked);
 
-            $saving->transactions()->create([
+            $locked->transactions()->create([
+                'mosque_id' => $locked->mosque_id,
                 'type' => 'withdrawal',
                 'amount' => $amount,
                 'notes' => $notes,
                 'created_by' => Auth::id(),
             ]);
 
-            return $saving;
+            return $locked;
         });
     }
 

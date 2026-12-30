@@ -20,36 +20,51 @@ class SlaughteringController extends Controller
         private readonly AuditLogService $auditLogService,
     ) {}
 
-    public function show(Slaughtering $slaughtering): InertiaResponse
+    private function guardTenant(Request $request, Slaughtering $slaughtering): void
     {
+        $mosqueId = $request->user()?->mosque_id;
+        abort_if($mosqueId && $slaughtering->mosque_id && $slaughtering->mosque_id !== $mosqueId, 404);
+    }
+
+    public function show(Request $request, Slaughtering $slaughtering): InertiaResponse
+    {
+        $this->guardTenant($request, $slaughtering);
+        $mosqueId = $request->user()?->mosque_id;
         $slaughtering->load(['animal.participants', 'volunteers']);
 
         return Inertia::render('Slaughterings/Show', [
             'slaughtering' => (new SlaughteringResource($slaughtering))->resolve(),
             'animals' => Animal::query()
+                ->when($mosqueId, fn ($q) => $q->where('mosque_id', $mosqueId))
                 ->select('id', 'animal_number', 'animal_year', 'animal_sequence', 'type', 'weight', 'supplier', 'status', 'price')
                 ->whereIn('status', ['available', 'assigned', 'slaughtered'])
                 ->withCount('participants')
                 ->orderBy('id')
                 ->get(),
             'volunteers' => \App\Models\Volunteer::query()
+                ->when($mosqueId, fn ($q) => $q->where('mosque_id', $mosqueId))
                 ->select('id', 'name', 'phone', 'role_type')
                 ->orderBy('name')
                 ->get(),
         ]);
     }
 
-    public function index(): InertiaResponse
+    public function index(Request $request): InertiaResponse
     {
+        $mosqueId = $request->user()?->mosque_id;
+
         $slaughterings = Slaughtering::query()
+            ->when($mosqueId, fn ($q) => $q->where('mosque_id', $mosqueId))
             ->with(['animal.participants'])
             ->withCount('volunteers')
             ->latest()
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
         return Inertia::render('Slaughterings/Index', [
             'slaughterings' => SlaughteringResource::collection($slaughterings),
             'animals' => Animal::query()
+                ->when($mosqueId, fn ($q) => $q->where('mosque_id', $mosqueId))
                 ->select('id', 'animal_number', 'animal_year', 'animal_sequence', 'type', 'weight', 'supplier', 'status', 'price')
                 ->whereIn('status', ['available', 'assigned', 'slaughtered'])
                 ->withCount('participants')
@@ -60,7 +75,11 @@ class SlaughteringController extends Controller
 
     public function store(SlaughteringStoreRequest $request): RedirectResponse
     {
-        $slaughtering = Slaughtering::query()->create($request->validated());
+        $data = $request->validated();
+        if ($request->user()?->mosque_id) {
+            $data['mosque_id'] = $request->user()->mosque_id;
+        }
+        $slaughtering = Slaughtering::query()->create($data);
         $this->auditLogService->log('slaughtering.created', $slaughtering, null, $slaughtering->toArray());
 
         return back()->with('success', 'Data penyembelihan dibuat.');
@@ -68,6 +87,7 @@ class SlaughteringController extends Controller
 
     public function update(SlaughteringStoreRequest $request, Slaughtering $slaughtering): RedirectResponse
     {
+        $this->guardTenant($request, $slaughtering);
         $before = $slaughtering->toArray();
         $slaughtering->update($request->validated());
         $this->auditLogService->log('slaughtering.updated', $slaughtering, $before, $slaughtering->fresh()?->toArray());
@@ -75,8 +95,9 @@ class SlaughteringController extends Controller
         return back()->with('success', 'Data penyembelihan diperbarui.');
     }
 
-    public function destroy(Slaughtering $slaughtering): RedirectResponse
+    public function destroy(Request $request, Slaughtering $slaughtering): RedirectResponse
     {
+        $this->guardTenant($request, $slaughtering);
         $before = $slaughtering->toArray();
         $slaughtering->delete();
         $this->auditLogService->log('slaughtering.deleted', $slaughtering, $before, null);
@@ -86,6 +107,7 @@ class SlaughteringController extends Controller
 
     public function assignVolunteers(Request $request, Slaughtering $slaughtering): RedirectResponse
     {
+        $this->guardTenant($request, $slaughtering);
         $validated = $request->validate([
             'volunteer_ids' => ['required', 'array', 'min:1'],
             'volunteer_ids.*' => ['required', 'exists:volunteers,id'],
@@ -98,6 +120,7 @@ class SlaughteringController extends Controller
 
     public function markCut(Request $request, Slaughtering $slaughtering): RedirectResponse
     {
+        $this->guardTenant($request, $slaughtering);
         $validated = $request->validate([
             'cut_time' => ['nullable', 'date'],
             'meat_total_kg' => ['nullable', 'numeric', 'min:0'],

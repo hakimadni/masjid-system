@@ -36,4 +36,19 @@ class AnimalStoreRequest extends FormRequest
             'photo' => ['nullable', 'image', 'max:5120'],
         ];
     }
+
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator): void {
+            $animal = $this->route('animal');
+            if ($animal instanceof \App\Models\Animal && $this->input('type') === 'kambing') {
+                if ($animal->participants()->count() > 1) {
+                    $validator->errors()->add(
+                        'type',
+                        'Hewan dengan lebih dari 1 peserta tidak dapat diubah menjadi kambing (kapasitas 1 peserta).'
+                    );
+                }
+            }
+        });
+    }
 }

@@ -417,4 +417,202 @@ class TvDisplayTest extends TestCase
         $response2->assertStatus(200)
             ->assertJsonPath('active_mode', 'normal');
     }
+
+    public function test_tv_data_and_laporan_mode_include_enriched_finance_stats(): void
+    {
+        $mosque = Mosque::query()->updateOrCreate(
+            ['slug' => 'masjid-stats-test'],
+            [
+                'name' => 'Masjid Stats',
+                'city_id' => '1301',
+                'is_active' => true,
+            ]
+        );
+
+        $response = $this->getJson('/jadwal-shalat/data?mosque=masjid-stats-test&preview=laporan');
+        $response->assertOk()
+            ->assertJsonStructure([
+                'finance_summary' => [
+                    'balance',
+                    'income',
+                    'expense',
+                    'net',
+                    'income_ratio_pct',
+                    'expense_ratio_pct',
+                    'weekly_bars',
+                ],
+                'spotlight' => [
+                    'kajian' => ['title', 'speaker_name', 'speaker_role', 'schedule_text'],
+                    'jumat' => ['title', 'khatib_name', 'imam_name', 'muadzin_name'],
+                ],
+            ]);
+
+        $this->assertCount(4, $response->json('finance_summary.weekly_bars'));
+
+        $viewRes = $this->get('/jadwal-shalat?mosque=masjid-stats-test&preview=laporan');
+        $viewRes->assertOk()
+            ->assertSee('SALDO KAS MASJID SAAT INI')
+            ->assertSee('Pengeluaran per Kategori')
+            ->assertSee('Pemasukan per Kategori')
+            ->assertSee('Proporsi Kas');
+    }
+
+    public function test_tv_kajian_and_jumat_modes_render_spotlight_layout_and_photo_slots(): void
+    {
+        Mosque::query()->updateOrCreate(
+            ['slug' => 'masjid-spotlight-test'],
+            [
+                'name' => 'Masjid Spotlight',
+                'city_id' => '1301',
+                'is_active' => true,
+                'settings' => [
+                    'tv' => [
+                        'kajian_spotlight' => [
+                            'title' => 'Pengajian Subuh Kitab Fathul Majid',
+                            'speaker_name' => 'Ust. Burhani Lc',
+                            'speaker_photo_url' => '/storage/tv-spotlight/ust.jpg',
+                            'poster_image_url' => '/storage/tv-spotlight/kitab.jpg',
+                        ],
+                        'jumat_spotlight' => [
+                            'khutbah_title' => 'Khutbah Jumat: Menjaga Lisan',
+                            'khatib_name' => 'K.H. Ahmad Dahlan',
+                            'khatib_photo_url' => '/storage/tv-spotlight/khatib.jpg',
+                        ],
+                    ],
+                ],
+            ]
+        );
+
+        $this->get('/jadwal-shalat?mosque=masjid-spotlight-test&preview=kajian')
+            ->assertOk()
+            ->assertSee('Pengajian Subuh Kitab Fathul Majid')
+            ->assertSee('Ust. Burhani Lc')
+            ->assertSee('/storage/tv-spotlight/ust.jpg', false)
+            ->assertSee('/storage/tv-spotlight/kitab.jpg', false);
+
+        $this->get('/jadwal-shalat?mosque=masjid-spotlight-test&preview=jumat')
+            ->assertOk()
+            ->assertSee('Khutbah Jumat: Menjaga Lisan')
+            ->assertSee('K.H. Ahmad Dahlan')
+            ->assertSee('Khatib')
+            ->assertSee('/storage/tv-spotlight/khatib.jpg', false);
+    }
+
+    public function test_tv_watcher_state_hash_changes_on_mode_or_running_text_update(): void
+    {
+        $mosque = Mosque::query()->updateOrCreate(
+            ['slug' => 'masjid-watcher-test'],
+            [
+                'name' => 'Masjid Watcher',
+                'city_id' => '1301',
+                'is_active' => true,
+                'settings' => [
+                    'tv' => [
+                        'display_mode' => 'normal',
+                        'running_text' => 'Pengumuman Awal',
+                    ],
+                ],
+            ]
+        );
+
+        $res1 = $this->getJson('/jadwal-shalat/data?mosque=masjid-watcher-test')
+            ->assertOk()
+            ->assertJsonStructure(['state_hash', 'running_text'])
+            ->assertJsonPath('running_text', 'Pengumuman Awal');
+        $hash1 = $res1->json('state_hash');
+
+        // Same state returns identical hash
+        $hash1Repeat = $this->getJson('/jadwal-shalat/data?mosque=masjid-watcher-test')->json('state_hash');
+        $this->assertSame($hash1, $hash1Repeat);
+
+        // Changing display_mode updates hash
+        $mosque->update([
+            'settings' => [
+                'tv' => [
+                    'display_mode' => 'jumat',
+                    'running_text' => 'Pengumuman Awal',
+                ],
+            ],
+        ]);
+        $hash2 = $this->getJson('/jadwal-shalat/data?mosque=masjid-watcher-test')->json('state_hash');
+        $this->assertNotSame($hash1, $hash2);
+
+        // Changing running_text updates hash
+        $mosque->update([
+            'settings' => [
+                'tv' => [
+                    'display_mode' => 'jumat',
+                    'running_text' => 'Pengumuman Baru Live',
+                ],
+            ],
+        ]);
+        $res3 = $this->getJson('/jadwal-shalat/data?mosque=masjid-watcher-test')
+            ->assertJsonPath('running_text', 'Pengumuman Baru Live');
+        $this->assertNotSame($hash2, $res3->json('state_hash'));
+    }
+
+    public function test_default_mode_shows_finance_slide_for_older_approved_transactions_and_mode_hening_poster(): void
+    {
+        $mosque = Mosque::query()->updateOrCreate(
+            ['slug' => 'masjid-default-finance'],
+            [
+                'name' => 'Masjid Default Finance',
+                'city_id' => '1301',
+                'is_active' => true,
+            ]
+        );
+
+        // Approved transaction older than 30 days
+        FinanceTransaction::create([
+            'mosque_id' => $mosque->id,
+            'entry_type' => 'income',
+            'amount' => 1500000,
+            'transaction_date' => now()->subDays(45),
+            'status' => 'approved',
+            'title' => 'Saldo Awal Kas',
+        ]);
+
+        $response = $this->get('/jadwal-shalat?mosque=masjid-default-finance');
+        $response->assertOk()
+            ->assertSee('data-slide-kind="media"', false)
+            ->assertSee('data-slide-kind="info"', false)
+            ->assertSee('Ringkasan Kas 30 Hari', false)
+            ->assertSee('1.500.000', false)
+            ->assertSee('MODE HENING MASJID', false)
+            ->assertSee('HARAP TENANG', false);
+    }
+
+    public function test_tv_laporan_mode_exposes_detailed_categories_accounts_and_second_slide(): void
+    {
+        Mosque::query()->updateOrCreate(
+            ['slug' => 'masjid-laporan-detail'],
+            [
+                'name' => 'Masjid Laporan Detail',
+                'city_id' => '1301',
+                'is_active' => true,
+            ]
+        );
+
+        $json = $this->getJson('/jadwal-shalat/data?mosque=masjid-laporan-detail&preview=laporan')
+            ->assertOk()
+            ->assertJsonStructure([
+                'finance_summary' => [
+                    'expense_categories' => [['name', 'total', 'count', 'pct']],
+                    'income_categories' => [['name', 'total', 'count', 'pct']],
+                    'account_balances' => [['name', 'type', 'balance']],
+                    'recent_expenses' => [['title', 'category', 'amount', 'date_label']],
+                ],
+            ]);
+
+        $this->assertNotEmpty($json->json('finance_summary.expense_categories'));
+        $this->assertNotEmpty($json->json('finance_summary.income_categories'));
+
+        $this->get('/jadwal-shalat?mosque=masjid-laporan-detail&preview=laporan')
+            ->assertOk()
+            ->assertSee('Pengeluaran per Kategori')
+            ->assertSee('Pemasukan per Kategori')
+            ->assertSee('Rincian Pengeluaran &amp; Posisi Kas', false)
+            ->assertSee('Listrik, Air &amp; Internet', false)
+            ->assertSee('Posisi Saldo per Akun Kas');
+    }
 }

@@ -50,12 +50,11 @@ const animalOptions = () => {
       <Link :href="route('participants.index')"><Button variant="ghost">&larr; Kembali</Button></Link>
       <Button v-if="!editing" size="sm" @click="editing = true">Ubah</Button>
       <Button v-else size="sm" variant="outline" @click="editing = false">Batal</Button>
-      <Button size="sm" variant="danger" @click="destroy">Hapus</Button>
+      <Button size="sm" variant="destructive" @click="destroy">Hapus</Button>
     </div>
 
     <Card v-if="!editing" class="p-6">
       <div class="mb-4 flex items-center gap-3">
-        <Badge>{{ statusLabel(participant.payment_status) }}</Badge>
         <PaymentBadge :status="participant.payment_status" />
       </div>
       <div class="grid gap-4 text-sm md:grid-cols-3">

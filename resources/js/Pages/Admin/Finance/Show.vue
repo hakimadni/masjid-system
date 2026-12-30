@@ -23,7 +23,7 @@ const detailRows = [
   ["Metode", props.transaction.payment_method],
   ["Dibuat Oleh", props.transaction.creator ?? "-"],
   ["Disetujui Oleh", props.transaction.approver ?? "-"],
-  ["Waktu Approve", props.transaction.approved_at ?? "-"],
+  ["Waktu Disetujui", props.transaction.approved_at ?? "-"],
 ]
 </script>
 

@@ -629,7 +629,7 @@ const copySampleWa = async () => {
 
                 <div class="flex items-center gap-3 pt-2">
                   <Link
-                    :href="route('admin.assets.index')"
+                    :href="route('assets.index')"
                     @click="closeGuideBook"
                     class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow hover:bg-emerald-700 transition"
                   >

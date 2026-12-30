@@ -33,15 +33,22 @@ class HandleInertiaRequests extends Middleware
         $user = $request->user();
 
         if ($user) {
-            $user->loadMissing(['roles.permissions:id,slug', 'roles:id,slug', 'mosque:id,name,slug']);
+            $user->loadMissing(['roles.permissions:id,slug', 'roles:id,slug', 'mosque:id,name,slug,city_id']);
         }
 
         $prayerTimeService = app(PrayerTimeService::class);
-        $todayTimes = $prayerTimeService->getTodayPrayerTimes();
+        $cityId = $user?->mosque?->city_id ?: PrayerTimeService::DEFAULT_CITY_ID;
+        $todayTimes = $prayerTimeService->getTodayPrayerTimes((string) $cityId);
         $prayerInfo = $prayerTimeService->getPrayerWindowInfo($todayTimes);
 
         return [
             ...parent::share($request),
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
+                'danger' => fn () => $request->session()->get('danger'),
+                'status' => fn () => $request->session()->get('status'),
+            ],
             'auth' => [
                 'user' => $user,
                 'role_slugs' => $user?->roles->pluck('slug')->values()->all() ?? [],
@@ -64,7 +71,7 @@ class HandleInertiaRequests extends Middleware
                     'donations.index',
                     'schedules.index',
                     'events.index',
-                    'jamaah.index',
+                    'jamaahs.index',
                     'assets.index',
                     'documents.index',
                     'announcements.index',

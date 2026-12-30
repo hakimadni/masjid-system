@@ -33,7 +33,14 @@ class SlaughteringResource extends JsonResource
                 'status' => $this->animal->status,
                 'participants_count' => $this->animal->participants_count ?? $this->animal->participants?->count() ?? 0,
             ] : null),
-            'volunteers_count' => $this->whenCounted('volunteers'),
+            'volunteers_count' => $this->whenCounted('volunteers', $this->volunteers_count, fn () => $this->relationLoaded('volunteers') ? $this->volunteers->count() : null),
+            'volunteers' => $this->whenLoaded('volunteers', fn () => $this->volunteers->map(fn ($v) => [
+                'id' => $v->id,
+                'name' => $v->name,
+                'phone' => $v->phone,
+                'role_type' => $v->role_type,
+                'pivot' => $v->pivot ? ['team_role' => $v->pivot->team_role] : null,
+            ])->values()->all()),
         ];
     }
 }
